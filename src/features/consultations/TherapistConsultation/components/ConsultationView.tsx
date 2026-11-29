@@ -119,7 +119,6 @@ export default function ConsultationView({}: ConsultationViewProps) {
     // تحديث الطلب المحدد
     setSelectedRequest(updatedRequest);
     
-    console.log("🔄 تم تحديث الطلب في الـ store:", updatedRequest);
   };
   if (isLoading) {
     return (

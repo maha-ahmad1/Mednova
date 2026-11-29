@@ -29,6 +29,8 @@ import { useNavigationLoader } from "@/hooks/useNavigationLoader";
 import { countries } from "@/constants/countries";
 import { DEFAULT_COUNTRY_CODES } from "@/utils/phone";
 import { useApplyGlobalFormErrors } from "@/hooks/useApplyGlobalFormErrors";
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 const patientStep2Schema = z.object({
   gender: z.enum(["male", "female"]).refine((val) => !!val, {
@@ -290,7 +292,7 @@ export function PatientFormStep2({
       replace("/profile");
       onNext();
     } catch (error: unknown) {
-      console.error("Error submitting form:", error);
+      logger.error("Patient profile submit failed", describeError(error));
     } finally {
       setIsLoading(false);
     }

@@ -105,7 +105,6 @@ function LoginFormInner() {
     mutationFn: (data: LoginData) => loginUser(data),
 
     onSuccess: async (data) => {
-      console.log("response from backend:", data);
 
       if (!data.success) {
         if (data.data) {
@@ -137,7 +136,6 @@ function LoginFormInner() {
     },
     onError: (error) => {
       if (axios.isAxiosError(error)) {
-        console.log("Error response:", error.response?.data);
 
         const backendData = error.response?.data as BackendErrorResponse;
 

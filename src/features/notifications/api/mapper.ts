@@ -67,11 +67,6 @@ export const mapApiNotificationToNotification = (
     source: 'api',
   };
 
-  console.log("🧪 [TRACE][Notifications][API Mapper][api/mapper.mapApiNotificationToNotification]", {
-    timestamp: new Date().toISOString(),
-    raw: apiNotif,
-    mapped,
-  });
 
   return mapped;
 };

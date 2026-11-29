@@ -82,7 +82,6 @@ function ResetPasswordFormInner() {
         data?: { error?: string; errors?: Record<string, string[]> };
       }>,
     ) => {
-      console.error(" خطأ في الاتصال أو من السيرفر:", error);
 
       if (error.response) {
         const responseData = error.response.data;

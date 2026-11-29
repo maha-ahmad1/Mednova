@@ -65,7 +65,6 @@ function ForgotPasswordInner() {
         setSuccessMessage(data.message || t("defaultSuccessMessage"));
         setServerError(null);
         router.push(`/code-verification`);
-        console.log("✅ Forgot Password successful:", data.email);
       } else {
         setServerError(data.message || t("defaultErrorMessage"));
         setSuccessMessage(null);
@@ -74,7 +73,6 @@ function ForgotPasswordInner() {
     onError: (
       error: AxiosError<{ message?: string; data?: Record<string, string> }>
     ) => {
-      console.error(" خطأ في Forgot Password:", error);
       const responseData = error.response?.data;
       const backendErrors = responseData?.data || {};
 

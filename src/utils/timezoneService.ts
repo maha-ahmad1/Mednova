@@ -34,7 +34,6 @@ export class TimeZoneService {
       return options;
 
     } catch (error) {
-      console.error('Error fetching timezones:', error);
       throw error;
     }
   }
@@ -99,8 +98,7 @@ export class TimeZoneService {
   static async getAllTimeZones(apiBaseUrl?: string): Promise<TimeZoneOption[]> {
     try {
       return await this.getTimeZonesFromAPI(apiBaseUrl);
-    } catch (error) {
-      console.warn('Using fallback timezones due to API error:', error);
+    } catch {
       return this.getFallbackTimeZones();
     }
   }

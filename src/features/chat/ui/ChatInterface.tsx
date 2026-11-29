@@ -88,7 +88,6 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
     // );
   }, [data]);
 
-  console.log("Loaded messages:", messages);
   const sendMessageMutation = useSendMessage();
   const markAsReadMutation = useMarkAsRead();
 

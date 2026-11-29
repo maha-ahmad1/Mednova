@@ -161,8 +161,7 @@ export const CenterPersonalCard: React.FC<CenterPersonalCardProps> = ({
       setEditing(false);
       setServerErrors({});
       toast.success(t("personalCard.saveSuccess"));
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error(t("personalCard.saveError"));
     }
   };

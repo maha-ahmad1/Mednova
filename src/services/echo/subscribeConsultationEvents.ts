@@ -30,16 +30,6 @@ interface SubscribeConsultationEventsParams {
   };
 }
 
-const consultationEventCounters = new Map<string, number>();
-const rawPayloadPrinted = new Set<string>();
-
-const incrementConsultationCounter = (channelName: string, eventType: string): number => {
-  const counterKey = `${channelName}:${eventType}`;
-  const next = (consultationEventCounters.get(counterKey) || 0) + 1;
-  consultationEventCounters.set(counterKey, next);
-  return next;
-};
-
 const getConsultationNotificationMeta = (
   status: ConsultationEvent["status"],
 ): { type: Notification["type"]; title: string } => {
@@ -78,37 +68,6 @@ const handleConsultationEvent = (
   eventType: "requested" | "updated",
   params: Omit<SubscribeConsultationEventsParams, "channel" | "setSubscribed">,
 ) => {
-  const counter = incrementConsultationCounter(params.channelName, eventType);
-  const payload = event as unknown as Record<string, unknown>;
-  console.log("🧪 [TRACE][ConsultationEvent] incoming", {
-    timestamp: new Date().toISOString(),
-    channelName: params.channelName,
-    localCounter: counter,
-    eventType,
-    id: event.id,
-    status: event.status,
-    type: payload.type ?? event.consultation_type,
-    consultation_type: event.consultation_type,
-    created_at: event.created_at,
-    updated_at: event.updated_at,
-    uuid: payload.uuid,
-    broadcast_id: payload.broadcast_id,
-    event_uuid: payload.event_uuid,
-    notification_id: payload.notification_id,
-  });
-
-  const rawPayloadKey = `${params.channelName}:${eventType}:${event.id}`;
-  if (params.channelName.startsWith("patient.") && !rawPayloadPrinted.has(rawPayloadKey)) {
-    rawPayloadPrinted.add(rawPayloadKey);
-    console.log("🧪 [TRACE][ConsultationEvent] raw-payload (patient once)", {
-      timestamp: new Date().toISOString(),
-      channelName: params.channelName,
-      eventType,
-      localCounter: counter,
-      payload: event,
-    });
-  }
-
   const eventTimestamp = event.updated_at || event.created_at || "no-ts";
   const eventKey = `consultation:${eventType}:${event.id}:${event.status}:${eventTimestamp}`;
   const debugTimestamp = new Date().toISOString();
@@ -136,11 +95,6 @@ const handleConsultationEvent = (
       });
     } else {
       console.log("➕ إضافة طلب جديد:", event.id);
-      console.log("🔥 [TRACE] addRequest CALLED FROM EVENT", {
-        event,
-        timestamp: new Date().toISOString()
-      });
-      console.trace("CALL STACK");
       params.addRequest(createConsultationRequest(event));
     }
 
@@ -172,11 +126,6 @@ const handleConsultationEvent = (
   } else if (eventType === "updated") {
     if (!existingRequest) {
       console.log("⚠️ طلب غير موجود للتحديث، سيتم إضافه:", event.id);
-      console.log("🔥 [TRACE] addRequest CALLED FROM EVENT", {
-        event,
-        timestamp: new Date().toISOString()
-      });
-      console.trace("CALL STACK");
       params.addRequest(createConsultationRequest(event));
     } else {
       console.log("🔄 تحديث طلب موجود:", event.id);
@@ -254,7 +203,6 @@ export const subscribeConsultationEvents = (
     channelName: params.channelName,
   });
   params.channel.listen("ConsultationMessageBroadcast", (event) => {
-    console.log("💬 رسالة جديدة في الاستشارة:", event);
     const notification = createConsultationMessageNotification(
       event as ConsultationMessageEvent,
     );
@@ -279,8 +227,7 @@ export const subscribeConsultationEvents = (
     params.setSubscribed(true);
   });
 
-  params.channel.error((error: unknown) => {
-    console.error("❌ خطأ في قناة Pusher:", error);
+  params.channel.error(() => {
     params.setSubscribed(false);
   });
 };

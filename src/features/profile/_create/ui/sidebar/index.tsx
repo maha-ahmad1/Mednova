@@ -106,7 +106,6 @@ if (status === "loading" || isLoadingProfile) {
       session?.user?.image ||
       "/images/placeholder.svg",
   };
-  console.log("name:", session?.user?.full_name);
 
 return (
   <div className="h-full flex flex-col">

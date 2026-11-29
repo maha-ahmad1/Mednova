@@ -105,8 +105,7 @@ const [expanded, setExpanded] = useState(false);
       setLocalDetails((prev) => ({ ...prev, bio }));
       setEditing(false);
       setServerErrors({});
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error(t("bioCard.saveError"));
     }
   };

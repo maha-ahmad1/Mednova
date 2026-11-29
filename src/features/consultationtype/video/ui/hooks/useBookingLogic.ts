@@ -140,7 +140,6 @@ export function useBookingLogic({
         // استدعاء الـ API الحقيقي
         const response = await slotsApi.checkAvailableSlots(axiosInstance, params);
 
-        console.log("استجابة API للأوقات المتاحة:", response);
 
         if (
           response.success &&
@@ -160,20 +159,7 @@ export function useBookingLogic({
           console.warn("لا توجد أوقات متاحة لهذا اليوم");
           setGroupedSlots({ morning: [], evening: [] });
         }
-      } catch (error: unknown) {
-        console.error("خطأ في تحميل الأوقات المتاحة:", error);
-
-        // عرض تفاصيل الخطأ إن وُجدت بشكل آمن
-        if (
-          error &&
-          typeof error === "object" &&
-          "response" in error &&
-          error !== null
-        ) {
-          const err = error as { response?: { data?: unknown } };
-          console.error("تفاصيل الخطأ:", err.response?.data);
-        }
-
+      } catch {
         setGroupedSlots({ morning: [], evening: [] });
       } finally {
         setIsLoadingSlots(false);
@@ -299,8 +285,7 @@ export function useBookingLogic({
 
       setSelectedTime("");
       setSelectedDate(undefined);
-    } catch (error) {
-      console.error("❌ خطأ في حجز الفيديو:", error);
+    } catch {
       toast.error(t("bookingError"));
     }
   };

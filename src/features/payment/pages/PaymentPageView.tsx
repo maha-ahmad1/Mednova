@@ -180,8 +180,7 @@ export default function PaymentPageView() {
       }
 
       window.location.href = checkoutUrl;
-    } catch (error) {
-      console.error("Payment link error", error);
+    } catch {
       toast.error(t("paymentLinkError"));
     }
   };

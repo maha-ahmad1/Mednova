@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import type { Notification } from "@/store/notificationStore";
 import { createAccountStatusNotification } from "@/utils/notificationFactory";
+import { logger } from "@/utils/logger";
 
 interface AccountStatusEvent {
   status: string;
@@ -50,12 +51,6 @@ export const subscribeAccountEvents = ({
   });
 
   accountChannel.listen(".account.status.updated", async (event: AccountStatusEvent) => {
-    console.debug("[EchoDebug][Account] event-received", {
-      timestamp: new Date().toISOString(),
-      userId,
-      instanceId,
-      event,
-    });
 
     if (event.status !== "approved" && event.status !== "rejected") {
       return;
@@ -95,7 +90,7 @@ export const subscribeAccountEvents = ({
     console.debug("[EchoDebug][Account] subscribed", `customer.${userId}`);
   });
 
-  accountChannel.error((error: unknown) => {
-    console.error("[EchoDebug][Account] subscription-error", error);
+  accountChannel.error(() => {
+    logger.error("Account channel subscription error");
   });
 };

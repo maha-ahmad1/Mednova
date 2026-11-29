@@ -80,7 +80,6 @@ export const useConsultationStore = create<ConsultationState>((set, get) => ({
         status: r?.status,
       })),
     });
-    console.log("🔄 تحديث جميع الطلبات:", requests);
     set({ requests });
   },
   
@@ -89,7 +88,6 @@ export const useConsultationStore = create<ConsultationState>((set, get) => ({
       id: request?.id,
       timestamp: new Date().toISOString()
     });
-    console.trace("STORE CALL STACK");
     const state = get();
     console.log("🧪 [TRACE][ConsultationStore] addRequest PRE-CHECK", {
       incomingId: request?.id,
@@ -131,7 +129,6 @@ export const useConsultationStore = create<ConsultationState>((set, get) => ({
 
   updateRequest: (id, updates) =>
     set((state) => {
-      console.log("✏️ تحديث الطلب:", id, updates);
       const updatedRequests = state.requests.map((request) =>
         request.id === id ? { ...request, ...updates } : request
       );

@@ -48,7 +48,6 @@ function OtpInputsInner() {
   // const searchParams = useSearchParams()
   // const email = searchParams.get("email") || ""
 
-  console.log("email:", email);
   const {
     handleSubmit,
     setValue,
@@ -71,7 +70,6 @@ function OtpInputsInner() {
       verification_method: string;
     }) => verifyToken(data),
     onSuccess: (data, variables) => {
-      console.log("✅ تم التحقق من الرمز بنجاح:", data);
 
       if (data.success) {
         setToken(variables.token);
@@ -87,7 +85,6 @@ function OtpInputsInner() {
         data?: { error?: string; errors?: Record<string, string[]> };
       }>
     ) => {
-      console.error("❌ خطأ أثناء التحقق من الرمز:", error);
 
       if (error.response) {
         const responseData = error.response.data;
@@ -136,7 +133,6 @@ function OtpInputsInner() {
       verification_method: "email",
     });
   };
-  console.log("email:", email);
 
   const handleResendCode = () => {
     if (resendCountdown > 0) return;

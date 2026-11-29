@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Search, MessageCircle, ChevronLeft, Clock, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,23 +72,6 @@ export default function ConsultationList({
     }
   }
   const uniqueRequests = Array.from(uniqueRequestsMap.values());
-
-  useEffect(() => {
-    const mapped = uniqueRequests.map((r) => ({
-      id: r.id,
-      status: r.status,
-      type: r.type,
-    }));
-    const keys = uniqueRequests.map((r) => String(r.id));
-    console.log("🧪 [TRACE][ConsultationList][Render]", {
-      timestamp: new Date().toISOString(),
-      userRole,
-      requestsLength: uniqueRequests.length,
-      requests: mapped,
-      reactKeys: keys,
-      reactKeyExpression: "key={request.id}",
-    });
-  }, [uniqueRequests, userRole]);
 
   return (
     <div

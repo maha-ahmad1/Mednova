@@ -11,6 +11,8 @@ import Image from "next/image"
 import { useSession } from "next-auth/react"
 import { useProfileImageStore } from "@/store/useProfileImageStore"
 import { useTranslations } from "next-intl"
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 interface SidebarImageEditorProps {
   currentImage: string
@@ -52,7 +54,7 @@ export const SidebarImageEditor: React.FC<SidebarImageEditorProps> = ({
             }
           })
         } catch (error) {
-          console.error("Failed to update session:", error)
+          logger.error("Session update after image change failed", describeError(error));
         }
       }
       
@@ -65,8 +67,7 @@ export const SidebarImageEditor: React.FC<SidebarImageEditorProps> = ({
         refetch()
       }
     },
-    onError: (error) => {
-      console.error("Image update failed:", error)
+    onError: () => {
       toast.error(t("error"))
     },
     refetch,

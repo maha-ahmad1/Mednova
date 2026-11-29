@@ -29,7 +29,6 @@ export const useConsultationRequestStore = (options?: UseConsultationRequestStor
         formData.append(key, String(value));
       });
 
-      console.log('📤 إرسال بيانات الاستشارة:', Object.fromEntries(formData));
       
       const res = await axios.post("/api/consultation-request/store", formData);
       return res.data;
@@ -50,7 +49,6 @@ export const useConsultationRequestStore = (options?: UseConsultationRequestStor
     },
 
     onError: (error: AxiosError) => {
-      console.error("❌ خطأ في تخزين الاستشارة:", error.response?.data || error.message);
 
       type ErrorResponse = {
         message?: string;

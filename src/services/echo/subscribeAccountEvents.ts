@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import type { Notification } from "@/store/notificationStore";
 import { createAccountStatusNotification } from "@/utils/notificationFactory";
+import { logger } from "@/utils/logger";
 
 interface AccountStatusEvent {
   status: string;
@@ -35,27 +36,13 @@ interface SubscribeAccountEventsParams {
  */
 export const subscribeAccountEvents = ({
   accountChannel,
-  userId,
   addNotification,
   updateSession,
   sessionUser,
   t,
-  instanceId,
 }: SubscribeAccountEventsParams): void => {
-  console.debug("[EchoDebug][Account] attach-listener", {
-    timestamp: new Date().toISOString(),
-    eventType: ".account.status.updated",
-    userId,
-    instanceId,
-  });
 
   accountChannel.listen(".account.status.updated", async (event: AccountStatusEvent) => {
-    console.debug("[EchoDebug][Account] event-received", {
-      timestamp: new Date().toISOString(),
-      userId,
-      instanceId,
-      event,
-    });
 
     if (event.status !== "approved" && event.status !== "rejected") {
       return;
@@ -70,10 +57,6 @@ export const subscribeAccountEvents = ({
       (isApproved ? t("approvedDescription") : t("rejectedDescription"));
 
     const accountNotification = createAccountStatusNotification(event, title, description);
-    // TEMP DEBUG - remove after diagnosing sound issue
-    console.log("🔔 [SoundDebug] Notification received (account status)", {
-      notificationId: accountNotification.id,
-    });
     addNotification(accountNotification);
 
     if (isApproved) {
@@ -91,11 +74,7 @@ export const subscribeAccountEvents = ({
     });
   });
 
-  accountChannel.subscribed(() => {
-    console.debug("[EchoDebug][Account] subscribed", `customer.${userId}`);
-  });
-
-  accountChannel.error((error: unknown) => {
-    console.error("[EchoDebug][Account] subscription-error", error);
+  accountChannel.error(() => {
+    logger.error("Account channel subscription error");
   });
 };

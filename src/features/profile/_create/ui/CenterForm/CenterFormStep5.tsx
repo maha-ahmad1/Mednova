@@ -82,10 +82,6 @@ export function CenterFormStep5({
   });
 
   const onSubmit: SubmitHandler<Step5Data> = async (data) => {
-    console.log("Starting form submission...");
-    console.log("Session:", session);
-    console.log("Form data:", data);
-    console.log("Combined formData:", formData);
 
     if (!session?.user?.id) {
       toast.error("يرجى تسجيل الدخول أولاً");

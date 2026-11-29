@@ -48,11 +48,6 @@ export const fetchNotifications = async (
       source: 'api' as const,
     };
 
-    console.log("🧪 [TRACE][Notifications][API Mapper][queries.fetchNotifications]", {
-      timestamp: new Date().toISOString(),
-      raw: notif,
-      mapped,
-    });
 
     return mapped;
   });

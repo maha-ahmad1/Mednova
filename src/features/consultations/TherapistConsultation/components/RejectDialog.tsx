@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 interface RejectDialogProps {
   open: boolean;
@@ -52,7 +54,7 @@ export default function RejectDialog({
       await onConfirm(rejectionReason);
       setRejectionReason("");
     } catch (error) {
-      console.log("[v0] Error in reject dialog:", error);
+      logger.error("Reject dialog confirm failed", describeError(error));
     }
   };
 

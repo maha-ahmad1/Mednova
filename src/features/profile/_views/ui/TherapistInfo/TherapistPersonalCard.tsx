@@ -93,7 +93,6 @@ export const TherapistPersonalCard: React.FC<TherapistPersonalCardProps> = ({
     const result = personalSchema.safeParse(formValues);
 
     if (!result.success) {
-      console.log("Validation errors:", result.error.issues);
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((issue) => {
         const field = issue.path[0] as string;
@@ -150,8 +149,7 @@ export const TherapistPersonalCard: React.FC<TherapistPersonalCardProps> = ({
       setServerErrors({});
 
       toast.success(t("personalCard.saveSuccess"));
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error(t("personalCard.saveError"));
     }
   };

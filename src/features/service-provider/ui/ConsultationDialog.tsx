@@ -18,6 +18,8 @@ import { useConsultationRequestStore } from "@/features/home/hooks/useConsultati
 import { useConsultationTypeStore } from "@/store/ConsultationTypeStore";
 import { toast } from "sonner";
 import { ServiceProvider } from "../types/provider";
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 interface ConsultationDialogProps {
   provider: ServiceProvider;
@@ -60,7 +62,6 @@ export const ConsultationDialog: React.FC<ConsultationDialogProps> = ({
         type_appointment: "online",
       };
 
-      console.log("📤 إرسال بيانات الاستشارة النصية:", payload);
 
       // إرسال البيانات إلى الـ API
       const consultationResponse = await storeConsultationRequest(payload);
@@ -72,7 +73,7 @@ export const ConsultationDialog: React.FC<ConsultationDialogProps> = ({
       // الانتقال إلى صفحة الدفع
       push(`/payment?consultation_id=${consultationRequestId}&type=chat`);
     } catch (error) {
-      console.error("❌ خطأ في إرسال طلب الاستشارة النصية:", error);
+      logger.error("Text consultation request failed", describeError(error));
       // toast.error سيتم عرضه من useConsultationRequestStore
     }
   };

@@ -1,5 +1,7 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -21,28 +23,23 @@ const getBroadcastingAuthEndpoint = () =>
 export function getEcho(token: string) {
   currentTokens.notifications = token;
   if (echoInstance) {
-    console.log("🔁 إعادة استخدام اتصال Echo للإشعارات");
     return echoInstance;
   }
 
-  console.log("🆕 إنشاء اتصال Echo جديد للإشعارات");
   return createEchoInstance(token, "notifications");
 }
 
 export function getChatEcho(token: string) {
   currentTokens.chat = token;
   if (chatEchoInstance) {
-    console.log("🔁 إعادة استخدام اتصال Echo للشات");
     return chatEchoInstance;
   }
 
-  console.log("🆕 إنشاء اتصال Echo جديد للشات");
   return createEchoInstance(token, "chat");
 }
 
 function createEchoInstance(token: string, type: "notifications" | "chat") {
   if (typeof window === "undefined") {
-    console.log("⏭️ بيئة غير متصلة - تخطي إنشاء Echo");
     return null as any;
   }
 
@@ -85,9 +82,8 @@ export function cleanupChatEcho() {
       chatEchoInstance.disconnect();
       chatEchoInstance = null;
       currentTokens.chat = "";
-      console.log("🧹 تم تنظيف اتصال الشات");
     } catch (error) {
-      console.error("❌ خطأ في تنظيف اتصال الشات:", error);
+      logger.error("Chat Echo cleanup failed", describeError(error));
     }
   }
 }
@@ -100,9 +96,8 @@ export function cleanupAllEcho() {
       echoInstance.disconnect();
       echoInstance = null;
       currentTokens.notifications = "";
-      console.log("🧹 تم تنظيف جميع اتصالات Echo");
     } catch (error) {
-      console.error("❌ خطأ في تنظيف اتصالات Echo:", error);
+      logger.error("Echo cleanup failed", describeError(error));
     }
   }
 }

@@ -59,11 +59,6 @@ export const createConsultationNotification = (
       video_room_link: event.video_room_link,
     },
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createConsultationNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };
 
@@ -86,11 +81,6 @@ export const createConsultationMessageNotification = (
     source: "pusher",
     data: event as Notification["data"],
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createConsultationMessageNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };
 
@@ -108,11 +98,6 @@ export const createSystemNotification = (
     source: "pusher",
     data: event as Notification["data"],
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createSystemNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };
 
@@ -141,11 +126,6 @@ export const createMeasurementNotification = (
       needs_elevated_attention: outcome.needsElevatedAttention,
     },
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createMeasurementNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };
 
@@ -170,11 +150,6 @@ export const createProgramReviewNotification = (
       rejection_reason: event.rejection_reason ?? null,
     },
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createProgramReviewNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };
 
@@ -198,10 +173,5 @@ export const createAccountStatusNotification = (
     source: "pusher",
     data: event,
   };
-  console.log("🧪 [TRACE][Notifications][Pusher Factory][createAccountStatusNotification]", {
-    timestamp: new Date().toISOString(),
-    rawEvent: event,
-    mappedNotification: mapped,
-  });
   return mapped;
 };

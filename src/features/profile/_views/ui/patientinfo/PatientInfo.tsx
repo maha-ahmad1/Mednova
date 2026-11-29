@@ -258,8 +258,7 @@ export default function PatientInfo() {
       setEditingCard(null);
       setServerErrors({});
       toast.success(t("saveSuccess"));
-    } catch (err) {
-      console.error("handleSave error:", err);
+    } catch {
       toast.error(t("saveError"));
     }
   };

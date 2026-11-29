@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import type { ConsultationRequest } from "@/types/consultation";
 import { consultationApi } from "@/app/api/consultation";
 import { useAxiosInstance } from "@/lib/axios/axiosInstance";
-import type { AxiosError } from "axios";
 
 export const useConsultationRequestActions = (
   userRole: "consultable" | "patient" = "consultable"
@@ -48,8 +47,7 @@ export const useConsultationRequestActions = (
       queryClient.invalidateQueries({ queryKey: ["consultations"] });
     },
 
-    onError: (error: AxiosError) => {
-      console.error("Error:", error.response?.data || error.message);
+    onError: () => {
       toast.error("حدث خطأ أثناء تنفيذ العملية، حاول مرة أخرى");
     },
   });

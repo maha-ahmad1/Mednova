@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { Globe, ChevronDown, Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeZoneService, type TimeZoneOption } from "@/utils/timezoneService";
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 
 interface Props {
   selectedTimeZone: string;
@@ -56,7 +58,7 @@ export default function TimeZoneSelector({
           // }
         }
       } catch (error) {
-        console.error("خطأ في تحميل المناطق الزمنية:", error);
+        logger.error("Time zones load failed", describeError(error));
       } finally {
         setLoading(false);
       }
@@ -132,10 +134,7 @@ export default function TimeZoneSelector({
       setOpen(false);
       setSearch("");
     } catch (error) {
-      console.error(
-        "[v1] فشل تحديث المنطقة الزمنية، لن يتم تحديث الواجهة:",
-        error
-      );
+      logger.error("Time zone selection failed", describeError(error));
     }
   };
 

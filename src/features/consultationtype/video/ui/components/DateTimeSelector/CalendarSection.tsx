@@ -29,8 +29,7 @@ export default function CalendarSection({ selectedDate, setSelectedDate, timeZon
     try {
       const dateInTargetZone = new Date(selectedDate.toLocaleString('en-US', { timeZone }))
       setDisplayDate(dateInTargetZone)
-    } catch (error) {
-      console.error('خطأ في تحويل المنطقة الزمنية:', error)
+    } catch {
       setDisplayDate(selectedDate)
     }
   }, [selectedDate, timeZone])

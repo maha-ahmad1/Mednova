@@ -10,12 +10,11 @@ import Navbar from "@/shared/ui/components/Navbar/Navbar";
 import { Twitter, Linkedin, Instagram, Phone } from "lucide-react";
 
 export default function ComingSoon() {
-  const [email, setEmail] = useState("");
+  const [, setEmail] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // هنا يمكن إضافة منطق الاشتراك في القائمة البريدية
-    console.log("Email submitted:", email);
     setEmail("");
     // يمكن إضافة إشعار نجاح
   };

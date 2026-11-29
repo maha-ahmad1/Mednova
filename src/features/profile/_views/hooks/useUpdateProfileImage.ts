@@ -55,10 +55,6 @@ export const useUpdateProfileImage = (options: UpdateProfileImageOptions) => {
         formData.append("customer_id", data.customer_id)
       }
       
-      console.log("Updating profile image with data:", {
-        image: data.image,
-        customer_id: data.customer_id,
-      })
       
       const endpoint = getEndpoint(options.userType)
       const response = await axios.post(endpoint, formData, {
@@ -96,8 +92,7 @@ export const useUpdateProfileImage = (options: UpdateProfileImageOptions) => {
         options.onSuccess?.(data)
         
         options.refetch?.()
-      } catch (error) {
-        console.error("Error updating session:", error)
+      } catch {
         toast.error("تم تحديث الصورة لكن حدث خطأ في تحديث الجلسة")
       }
     },

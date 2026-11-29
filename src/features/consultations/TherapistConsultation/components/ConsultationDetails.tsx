@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 // import { getStatusBadge, getTypeIcon } from "@/lib/consultation-helpers";
 import ConsultationActions from "./ConsultationActions";
-import { useEffect, useCallback } from "react"; // أضف useEffect
+import { useCallback } from "react";
 import { useConsultationStore } from "@/store/consultationStore";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -95,12 +95,6 @@ export default function ConsultationDetails({
     const hasLinkInStore = !!storeRequest.video_room_link;
     const hasLinkInAPI = !!initialRequest.video_room_link;
 
-    console.log("🔍 اكتشاف مصدر رابط الزوم:", {
-      storeHasLink: hasLinkInStore,
-      apiHasLink: hasLinkInAPI,
-      storeLink: storeRequest.video_room_link,
-      apiLink: initialRequest.video_room_link,
-    });
 
     // ✅ الرابط من البوشر إذا كان موجوداً في الـ store ولكن ليس في الـ API
     return hasLinkInStore && !hasLinkInAPI;
@@ -115,31 +109,14 @@ const shouldShowZoomButton = () => {
     isFromPusher: isZoomLinkFromPusher(),
   };
 
-  console.log("🔍 شروط زر الزوم:", conditions);
 
   // ✅ يظهر الزر فقط عندما تكون الحالة active
   if (conditions.isVideo && conditions.isActiveStatus && conditions.hasZoomLink) {
-    console.log("✅ زر الزوم سيظهر! المصدر:",
-      conditions.isFromPusher ? "البوشر (Real-time)" : "API (أصلي)");
     return true;
   }
 
   return false;
 };
-
-  // ✅ تسجيل التشخيص في الكونسول
-  useEffect(() => {
-    console.log("🎯 تحليل طلب الاستشارة:", {
-      requestId: displayRequest.id,
-      type: displayRequest.type,
-      status: displayRequest.status,
-      video_room_link: displayRequest.video_room_link,
-      source: isZoomLinkFromPusher() ? "البوشر" : "API",
-      initialStatus: initialRequest.status,
-      storeStatus: storeRequest?.status,
-      appointment: displayRequest.data?.appointment,
-    });
-  }, [displayRequest, storeRequest, isZoomLinkFromPusher, initialRequest.status]);
 
   // Live-update banner and the Zoom call-out can both be true at once; when
   // they are, the call-out's own "live" badge already communicates the

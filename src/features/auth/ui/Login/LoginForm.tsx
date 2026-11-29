@@ -11,7 +11,6 @@ import { getSafeRedirect } from "@/lib/safe-redirect";
 import { Mail } from "lucide-react";
 import axios from "axios";
 import { signIn } from "next-auth/react";
-import { useSession } from "next-auth/react";
 import {
   Card,
   CardContent,
@@ -66,12 +65,10 @@ function LoginFormInner() {
     ? `?redirect=${encodeURIComponent(safeRedirect)}`
     : "";
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const { data: session } = useSession();
   const locale = useLocale();
   const t = useTranslations("login");
   const isRtl = locale === "ar";
   const loginSchema = useMemo(() => createLoginSchema(t), [t]);
-  console.log("session " + session?.role);
 
   const {
     register,

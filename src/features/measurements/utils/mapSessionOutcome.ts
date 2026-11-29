@@ -45,6 +45,5 @@ export const mapMeasurementOutcome = (
 
   // Defensive fallback for any future/unmapped combination — never throw, never
   // silently treat an unknown reason as "completed".
-  console.warn("[measurement] Unmapped status/end_reason combination", { status, endReason });
   return { key: "unknown", severity: "neutral", needsElevatedAttention: false };
 };

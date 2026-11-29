@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useNotificationsInfiniteQuery } from '../api/queries';
@@ -26,19 +26,6 @@ export const useNotifications = () => {
 
   // Mutations
   const { markAsRead, markAllAsRead } = useNotificationMutations();
-
-  // Debug logging
-  useEffect(() => {
-    if (data) {
-      console.log('📊 useNotifications data:', {
-        hasData: !!data,
-        pages: data.pages?.length || 0,
-        allNotifications: data.pages?.flatMap(p => p.notifications).length || 0,
-        hasNextPage,
-        lastCursor: data.pages?.[data.pages.length - 1]?.nextCursor,
-      });
-    }
-  }, [data, hasNextPage]);
 
   /* ---------- Merge API + Pusher Notifications ---------- */
   const allNotifications = useMemo(() => {

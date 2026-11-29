@@ -58,17 +58,14 @@ export const useEventDeduplicator = (scope = "global") => {
 
     const persisted = persistedRef.current[eventKey];
     if (persisted && persisted.expiresAt > Date.now()) {
-      console.debug(`[Dedup] DROP ${eventKey} persisted-hit`);
       return false;
     }
 
     if (processedEventsRef.current.has(eventKey)) {
-      console.debug(`[Dedup] DROP ${eventKey} memory-hit`);
       return false;
     }
 
     processedEventsRef.current.add(eventKey);
-    console.debug(`[Dedup] PASS ${eventKey} new-event`);
     return true;
   }, [syncPersisted]);
 

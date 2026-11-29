@@ -3,8 +3,7 @@ export const detectUserTimeZone = (): string => {
   
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch (error) {
-    console.error('خطأ في اكتشاف المنطقة الزمنية:', error);
+  } catch {
     return 'Asia/Riyadh'; // افتراضي
   }
 };
@@ -39,8 +38,7 @@ export const convertTimeZone = (
     const toTime = toFormatter.format(date);
     
     return toTime;
-  } catch (error) {
-    console.error('خطأ في تحويل المنطقة الزمنية:', error);
+  } catch {
     return time; // إرجاع الوقت الأصلي في حالة الخطأ
   }
 };

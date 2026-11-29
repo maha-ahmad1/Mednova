@@ -36,14 +36,6 @@ export function subscribeMeasurementEvents({
   channel.listen(".measurement.ended", (payload: unknown) => {
     const event = payload as MeasurementEndedEventPatient | MeasurementEndedEventConsultant;
 
-    console.debug("[EchoDebug][Measurement] measurement.ended received", {
-      timestamp: new Date().toISOString(),
-      role,
-      measurementId: event.measurement_id,
-      consultationId: event.consultation_id,
-      status: event.status,
-      endReason: event.end_reason,
-    });
 
     queryClient.invalidateQueries({
       queryKey: ["measurements", event.consultation_type, event.consultation_id],

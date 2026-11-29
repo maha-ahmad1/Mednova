@@ -33,11 +33,6 @@ export function subscribeProgramReviewEvents({
   channel.listen("program.review", (payload: unknown) => {
     const event = payload as ProgramReviewEvent;
 
-    console.debug("[EchoDebug][ProgramReview] program.review received", {
-      timestamp: new Date().toISOString(),
-      programId: event.program_id,
-      status: event.status,
-    });
 
     const notification = createProgramReviewNotification(event);
     addNotification(notification);

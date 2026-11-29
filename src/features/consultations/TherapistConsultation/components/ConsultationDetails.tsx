@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 // import { getStatusBadge, getTypeIcon } from "@/lib/consultation-helpers";
 import ConsultationActions from "./ConsultationActions";
-import { useEffect, useCallback } from "react"; // أضف useEffect
+import { useCallback } from "react";
 import { useConsultationStore } from "@/store/consultationStore";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -117,10 +117,6 @@ const shouldShowZoomButton = () => {
 
   return false;
 };
-
-  // ✅ تسجيل التشخيص في الكونسول
-  useEffect(() => {
-  }, [displayRequest, storeRequest, isZoomLinkFromPusher, initialRequest.status]);
 
   // Live-update banner and the Zoom call-out can both be true at once; when
   // they are, the call-out's own "live" badge already communicates the

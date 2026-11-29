@@ -70,31 +70,22 @@ const handleConsultationEvent = (
 ) => {
   const eventTimestamp = event.updated_at || event.created_at || "no-ts";
   const eventKey = `consultation:${eventType}:${event.id}:${event.status}:${eventTimestamp}`;
-  const debugTimestamp = new Date().toISOString();
 
   if (!params.deduplicator.markIfNew(eventKey)) {
     return;
   }
 
-  console.log(`📨 استقبال حدث ${eventType}:`, {
-    id: event.id,
-    status: event.status,
-    type: event.consultation_type,
-    eventType,
-  });
 
   const existingRequest = params.requestsRef.current.find((r) => r.id === event.id);
 
   if (eventType === "requested") {
     if (existingRequest) {
-      console.log("📝 تحديث طلب موجود:", event.id);
       params.updateRequest(event.id, {
         status: event.status,
         updated_at: event.updated_at || new Date().toISOString(),
         video_room_link: event.video_room_link || existingRequest.video_room_link,
       });
     } else {
-      console.log("➕ إضافة طلب جديد:", event.id);
       params.addRequest(createConsultationRequest(event));
     }
 
@@ -104,19 +95,6 @@ const handleConsultationEvent = (
       notificationMeta.type,
       notificationMeta.title,
     );
-    console.debug("[EchoDebug][Consultation] addNotification", {
-      timestamp: debugTimestamp,
-      eventType,
-      consultationId: event.id,
-      userId: event.patient_id,
-      eventKey,
-      notificationId: notification.id,
-    });
-    // TEMP DEBUG - remove after diagnosing sound issue
-    console.log("🔔 [SoundDebug] Notification received (consultation:requested)", {
-      notificationId: notification.id,
-      consultationId: event.id,
-    });
     params.addNotification(notification);
 
     toast.info(event.message, {
@@ -125,10 +103,8 @@ const handleConsultationEvent = (
     });
   } else if (eventType === "updated") {
     if (!existingRequest) {
-      console.log("⚠️ طلب غير موجود للتحديث، سيتم إضافه:", event.id);
       params.addRequest(createConsultationRequest(event));
     } else {
-      console.log("🔄 تحديث طلب موجود:", event.id);
       params.updateRequest(event.id, {
         status: event.status,
         updated_at: event.updated_at || new Date().toISOString(),
@@ -143,19 +119,6 @@ const handleConsultationEvent = (
       notificationMeta.type,
       notificationMeta.title,
     );
-    console.debug("[EchoDebug][Consultation] addNotification", {
-      timestamp: debugTimestamp,
-      eventType,
-      consultationId: event.id,
-      userId: event.patient_id,
-      eventKey,
-      notificationId: notification.id,
-    });
-    // TEMP DEBUG - remove after diagnosing sound issue
-    console.log("🔔 [SoundDebug] Notification received (consultation:updated)", {
-      notificationId: notification.id,
-      consultationId: event.id,
-    });
     params.addNotification(notification);
 
     toast.info(notificationMeta.title, {
@@ -170,11 +133,6 @@ const handleConsultationEvent = (
 export const subscribeConsultationEvents = (
   params: SubscribeConsultationEventsParams,
 ): void => {
-  console.debug("[EchoDebug][Consultation] attach-listener", {
-    timestamp: new Date().toISOString(),
-    eventType: "ConsultationRequestedBroadcast",
-    channelName: params.channelName,
-  });
   const baseParams = {
     requestsRef: params.requestsRef,
     addRequest: params.addRequest,
@@ -188,42 +146,18 @@ export const subscribeConsultationEvents = (
     handleConsultationEvent(event as ConsultationEvent, "requested", baseParams);
   });
 
-  console.debug("[EchoDebug][Consultation] attach-listener", {
-    timestamp: new Date().toISOString(),
-    eventType: "ConsultationUpdatedBroadcast",
-    channelName: params.channelName,
-  });
   params.channel.listen("ConsultationUpdatedBroadcast", (event) => {
     handleConsultationEvent(event as ConsultationEvent, "updated", baseParams);
   });
 
-  console.debug("[EchoDebug][Consultation] attach-listener", {
-    timestamp: new Date().toISOString(),
-    eventType: "ConsultationMessageBroadcast",
-    channelName: params.channelName,
-  });
   params.channel.listen("ConsultationMessageBroadcast", (event) => {
     const notification = createConsultationMessageNotification(
       event as ConsultationMessageEvent,
     );
-    const messageEvent = event as ConsultationMessageEvent;
-    console.debug("[EchoDebug][Consultation] addNotification", {
-      timestamp: new Date().toISOString(),
-      eventType: "message",
-      consultationId: messageEvent.consultation_id,
-      userId: messageEvent.sender_id,
-      notificationId: notification.id,
-    });
-    // TEMP DEBUG - remove after diagnosing sound issue
-    console.log("🔔 [SoundDebug] Notification received (consultation:message)", {
-      notificationId: notification.id,
-      consultationId: messageEvent.consultation_id,
-    });
     params.addNotification(notification);
   });
 
   params.channel.subscribed(() => {
-    console.log("✅ تم الاشتراك بنجاح في القناة:", params.channelName);
     params.setSubscribed(true);
   });
 

@@ -80,8 +80,7 @@ export class TimeZoneService {
       
       this.cache = zones;
       return zones;
-    } catch (error) {
-      console.error('Error getting fallback timezones:', error);
+    } catch {
       // قائمة افتراضية إذا فشل كل شيء
       return [
         { id: 'UTC', label: 'UTC', offset: '+00:00' },

@@ -285,7 +285,6 @@ export function PatientFormStep2({
           status: data.status,
         },
       });
-      console.log("status .sss" + status);
 
       showSuccessToast("تم حفظ البيانات بنجاح!");
 

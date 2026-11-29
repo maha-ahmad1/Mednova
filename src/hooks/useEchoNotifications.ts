@@ -106,7 +106,6 @@ export const useEchoNotifications = (): void => {
     } else if (role === "admin") {
       return;
     } else {
-      console.error("❌ نوع حساب غير معروف:", role);
       return;
     }
 

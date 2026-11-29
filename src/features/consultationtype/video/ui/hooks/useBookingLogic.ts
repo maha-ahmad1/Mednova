@@ -99,13 +99,11 @@ export function useBookingLogic({
     async (date: Date, timezone: string) => {
       const validDate = ensureDate(date);
       if (!validDate) {
-        console.error("تاريخ غير صحيح:", date);
         setGroupedSlots({ morning: [], evening: [] });
         return;
       }
 
       if (!effectiveDoctorId || !consultantType || !validDate) {
-        console.error("بيانات غير كافية لتحميل الأوقات");
         setGroupedSlots({ morning: [], evening: [] });
         return;
       }
@@ -116,13 +114,6 @@ export function useBookingLogic({
         // تنسيق التاريخ بشكل مناسب للـ API
         const formattedDate = validDate.toISOString().split("T")[0]; // YYYY-MM-DD
         const dayName = getEnglishDay(validDate);
-        console.log("بيانات طلب الأوقات:", {
-          date: formattedDate,
-          dayName,
-          timezone,
-          doctorId: effectiveDoctorId,
-          consultantType,
-        });
 
         // معلمات الـ API
         const params: CheckAvailableSlotsParams = {
@@ -135,7 +126,6 @@ export function useBookingLogic({
           timezone: timezone,
         };
 
-        console.log("جاري طلب الأوقات المتاحة من API...");
 
         // استدعاء الـ API الحقيقي
         const response = await slotsApi.checkAvailableSlots(axiosInstance, params);
@@ -147,16 +137,13 @@ export function useBookingLogic({
           response.data.available_slots
         ) {
           const slots = response.data.available_slots;
-          console.log("الأوقات المستلمة:", slots);
 
           // استخدام categorizeTimeSlots المشتركة
           const categorizedSlots = categorizeTimeSlots(slots);
 
           setGroupedSlots(categorizedSlots);
 
-          console.log("الأوقات المصنفة بنجاح");
         } else {
-          console.warn("لا توجد أوقات متاحة لهذا اليوم");
           setGroupedSlots({ morning: [], evening: [] });
         }
       } catch {
@@ -178,7 +165,6 @@ export function useBookingLogic({
   // تأثير عند تغيير التاريخ أو المنطقة الزمنية
   useEffect(() => {
     if (selectedDate && selectedTimeZone) {
-      console.log("تغيير التاريخ أو المنطقة الزمنية، جاري تحميل الأوقات...");
       loadAvailableSlots(selectedDate, selectedTimeZone);
       setSelectedTime(""); // إعادة تعيين الوقت المحدد
     } else if (!selectedDate || !selectedTimeZone) {
@@ -191,14 +177,12 @@ export function useBookingLogic({
     if (!selectedTimeZone && provider) {
       const detectedTimeZone = detectUserTimeZone();
       setSelectedTimeZone(detectedTimeZone);
-      console.log("تعيين المنطقة الزمنية التلقائية:", detectedTimeZone);
     }
   }, [provider, selectedTimeZone]);
 
   const handleTimeZoneChange = useCallback(
     (newTimeZone?: string) => {
       if (!newTimeZone) return;
-      console.log("تغيير المنطقة الزمنية إلى:", newTimeZone);
       setSelectedTimeZone(newTimeZone);
 
       // إعادة تحميل الأوقات إذا كان هناك تاريخ محدد
@@ -269,13 +253,6 @@ export function useBookingLogic({
         timezone: selectedTimeZone,
       };
 
-      console.log("بيانات الحجز المرسلة للـAPI:", {
-        requested_time: `${format(selectedDate, "yyyy-MM-dd")} ${selectedTime}`,
-        selectedDate: selectedDate,
-        selectedDateUTC: selectedDate?.toISOString(),
-        selectedDateLocal: selectedDate?.toLocaleString(),
-        timezone: selectedTimeZone,
-      });
 
       const consultationResponse = await storeConsultationRequest(consultationData);
 

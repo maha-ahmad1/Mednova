@@ -36,19 +36,11 @@ interface SubscribeAccountEventsParams {
  */
 export const subscribeAccountEvents = ({
   accountChannel,
-  userId,
   addNotification,
   updateSession,
   sessionUser,
   t,
-  instanceId,
 }: SubscribeAccountEventsParams): void => {
-  console.debug("[EchoDebug][Account] attach-listener", {
-    timestamp: new Date().toISOString(),
-    eventType: ".account.status.updated",
-    userId,
-    instanceId,
-  });
 
   accountChannel.listen(".account.status.updated", async (event: AccountStatusEvent) => {
 
@@ -65,10 +57,6 @@ export const subscribeAccountEvents = ({
       (isApproved ? t("approvedDescription") : t("rejectedDescription"));
 
     const accountNotification = createAccountStatusNotification(event, title, description);
-    // TEMP DEBUG - remove after diagnosing sound issue
-    console.log("🔔 [SoundDebug] Notification received (account status)", {
-      notificationId: accountNotification.id,
-    });
     addNotification(accountNotification);
 
     if (isApproved) {
@@ -84,10 +72,6 @@ export const subscribeAccountEvents = ({
         approval_status: event.status,
       },
     });
-  });
-
-  accountChannel.subscribed(() => {
-    console.debug("[EchoDebug][Account] subscribed", `customer.${userId}`);
   });
 
   accountChannel.error(() => {

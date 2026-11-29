@@ -37,11 +37,9 @@ export const useMessages = (chatRequestId: number, limit = 15) => {
         if (typeof pageParam === "string" && /^\d+$/.test(pageParam)) {
           // هذا cursor يدوي، أضفه كـ created_before
           params.append("created_before", pageParam);
-          console.log(`📅 استخدام cursor يدوي (timestamp): ${pageParam}`);
         } else {
           // استخدام الـ cursor العادي
           params.append("next_cursor", pageParam);
-          console.log(`🎯 استخدام cursor عادي: ${pageParam}`);
         }
       }
 
@@ -54,11 +52,6 @@ export const useMessages = (chatRequestId: number, limit = 15) => {
       }
 
       const apiData = response.data.data;
-      console.log("📨 API Response:", {
-        keys: Object.keys(apiData),
-        next_cursor: apiData.next_cursor,
-        hasNextCursor: !!apiData.next_cursor,
-      });
 
        let messagesArray: Message[] = [];
  
@@ -76,7 +69,6 @@ export const useMessages = (chatRequestId: number, limit = 15) => {
         }
       }
 
-      console.log(`📝 الرسائل المستلمة: ${messagesArray.length} رسالة`);
 
     
 
@@ -96,19 +88,12 @@ export const useMessages = (chatRequestId: number, limit = 15) => {
       };
     },
 getNextPageParam: (lastPage) => {
-  console.log(`🔍 فحص للصفحة التالية:`, {
-    nextCursor: lastPage.next_cursor,
-    dataLength: lastPage.data?.length || 0,
-    hasData: !!lastPage.data && lastPage.data.length > 0,
-  });
 
   // التحقق البسيط: إذا كان هناك cursor وكانت هناك بيانات
   if (lastPage.next_cursor && lastPage.data && lastPage.data.length > 0) {
-    console.log(`✅ إرجاع cursor للصفحة التالية: ${lastPage.next_cursor.substring(0, 50)}...`);
     return lastPage.next_cursor;
   }
 
-  console.log("❌ لا يوجد cursor صالح للصفحة التالية");
   return undefined;
 },
     enabled: !!chatRequestId && chatRequestId > 0,

@@ -1,3 +1,5 @@
+import { logger } from "@/utils/logger";
+import { describeError } from "@/utils/logUtils";
 export const categorizeTimeSlots = (slots: string[]): {
   morning: string[];
   evening: string[];
@@ -35,7 +37,7 @@ export const categorizeTimeSlots = (slots: string[]): {
         }
       }
     } catch (error) {
-      console.warn(`تعذر تصنيف الوقت: ${slot}`, error);
+      logger.warn("Time slot classification failed", describeError(error));
     }
   });
 

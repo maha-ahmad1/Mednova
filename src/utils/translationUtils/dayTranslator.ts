@@ -87,8 +87,7 @@ export const getLocalizedDay = (
       ];
       return englishDays[dayIndex];
     }
-  } catch (error) {
-    console.error('خطأ في الحصول على اليوم:', error);
+  } catch {
     return "غير محدد";
   }
 };

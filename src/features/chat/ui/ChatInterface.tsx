@@ -57,14 +57,6 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
   const messages = useMemo(() => {
     if (!data || !data.pages) return [];
 
-    console.log("📊 تحليل صفحات البيانات:", {
-      totalPages: data.pages.length,
-      pages: data.pages.map((page, idx) => ({
-        pageIndex: idx,
-        messageCount: page?.data?.length || 0,
-        hasNextCursor: !!page?.next_cursor,
-      })),
-    });
 
     // دمج كل الرسائل من جميع الصفحات مع الاحتفاظ بالترتيب
     const allMessages = data.pages.flatMap((page) => {
@@ -72,7 +64,6 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
       return page.data;
     });
 
-    console.log(`✅ إجمالي الرسائل المحملة: ${allMessages.length}`);
 
     // إزالة التكرارات بناءً على ID
     const uniqueMessages = Array.from(
@@ -133,11 +124,6 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
   );
 
   const allMessages = useMemo(() => {
-    console.log("🔄 إعادة حساب allMessages", {
-      dataPages: data?.pages?.length,
-      messagesLength: messages.length,
-      optimisticCount: optimisticMessages.length,
-    });
 
     // استخدام messages بدلاً من data.pages مباشرة
     const merged = [...messages, ...optimisticMessages];
@@ -166,31 +152,13 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
   useEffect(() => {
     // عندما ينتهي تحميل الصفحات التالية، أعد ضبط isLoadingMore
     if (!isFetchingNextPage && isLoadingMore) {
-      console.log("🔄 إعادة ضبط isLoadingMore إلى false");
       setIsLoadingMore(false);
     }
   }, [isFetchingNextPage, isLoadingMore]);
-  // أضف هذه الـ useEffect للتحقق من حالة البيانات
-  useEffect(() => {
-    console.log("🔍 فحص حالة الـ query:", {
-      hasNextPage,
-      isFetchingNextPage,
-      pagesCount: data?.pages?.length || 0,
-      totalMessages: messages.length,
-      optimisticMessagesCount: optimisticMessages.length,
-    });
-  }, [
-    data,
-    hasNextPage,
-    isFetchingNextPage,
-    messages.length,
-    optimisticMessages.length,
-  ]);
 
   // 🔥 الحل الذكي: تحميل البيانات تلقائياً عند الوصول للأعلى دون الحاجة للسكرول للأسفل
   useEffect(() => {
     if (isAtTop && hasNextPage && !isFetchingNextPage) {
-      console.log("⬆️ المستخدم في الأعلى وهناك بيانات أقدم - تحميل تلقائي");
       fetchNextPage();
       // لا نعيد setIsAtTop إلى false - نتركها كما هي حتى ينتهي التحميل
     }
@@ -461,7 +429,6 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
               atTopThreshold={200}
               atTopStateChange={(atTop) => {
                 if (atTop) {
-                  console.log("⬆️ المستخدم وصل للأعلى - سيتم التحميل التلقائي");
                   setIsAtTop(true);
                 } else {
                   setIsAtTop(false);
@@ -469,14 +436,9 @@ function ChatInterface({ chatRequest, onBack }: ChatInterfaceProps) {
               }}
               // ✅ تتبع حالة الوصول للأسفل
               atBottomStateChange={(atBottom) => {
-                console.log("📍 atBottomStateChange:", atBottom);
                 setIsAtBottom(atBottom);
               }}
               increaseViewportBy={{ top: 400, bottom: 400 }}
-              // ✅ تجاهل endReached
-              endReached={() => {
-                console.log("⬇️ وصلنا للأسفل (أحدث الرسائل)");
-              }}
               // ✅ المتابعة التلقائية للأسفل
               followOutput={shouldFollowOutput ? "auto" : false}
               components={{

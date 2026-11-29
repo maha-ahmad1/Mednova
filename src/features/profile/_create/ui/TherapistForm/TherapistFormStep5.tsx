@@ -77,7 +77,6 @@ export function TherapistFormStep5({
   });
 
   const onSubmit: SubmitHandler<Step4Data> = async (data) => {
-    console.log("Starting form submission...");
     if (!session?.user?.id) {
       toast.error("يرجى تسجيل الدخول أولاً");
       return;

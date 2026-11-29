@@ -38,8 +38,7 @@ export const formatTime = (time24: string, locale: "ar" | "en" = "ar"): string =
     const hour12 = hour % 12 || 12;
     
     return `${hour12}:${minuteStr} ${ampm}`;
-  } catch (error) {
-    console.error('خطأ في تنسيق الوقت:', error);
+  } catch {
     return time24; // إرجاع النص الأصلي في حالة الخطأ
   }
 };
@@ -98,8 +97,7 @@ export const formatDateForDisplay = (date: Date | string, locale: string = 'ar')
         day: 'numeric',
       });
     }
-  } catch (error) {
-    console.error('خطأ في تنسيق التاريخ:', error);
+  } catch {
     return "غير محدد";
   }
 };

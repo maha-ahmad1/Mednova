@@ -14,16 +14,46 @@ export type ValidationTranslator = (key: string) => string;
 export const PRICE_MIN = 1;
 export const PRICE_MAX = 9999;
 
-const optionalText = () => z.string().trim().optional();
+/**
+ * Text limits. The backend accepts 255 for titles, but the UI keeps program titles to 60 so
+ * they fit on course cards and mobile search (Udemy's standard). Video titles follow
+ * YouTube (100). Descriptions use the backend limits from the API contract.
+ */
+export const TEXT_LIMITS = {
+  programTitle: 60,
+  programDescription: 5000,
+  programLearn: 2000,
+  videoTitle: 100,
+  videoDescription: 1000,
+} as const;
 
-export const createConsultantProgramSchema = (t: ValidationTranslator) =>
+interface ProgramSchemaOptions {
+  /** Saved titles: a legacy title longer than the UI limit can still be saved unchanged. */
+  originalTitleAr?: string | null;
+  originalTitleEn?: string | null;
+}
+
+const withinLimit = (max: number, original?: string | null) => (value?: string) =>
+  !value || value.length <= max || value === (original ?? "").trim();
+
+const limitedText = (max: number, message: string, original?: string | null) =>
+  z.string().trim().optional().refine(withinLimit(max, original), message);
+
+export const createConsultantProgramSchema = (
+  t: ValidationTranslator,
+  { originalTitleAr, originalTitleEn }: ProgramSchemaOptions = {},
+) =>
   z.object({
-    title_ar: z.string().trim().min(1, t("programTitleAr")),
-    title_en: optionalText(),
-    description_ar: optionalText(),
-    description_en: optionalText(),
-    what_you_will_learn_ar: optionalText(),
-    what_you_will_learn_en: optionalText(),
+    title_ar: z
+      .string()
+      .trim()
+      .min(1, t("programTitleAr"))
+      .refine(withinLimit(TEXT_LIMITS.programTitle, originalTitleAr), t("programTitleMax")),
+    title_en: limitedText(TEXT_LIMITS.programTitle, t("programTitleMax"), originalTitleEn),
+    description_ar: limitedText(TEXT_LIMITS.programDescription, t("programDescMax")),
+    description_en: limitedText(TEXT_LIMITS.programDescription, t("programDescMax")),
+    what_you_will_learn_ar: limitedText(TEXT_LIMITS.programLearn, t("learnMax")),
+    what_you_will_learn_en: limitedText(TEXT_LIMITS.programLearn, t("learnMax")),
     // Optional while drafting; once entered it must be within the backend's range.
     price: z
       .number({ message: t("price") })
@@ -40,9 +70,42 @@ export const createConsultantProgramSchema = (t: ValidationTranslator) =>
 
 export type ConsultantProgramFormValues = z.input<ReturnType<typeof createConsultantProgramSchema>>;
 
+// Section forms of the program editor — each section saves on its own.
+export const createProgramBasicsSchema = (t: ValidationTranslator, options?: ProgramSchemaOptions) =>
+  createConsultantProgramSchema(t, options).pick({
+    title_ar: true,
+    title_en: true,
+    description_ar: true,
+    description_en: true,
+    what_you_will_learn_ar: true,
+    what_you_will_learn_en: true,
+  });
+
+export type ProgramBasicsFormValues = z.input<ReturnType<typeof createProgramBasicsSchema>>;
+
+export const createProgramCoverPriceSchema = (t: ValidationTranslator) =>
+  createConsultantProgramSchema(t).pick({ price: true, cover_image: true });
+
+export type ProgramCoverPriceFormValues = z.input<ReturnType<typeof createProgramCoverPriceSchema>>;
+
 const videoFields = (t: ValidationTranslator) => ({
-  title_ar: z.string().trim().min(1, t("videoTitleAr")),
-  title_en: z.string().trim().min(1, t("videoTitleEn")),
+  title_ar: z
+    .string()
+    .trim()
+    .min(1, t("videoTitleAr"))
+    .max(TEXT_LIMITS.videoTitle, t("videoTitleMax")),
+  // English is always optional (API contract).
+  title_en: z.string().trim().max(TEXT_LIMITS.videoTitle, t("videoTitleMax")).optional(),
+  description_ar: z
+    .string()
+    .trim()
+    .max(TEXT_LIMITS.videoDescription, t("videoDescMax"))
+    .optional(),
+  description_en: z
+    .string()
+    .trim()
+    .max(TEXT_LIMITS.videoDescription, t("videoDescMax"))
+    .optional(),
   order: z.number({ message: t("order") }).min(1, t("order")),
   is_program_intro: z.boolean(),
   is_free: z.boolean(),
@@ -80,6 +143,8 @@ export type NewConsultantVideosFormValues = z.input<
 export const createDefaultConsultantVideo = (order = 1): ConsultantVideoFormValues => ({
   title_ar: "",
   title_en: "",
+  description_ar: "",
+  description_en: "",
   order,
   is_program_intro: false,
   is_free: false,

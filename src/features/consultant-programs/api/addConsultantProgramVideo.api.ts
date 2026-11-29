@@ -3,6 +3,7 @@ import type {
   ConsultantProgramResponse,
   ConsultantProgramVideoPayload,
 } from "../types/consultant-program";
+import { appendTextField } from "./appendTextField";
 
 interface AddConsultantProgramVideoArgs {
   programId: number;
@@ -16,7 +17,10 @@ export const addConsultantProgramVideo = async (
 ): Promise<ConsultantProgramResponse> => {
   const formData = new FormData();
   formData.append("title_ar", payload.title_ar);
-  formData.append("title_en", payload.title_en);
+  // English and the description are optional — left out when empty.
+  appendTextField(formData, "title_en", payload.title_en);
+  appendTextField(formData, "description_ar", payload.description_ar);
+  appendTextField(formData, "description_en", payload.description_en);
   formData.append("order", String(payload.order));
   formData.append("is_program_intro", payload.is_program_intro ? "1" : "0");
   formData.append("is_free", payload.is_free ? "1" : "0");

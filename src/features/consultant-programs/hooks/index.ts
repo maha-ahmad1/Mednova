@@ -7,5 +7,6 @@ export * from "./useDeleteConsultantProgram";
 export * from "./useAddConsultantProgramVideo";
 export * from "./useUpdateConsultantProgramVideo";
 export * from "./useDeleteConsultantProgramVideo";
+export * from "./useReorderConsultantProgramVideos";
 export * from "./useSubmitConsultantProgramForReview";
 export * from "./useArchiveConsultantProgram";

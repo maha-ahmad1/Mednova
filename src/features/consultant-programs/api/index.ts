@@ -6,6 +6,7 @@ export * from "./deleteConsultantProgram.api";
 export * from "./addConsultantProgramVideo.api";
 export * from "./updateConsultantProgramVideo.api";
 export * from "./deleteConsultantProgramVideo.api";
+export * from "./reorderConsultantProgramVideos.api";
 export * from "./submitConsultantProgramForReview.api";
 export * from "./archiveConsultantProgram.api";
 export * from "./getConsultantProgramSales.api";

@@ -1,16 +1,17 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { classifyApiError } from "@/lib/classifyApiError";
 import { ErrorState } from "@/shared/ui/components/states/ErrorState";
 import { useConsultantProgramDetail } from "../hooks/useConsultantProgramDetail";
-import { ConsultantProgramForm } from "./ConsultantProgramForm";
 import { ConsultantProgramFormSkeleton } from "./components/ConsultantProgramFormSkeleton";
+import { ConsultantProgramStatusBadge } from "./components/ConsultantProgramStatusBadge";
+import { ConsultantProgramEditor } from "./editor/ConsultantProgramEditor";
 
 interface ConsultantEditProgramPageProps {
   programId: number;
@@ -19,6 +20,7 @@ interface ConsultantEditProgramPageProps {
 export function ConsultantEditProgramPage({ programId }: ConsultantEditProgramPageProps) {
   const t = useTranslations("consultantPrograms.edit");
   const tApi = useTranslations("apiErrors");
+  const locale = useLocale();
   const { data, isLoading, isError, error, refetch } = useConsultantProgramDetail(programId);
   const program = data?.data;
 
@@ -49,24 +51,34 @@ export function ConsultantEditProgramPage({ programId }: ConsultantEditProgramPa
     );
   }
 
+  const programTitle = locale === "en" && program.title_en ? program.title_en : program.title_ar;
+
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("subtitle")}
-          </p>
+    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <Link
+            href="/profile/programs"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            {t("backToList")}
+            <ChevronLeft className="h-4 w-4 ltr:rotate-180" />
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold">{programTitle}</h1>
+            <ConsultantProgramStatusBadge status={program.status} label={program.status_label} />
+          </div>
         </div>
         <Button asChild variant="outline" className="gap-2">
           <Link href="/profile/programs">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             {t("back")}
           </Link>
         </Button>
       </div>
 
-      <ConsultantProgramForm mode="edit" program={program} />
+      {/* key: a different program must not inherit the previous one's form state. */}
+      <ConsultantProgramEditor key={program.id} program={program} />
     </div>
   );
 }

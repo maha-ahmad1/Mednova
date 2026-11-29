@@ -5,6 +5,7 @@ import type { AxiosError } from "axios";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useAxiosInstance } from "@/lib/axios/axiosInstance";
+import { handleBackendFormError } from "@/lib/backendFormErrors";
 import { updateConsultantProgram } from "../api";
 import type { ConsultantProgramFormPayload } from "../types/consultant-program";
 
@@ -21,8 +22,9 @@ export function useUpdateConsultantProgram(id: number) {
       queryClient.invalidateQueries({ queryKey: ["consultant-program", id] });
       toast.success(response.message || t("updateSuccess"));
     },
-    onError: (error: AxiosError) => {
-      toast.error(t("updateError"));
+    // 422s now carry per-field messages (e.g. text limits) — show those instead of a generic error.
+    onError: (error: AxiosError<{ message?: string; data?: Record<string, unknown> }>) => {
+      handleBackendFormError(error);
     },
   });
 

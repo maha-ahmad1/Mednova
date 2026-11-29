@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,7 +12,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { TEXT_LIMITS } from "../../types/consultant-program-form";
 import { VIDEO_ACCEPT } from "../../utils/upload-rules";
 
 interface ConsultantVideoFormSectionProps<TValues extends FieldValues> {
@@ -26,7 +29,7 @@ interface ConsultantVideoFormSectionProps<TValues extends FieldValues> {
 
 // Lightweight sibling of the admin VideoFormSection (control-panel/programs) —
 // same visual card, but only the fields the consultant contract defines
-// (no description_ar; the duration is computed by the backend from the uploaded file).
+// (English is optional; the duration is computed by the backend from the uploaded file).
 export function ConsultantVideoFormSection<TValues extends FieldValues>({
   index,
   form,
@@ -56,7 +59,7 @@ export function ConsultantVideoFormSection<TValues extends FieldValues>({
             <FormItem>
               <FormLabel>{t("titleAr")}</FormLabel>
               <FormControl>
-                <Input placeholder={t("titlePlaceholder")} {...field} dir="rtl" />
+                <Input placeholder={t("titlePlaceholder")} maxLength={TEXT_LIMITS.videoTitle} {...field} dir="rtl" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -70,8 +73,30 @@ export function ConsultantVideoFormSection<TValues extends FieldValues>({
             <FormItem>
               <FormLabel>{t("titleEn")}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter video title" {...field} dir="ltr" />
+                <Input placeholder="Enter video title" maxLength={TEXT_LIMITS.videoTitle} {...field} value={(field.value as string | undefined) ?? ""} dir="ltr" />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name={path("description_ar")}
+          render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel>{t("descAr")}</FormLabel>
+              <FormControl>
+                <Textarea
+                  rows={3}
+                  placeholder={t("descPlaceholder")}
+                  maxLength={TEXT_LIMITS.videoDescription}
+                  {...field}
+                  value={(field.value as string | undefined) ?? ""}
+                  dir="rtl"
+                />
+              </FormControl>
+              <FormDescription>{t("descHint", { max: TEXT_LIMITS.videoDescription })}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -103,26 +128,59 @@ export function ConsultantVideoFormSection<TValues extends FieldValues>({
         <FormField
           control={form.control}
           name={path("video")}
-          render={({ field: { onChange, ...field } }) => (
-            <FormItem>
-              <FormLabel>{t("upload")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="file"
-                  accept={VIDEO_ACCEPT}
-                  {...field}
-                  value={undefined}
-                  onChange={(event) => {
-                    onChange(event.target.files?.[0]);
-                    // Check type/size immediately, before the user hits save.
-                    void form.trigger(path("video"));
-                  }}
-                />
-              </FormControl>
-              <FormDescription>{t("uploadHint")}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+          render={({ field }) => {
+            const file = field.value as File | undefined;
+            return (
+              <FormItem>
+                <FormLabel>{t("upload")}</FormLabel>
+                {/* Custom picker instead of the native file input: the browser's own button and
+                    "No file chosen" text stay in the OS language and don't match the other fields. */}
+                <FormControl>
+                  <label
+                    className={cn(
+                      "flex h-[42px] w-full cursor-pointer items-center gap-3 rounded-md border border-input bg-transparent ps-1.5 pe-3 text-sm shadow-xs transition-[color,box-shadow]",
+                      "focus-within:border-[#32A88D] focus-within:ring-[3px] focus-within:ring-[#32A88D]/50",
+                      "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                    )}
+                  >
+                    <input
+                      type="file"
+                      accept={VIDEO_ACCEPT}
+                      className="sr-only"
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      onChange={(event) => {
+                        field.onChange(event.target.files?.[0]);
+                        // Check type/size immediately, before the user hits save.
+                        void form.trigger(path("video"));
+                      }}
+                    />
+                    <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-muted px-3 font-medium">
+                      <Upload className="h-4 w-4" />
+                      {file ? t("changeFile") : t("chooseFile")}
+                    </span>
+                    <span
+                      className={cn("min-w-0 flex-1 truncate", file ? "text-foreground" : "text-muted-foreground")}
+                    >
+                      {file ? (
+                        <>
+                          {file.name}{" "}
+                          <span dir="ltr" className="text-muted-foreground">
+                            ({(file.size / (1024 * 1024)).toFixed(1)} MB)
+                          </span>
+                        </>
+                      ) : (
+                        t("noFileChosen")
+                      )}
+                    </span>
+                  </label>
+                </FormControl>
+                <FormDescription>{t("uploadHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
         />
 
         <FormField

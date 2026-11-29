@@ -2820,7 +2820,9 @@
       "updateSuccess": "Updated successfully",
       "updateError": "Couldn't update the program. Please try again.",
       "updateVideoSuccess": "Video updated successfully",
-      "updateVideoError": "Couldn't update the video. Please try again."
+      "updateVideoError": "Couldn't update the video. Please try again.",
+      "submitIncomplete": "The program isn't complete yet. Check the incomplete items in the checklist.",
+      "reorderSuccess": "Video order saved"
     },
     "validation": {
       "file": "File is required",
@@ -2840,7 +2842,12 @@
       "videoType": "Unsupported video format. Allowed: MP4, MOV or WebM",
       "videoSize": "The video is larger than 300 MB",
       "coverType": "Unsupported image format. Allowed: JPG, PNG or WebP",
-      "coverSize": "The cover image is larger than 5 MB"
+      "coverSize": "The cover image is larger than 5 MB",
+      "programTitleMax": "Program title must be 60 characters or fewer",
+      "programDescMax": "Description must be 5,000 characters or fewer",
+      "learnMax": "\"What you will learn\" must be 2,000 characters or fewer",
+      "videoTitleMax": "Video title must be 100 characters or fewer",
+      "videoDescMax": "Video description must be 1,000 characters or fewer"
     },
     "card": {
       "summary": "{price} OMR · {videos, plural, one {# video} other {# videos}} · {sales, plural, one {# sale} other {# sales}}",
@@ -2865,7 +2872,7 @@
     "video": {
       "defaultTitle": "Video #{n}",
       "titleAr": "Video title (Arabic)",
-      "titleEn": "Video title (English)",
+      "titleEn": "Video title (English, optional)",
       "titlePlaceholder": "Enter the video title",
       "order": "Video order",
       "upload": "Upload video",
@@ -2886,7 +2893,13 @@
       "saveEdit": "Save changes",
       "deleteTitle": "Delete video",
       "deleteDesc": "Are you sure you want to delete this video? This action cannot be undone.",
-      "uploadHint": "MP4, MOV or WebM, up to 300 MB."
+      "uploadHint": "MP4, MOV or WebM, up to 300 MB.",
+      "descAr": "Video description (optional)",
+      "descPlaceholder": "Briefly describe what this video covers",
+      "descHint": "Up to {max} characters.",
+      "chooseFile": "Choose video",
+      "changeFile": "Change video",
+      "noFileChosen": "No file chosen"
     },
     "create": {
       "title": "Create a new program",
@@ -2954,6 +2967,101 @@
       "archiveTitle": "Archive program",
       "archiveDesc": "After archiving, the program will stop being sold to new customers, but existing buyers will keep full access to its content.",
       "archive": "Archive"
+    },
+    "readiness": {
+      "title_missing": "Arabic program title is required",
+      "description_missing": "Arabic program description is required",
+      "learn_missing": "Arabic \"What you will learn\" is required",
+      "cover_missing": "Cover image is required",
+      "price_out_of_range": "Price must be between 1 and 9,999 OMR",
+      "videos_min": "Add at least 3 videos",
+      "videos_max": "A program can have up to 10 videos",
+      "video_title_missing": "Video title is required",
+      "video_file_missing": "Video file is missing — upload it again",
+      "video_duration_missing": "We couldn't read this video's duration. Delete it and upload it again as MP4",
+      "intro_missing": "Choose one intro video for the program",
+      "intro_multiple": "Only one intro video is allowed",
+      "free_limit": "Only one free video is allowed besides the intro",
+      "order_invalid": "The video order is invalid — reorder the videos",
+      "unknown": "Something in this section is incomplete"
+    },
+    "editor": {
+      "checklistTitle": "Program setup",
+      "progress": "{done} of {total} complete",
+      "issues": "{count, plural, one {# item incomplete} other {# items incomplete}}",
+      "sections": {
+        "basics": {
+          "title": "Basic info",
+          "hint": "Title, description and learning outcomes"
+        },
+        "cover_price": {
+          "title": "Cover & price",
+          "hint": "Cover image and program price"
+        },
+        "videos": {
+          "title": "Videos",
+          "hint": "3 to 10 videos, including an intro"
+        },
+        "review": {
+          "title": "Review & submit",
+          "hint": "Check what's incomplete, then send to the admin"
+        }
+      },
+      "submit": "Submit for review",
+      "resubmit": "Resubmit for review",
+      "submitting": "Submitting...",
+      "submitHintIncomplete": "Complete the remaining items to enable submitting",
+      "submitHintReady": "Everything is complete — ready to submit",
+      "submitHintUploading": "Wait for the video upload to finish before submitting",
+      "save": "Save",
+      "saveAndContinue": "Save & continue",
+      "basicsDesc": "This information appears to students on the program page.",
+      "titleAr": "Program title (Arabic)",
+      "titleArPlaceholder": "e.g. أساسيات العلاج الطبيعي للركبة",
+      "descAr": "Program description (Arabic)",
+      "learnAr": "What you will learn (Arabic)",
+      "learnArPlaceholder": "One point per line",
+      "learnHint": "Shown to students as a bullet list.",
+      "englishToggle": "English version (optional)",
+      "englishHint": "Title, description and learning outcomes in English, shown when browsing the site in English.",
+      "coverPriceDesc": "The cover image and price are required before submitting for review.",
+      "cardPreview": "Card preview",
+      "pricePreview": "{price} OMR",
+      "noPriceYet": "No price set yet",
+      "videosRules": "{min} to {max} videos · exactly one intro video · at most one free video besides the intro",
+      "videosCount": "{count} of {max} videos",
+      "totalDuration": "Total duration:",
+      "videosMaxReached": "You've reached the maximum ({max} videos).",
+      "videoIssue": "Video \"{title}\": {message}",
+      "sectionIssuesTitle": "Incomplete in this section:",
+      "sectionComplete": "Complete",
+      "readOnlySection": "This section is read-only in the program's current status.",
+      "reviewTitle": "Review before submitting",
+      "reviewDesc": "The admin reviews the program before it's published. Complete the items below, then submit.",
+      "reviewGoTo": "Go to section",
+      "reviewReadyDesc": "Everything is complete. Once submitted, editing is locked until the review is done.",
+      "reviewLocked": "The program has been submitted. Nothing is needed from you right now.",
+      "readinessUnknown": "We couldn't check the program's completeness right now; it will be checked when you submit.",
+      "banner": {
+        "pending": {
+          "title": "Program under review",
+          "desc": "You sent the program to the admin. Editing is locked until the review is done."
+        },
+        "rejected": {
+          "title": "Program needs changes",
+          "desc": "The admin reviewed the program and asked for changes. Fix the requested items, then resubmit.",
+          "reasonLabel": "Admin notes:",
+          "action": "Show what's needed"
+        },
+        "approved": {
+          "title": "Program published",
+          "desc": "Students can see the program. You can only add new videos, and each new video is reviewed by the admin."
+        },
+        "archived": {
+          "title": "Program archived",
+          "desc": "The program is hidden from new students and can't be edited."
+        }
+      }
     }
   },
   "profileImageEditor": {

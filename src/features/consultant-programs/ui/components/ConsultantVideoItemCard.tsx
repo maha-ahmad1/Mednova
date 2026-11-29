@@ -16,20 +16,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ConfirmationModal } from "@/features/control-panel/users/ui/components/ConfirmationModal";
 import {
+  TEXT_LIMITS,
   createConsultantVideoEditSchema,
   type ConsultantVideoEditFormValues,
 } from "../../types/consultant-program-form";
 import type { ConsultantProgramVideo, ProgramStatus } from "../../types/consultant-program";
-
-const formatDuration = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = Math.floor(totalSeconds % 60);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
-};
+import { formatDuration } from "../../utils/readiness";
 
 const reviewStatusClasses: Record<ConsultantProgramVideo["review_status"], string> = {
   pending: "bg-sky-100 text-sky-700 border-sky-200",
@@ -50,6 +45,8 @@ interface ConsultantVideoItemCardProps {
   onUpdate: (videoId: number, values: ConsultantVideoEditFormValues) => Promise<void>;
   isDeleting?: boolean;
   isUpdating?: boolean;
+  /** What's still missing for this video (from readiness_errors), already translated. */
+  issues?: string[];
 }
 
 export function ConsultantVideoItemCard({
@@ -59,6 +56,7 @@ export function ConsultantVideoItemCard({
   onUpdate,
   isDeleting = false,
   isUpdating = false,
+  issues = [],
 }: ConsultantVideoItemCardProps) {
   const t = useTranslations("consultantPrograms.video");
   const locale = useLocale();
@@ -90,7 +88,9 @@ export function ConsultantVideoItemCard({
     resolver: zodResolver(schema),
     defaultValues: {
       title_ar: video.title_ar,
-      title_en: video.title_en,
+      title_en: video.title_en ?? "",
+      description_ar: video.description_ar ?? "",
+      description_en: video.description_en ?? "",
       order: video.order,
       is_program_intro: video.is_program_intro,
       is_free: video.is_free,
@@ -100,7 +100,9 @@ export function ConsultantVideoItemCard({
   const openEditForm = () => {
     form.reset({
       title_ar: video.title_ar,
-      title_en: video.title_en,
+      title_en: video.title_en ?? "",
+      description_ar: video.description_ar ?? "",
+      description_en: video.description_en ?? "",
       order: video.order,
       is_program_intro: video.is_program_intro,
       is_free: video.is_free,
@@ -118,7 +120,7 @@ export function ConsultantVideoItemCard({
     <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1 text-start">
-          <p className="font-semibold">{locale === "en" ? video.title_en : video.title_ar}</p>
+          <p className="font-semibold">{locale === "en" && video.title_en ? video.title_en : video.title_ar}</p>
           <p className="text-xs text-muted-foreground">
             {t("orderLabel", { order: video.order })}
             {durationSeconds !== null && (
@@ -160,6 +162,17 @@ export function ConsultantVideoItemCard({
         </div>
       </div>
 
+      {issues.length > 0 && (
+        <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+          {issues.map((issue) => (
+            <li key={issue} className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{issue}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {video.review_status === "rejected" && video.rejection_reason && (
         <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -177,7 +190,7 @@ export function ConsultantVideoItemCard({
                 <FormItem>
                   <FormLabel>{t("titleAr")}</FormLabel>
                   <FormControl>
-                    <Input {...field} dir="rtl" />
+                    <Input {...field} maxLength={TEXT_LIMITS.videoTitle} dir="rtl" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -191,7 +204,27 @@ export function ConsultantVideoItemCard({
                 <FormItem>
                   <FormLabel>{t("titleEn")}</FormLabel>
                   <FormControl>
-                    <Input {...field} dir="ltr" />
+                    <Input {...field} value={field.value ?? ""} maxLength={TEXT_LIMITS.videoTitle} dir="ltr" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description_ar"
+              render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                  <FormLabel>{t("descAr")}</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      rows={3}
+                      maxLength={TEXT_LIMITS.videoDescription}
+                      {...field}
+                      value={field.value ?? ""}
+                      dir="rtl"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

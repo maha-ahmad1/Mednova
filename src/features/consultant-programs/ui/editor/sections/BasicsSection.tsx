@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { useForm, useWatch, type Control } from "react-hook-form";
@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useCreateConsultantProgram } from "../../../hooks/useCreateConsultantProgram";
 import { useUpdateConsultantProgram } from "../../../hooks/useUpdateConsultantProgram";
 import {
   TEXT_LIMITS,
@@ -39,7 +40,7 @@ interface TextFieldProps {
   placeholder?: string;
   hint?: string;
   rows?: number;
-  dir: "rtl" | "ltr";
+  dir: "rtl" | "ltr" | "auto";
 }
 
 function TextField({ control, name, label, max, placeholder, hint, rows, dir }: TextFieldProps) {
@@ -72,53 +73,74 @@ function TextField({ control, name, label, max, placeholder, hint, rows, dir }: 
 }
 
 interface BasicsSectionProps {
-  program: ConsultantProgram;
-  readOnly: boolean;
-  issueMessages: string[];
-  onContinue: () => void;
+  /** undefined = creating a new program (only this section exists until the first save). */
+  program?: ConsultantProgram;
+  readOnly?: boolean;
+  issueMessages?: string[];
+  onContinue?: () => void;
 }
 
-export function BasicsSection({ program, readOnly, issueMessages, onContinue }: BasicsSectionProps) {
+export function BasicsSection({
+  program,
+  readOnly = false,
+  issueMessages = [],
+  onContinue,
+}: BasicsSectionProps) {
   const t = useTranslations("consultantPrograms.editor");
+  // Arabic-content fields: RTL in Arabic; "auto" in English so the English placeholder reads
+  // left-to-right while typed Arabic still flows right-to-left.
+  const arabicFieldDir = useLocale() === "ar" ? "rtl" : "auto";
   const tf = useTranslations("consultantPrograms.form");
   const tv = useTranslations("consultantPrograms.validation");
   const schema = useMemo(
     () =>
       createProgramBasicsSchema(tv, {
-        originalTitleAr: program.title_ar,
-        originalTitleEn: program.title_en,
+        originalTitleAr: program?.title_ar,
+        originalTitleEn: program?.title_en,
       }),
-    [tv, program.title_ar, program.title_en],
+    [tv, program?.title_ar, program?.title_en],
   );
-  const { updateProgram, isLoading } = useUpdateConsultantProgram(program.id);
+  const { updateProgram, isLoading: isUpdating } = useUpdateConsultantProgram(program?.id ?? 0);
+  const { createProgram, isLoading: isCreating } = useCreateConsultantProgram();
+  // Blocks a second create while the page is navigating to the new program.
+  const createdRef = useRef(false);
+  const isLoading = isUpdating || isCreating;
 
   // English is optional, so it starts collapsed unless something was already written.
   const [showEnglish, setShowEnglish] = useState(
-    Boolean(program.title_en || program.description_en || program.what_you_will_learn_en),
+    Boolean(program?.title_en || program?.description_en || program?.what_you_will_learn_en),
   );
 
   const form = useForm<ProgramBasicsFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      title_ar: program.title_ar ?? "",
-      title_en: program.title_en ?? "",
-      description_ar: program.description_ar ?? "",
-      description_en: program.description_en ?? "",
-      what_you_will_learn_ar: program.what_you_will_learn_ar ?? "",
-      what_you_will_learn_en: program.what_you_will_learn_en ?? "",
+      title_ar: program?.title_ar ?? "",
+      title_en: program?.title_en ?? "",
+      description_ar: program?.description_ar ?? "",
+      description_en: program?.description_en ?? "",
+      what_you_will_learn_ar: program?.what_you_will_learn_ar ?? "",
+      what_you_will_learn_en: program?.what_you_will_learn_en ?? "",
     },
   });
 
   const save = (goNext: boolean) =>
     form.handleSubmit(
       async (values) => {
-        if (isLoading) return;
+        if (isLoading || createdRef.current) return;
         try {
+          if (!program) {
+            // Only title_ar is required to create the draft; the hook then opens the
+            // editor on the next section (cover & price).
+            createdRef.current = true;
+            await createProgram({ ...values, price: null });
+            return;
+          }
           // Send the saved price/other fields too — the update endpoint replaces every field.
           await updateProgram({ ...programToPayload(program), ...values });
           form.reset(values);
-          if (goNext) onContinue();
+          if (goNext) onContinue?.();
         } catch {
+          createdRef.current = false;
           // The hook already showed the error.
         }
       },
@@ -134,7 +156,7 @@ export function BasicsSection({ program, readOnly, issueMessages, onContinue }: 
       {readOnly && <ReadOnlyNote />}
 
       <Form {...form}>
-        <form onSubmit={save(false)}>
+        <form onSubmit={save(!program)}>
           <fieldset disabled={readOnly} className="space-y-5">
             <TextField
               control={form.control}
@@ -142,7 +164,7 @@ export function BasicsSection({ program, readOnly, issueMessages, onContinue }: 
               label={t("titleAr")}
               placeholder={t("titleArPlaceholder")}
               max={TEXT_LIMITS.programTitle}
-              dir="rtl"
+              dir={arabicFieldDir}
             />
             <TextField
               control={form.control}
@@ -151,7 +173,7 @@ export function BasicsSection({ program, readOnly, issueMessages, onContinue }: 
               placeholder={tf("descArPlaceholder")}
               max={TEXT_LIMITS.programDescription}
               rows={5}
-              dir="rtl"
+              dir={arabicFieldDir}
             />
             <TextField
               control={form.control}
@@ -161,7 +183,7 @@ export function BasicsSection({ program, readOnly, issueMessages, onContinue }: 
               hint={t("learnHint")}
               max={TEXT_LIMITS.programLearn}
               rows={5}
-              dir="rtl"
+              dir={arabicFieldDir}
             />
 
             <div className="rounded-xl border border-dashed bg-muted/30">
@@ -217,11 +239,13 @@ export function BasicsSection({ program, readOnly, issueMessages, onContinue }: 
                 {/* Primary action first, so it sits at the start in both RTL and LTR. */}
                 <Button type="button" className="min-w-36" disabled={isLoading} onClick={save(true)}>
                   {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {t("saveAndContinue")}
+                  {program ? t("saveAndContinue") : t("createAndContinue")}
                 </Button>
-                <Button type="submit" variant="outline" disabled={isLoading}>
-                  {t("save")}
-                </Button>
+                {program && (
+                  <Button type="submit" variant="outline" disabled={isLoading}>
+                    {t("save")}
+                  </Button>
+                )}
               </div>
             )}
           </fieldset>

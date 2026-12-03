@@ -8,6 +8,10 @@ import type {
 export const EDITOR_SECTIONS = ["basics", "cover_price", "videos", "review"] as const;
 export type EditorSection = (typeof EDITOR_SECTIONS)[number];
 
+/** Videos per program (API contract: 3 to 10). */
+export const VIDEOS_MIN = 3;
+export const VIDEOS_MAX = 10;
+
 export const CONTENT_SECTIONS: ReadinessSection[] = ["basics", "cover_price", "videos"];
 
 /** done = nothing missing · todo = something missing · warning = needs a fix after review. */

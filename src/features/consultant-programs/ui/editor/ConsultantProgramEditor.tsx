@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { useAddConsultantProgramVideo } from "../../hooks/useAddConsultantProgramVideo";
+import { useSearchParams } from "next/navigation";
+import { useVideoUploadQueue } from "../../hooks/useVideoUploadQueue";
 import { useSubmitConsultantProgramForReview } from "../../hooks/useSubmitConsultantProgramForReview";
 import type { ConsultantProgram, ReadinessSection } from "../../types/consultant-program";
 import {
   CONTENT_SECTIONS,
+  EDITOR_SECTIONS,
   getInitialSection,
   getSectionStates,
   isEditableStatus,
@@ -29,11 +32,19 @@ interface ConsultantProgramEditorProps {
  * Each section saves on its own; what's missing comes from the backend's readiness_errors.
  */
 export function ConsultantProgramEditor({ program }: ConsultantProgramEditorProps) {
-  const [active, setActive] = useState<EditorSection>(() => getInitialSection(program));
+  const searchParams = useSearchParams();
+  // ?section=cover_price — used right after creating a program.
+  const [active, setActive] = useState<EditorSection>(() => {
+    const requested = searchParams.get("section") as EditorSection | null;
+    return requested && EDITOR_SECTIONS.includes(requested) ? requested : getInitialSection(program);
+  });
   const readinessMessage = useReadinessMessage(program);
+  const tEditor = useTranslations("consultantPrograms.editor");
+  const tBanner = useTranslations("consultantPrograms.editor.banner.rejected");
 
   // Lifted here so the submit button knows a video is still uploading.
-  const upload = useAddConsultantProgramVideo(program.id);
+  // Kept outside React state so uploads survive a language switch (see the hook).
+  const upload = useVideoUploadQueue(program.id);
   const { submitForReview, isLoading: isSubmitting } = useSubmitConsultantProgramForReview(program.id);
 
   const { states, grouped } = useMemo(() => getSectionStates(program), [program]);
@@ -76,10 +87,20 @@ export function ConsultantProgramEditor({ program }: ConsultantProgramEditorProp
     });
   };
 
-  const showRequired = () => {
-    const firstWithIssues = CONTENT_SECTIONS.find((section) => states[section] !== "done");
-    goTo(firstWithIssues ?? "review");
-  };
+  // Banner button when rejected: only when we know where the fix is.
+  const rejectedVideos = program.videos.filter((video) => video.review_status === "rejected").length;
+  const firstIncomplete = CONTENT_SECTIONS.find((section) => states[section] !== "done");
+  const bannerAction =
+    program.status !== "rejected"
+      ? undefined
+      : rejectedVideos > 0
+        ? { label: tBanner("showRejectedVideos", { count: rejectedVideos }), onClick: () => goTo("videos") }
+        : firstIncomplete
+          ? {
+              label: tBanner("goTo", { section: tEditor(`sections.${firstIncomplete}.title`) }),
+              onClick: () => goTo(firstIncomplete),
+            }
+          : undefined;
 
   // Plain (non-video) messages for the videos section; video-specific ones go on the cards.
   const videoSectionMessages = grouped.videos
@@ -88,7 +109,7 @@ export function ConsultantProgramEditor({ program }: ConsultantProgramEditorProp
 
   return (
     <div className="space-y-5">
-      <ProgramStatusBanner program={program} onShowRequired={showRequired} />
+      <ProgramStatusBanner program={program} action={bannerAction} />
 
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
         <ProgramChecklist
@@ -104,32 +125,35 @@ export function ConsultantProgramEditor({ program }: ConsultantProgramEditorProp
           onSubmit={submit}
         />
 
+        {/* All sections stay mounted and are only hidden: switching sections must not
+            drop an upload in progress (its row lives in the videos section) or unsaved input. */}
         <div className="min-w-0">
-          {active === "basics" && (
+          <div hidden={active !== "basics"}>
             <BasicsSection
               program={program}
               readOnly={readOnly}
               issueMessages={messagesBySection.basics}
               onContinue={() => goToNext("basics")}
             />
-          )}
-          {active === "cover_price" && (
+          </div>
+          <div hidden={active !== "cover_price"}>
             <CoverPriceSection
               program={program}
               readOnly={readOnly}
               issueMessages={messagesBySection.cover_price}
               onContinue={() => goToNext("cover_price")}
             />
-          )}
-          {active === "videos" && (
+          </div>
+          <div hidden={active !== "videos"}>
             <VideosSection
               program={program}
               issueMessages={videoSectionMessages}
               issuesByVideoId={issuesByVideoId}
               upload={upload}
+              onContinue={() => goToNext("videos")}
             />
-          )}
-          {active === "review" && (
+          </div>
+          <div hidden={active !== "review"}>
             <ReviewSection
               program={program}
               messagesBySection={messagesBySection}
@@ -138,11 +162,14 @@ export function ConsultantProgramEditor({ program }: ConsultantProgramEditorProp
               isSubmitting={isSubmitting}
               isUploading={upload.isUploading}
             />
-          )}
+          </div>
         </div>
       </div>
 
-      <ConsultantProgramSales programId={program.id} />
+      {/* Sales only exist once the program has been published (archived keeps its history). */}
+      {(program.status === "approved" || program.status === "archived") && (
+        <ConsultantProgramSales programId={program.id} />
+      )}
     </div>
   );
 }

@@ -45,6 +45,16 @@ export function Sidebar() {
   const userId = session?.user?.id;
   const menuItems =
     sidebarMenus[userType as keyof typeof sidebarMenus] || sidebarMenus.patient;
+
+  // usePathname() includes the locale ("/ar/profile/programs/241/edit") while the menu
+  // hrefs don't, so the old exact match never hit. Strip the locale, then pick the
+  // longest href that the path starts with, so nested pages (edit, new) keep their item
+  // active and "/profile" doesn't win over "/profile/programs".
+  const path = pathname.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
+  const activeHref = menuItems
+    .map((item) => item.href)
+    .filter((href) => path === href || (href !== "/" && path.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
 // console.log("session:", session?.user?.full_name);
 // console.log("role:", session?.user?.type_account );
 
@@ -122,7 +132,7 @@ return (
 
     <nav className="flex lg:flex-col flex-row gap-1 p-2 lg:p-4 bg-white flex-1 lg:flex-none">
       {menuItems.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive = item.href === activeHref;
         const label = t(item.labelKey);
         return (
           <Link
@@ -131,7 +141,7 @@ return (
             className={cn(
               "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[10px] font-medium transition-all duration-200 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-sm",
               isActive
-                ? "text-[#32A88D] lg:bg-[#32A88D] lg:text-white lg:shadow-md"
+                ? "text-[#32A88D] lg:bg-[#32A88D]/10 lg:font-semibold lg:text-[#32A88D]"
                 : "text-gray-500 lg:text-gray-600 lg:hover:bg-[#32A88D]/10 lg:hover:text-[#32A88D]"
             )}
             title={label}
@@ -139,7 +149,7 @@ return (
             <item.icon
               className={cn(
                 "h-5 w-5 flex-shrink-0",
-                isActive ? "text-[#32A88D] lg:text-white" : "text-gray-400 lg:text-[#32A88D]"
+                isActive ? "text-[#32A88D]" : "text-gray-400 lg:text-[#32A88D]"
               )}
             />
             <span className="leading-none whitespace-nowrap lg:leading-normal">

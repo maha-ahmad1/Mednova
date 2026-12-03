@@ -1,6 +1,7 @@
 "use client"
 
-import { Award } from "lucide-react"
+import { useEffect, useState } from "react"
+import { AlertTriangle, WifiOff } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 
@@ -9,33 +10,64 @@ interface ErrorStateProps {
   description?: string
   onRetry?: () => void
   retryLabel?: string
+  /** Picks the icon. Defaults to "offline" while the browser reports no connection. */
+  variant?: "offline" | "error"
 }
 
+/**
+ * A page or section that failed to load. Deliberately calm (white card, neutral text):
+ * nothing was lost and it isn't the user's fault. Red stays for field errors,
+ * destructive confirmations, and failed payments.
+ */
 export function ErrorState({
   title,
   description,
   onRetry,
   retryLabel,
+  variant,
 }: ErrorStateProps) {
   const t = useTranslations("apiErrors")
+  const isOffline = useIsOffline()
+  const resolved = variant ?? (isOffline ? "offline" : "error")
+
   return (
-    <div className="text-center py-20">
-      <div className="bg-red-50 border border-red-200 rounded-2xl p-8 max-w-md mx-auto">
-        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Award className="w-8 h-8 text-red-500" />
-        </div>
-        <h3 className="text-lg font-semibold text-red-800 mb-2">{title ?? t("genericTitle")}</h3>
-        <p className="text-red-600">{description ?? t("loadFailed")}</p>
+    <div className="py-12">
+      <div className="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white px-6 py-10 text-center shadow-sm">
+        {resolved === "offline" ? (
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+            <WifiOff className="h-8 w-8 text-gray-500" />
+          </div>
+        ) : (
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
+            <AlertTriangle className="h-8 w-8 text-amber-600" />
+          </div>
+        )}
+        <h3 className="mb-2 text-lg font-semibold text-gray-800">{title ?? t("genericTitle")}</h3>
+        <p className="text-sm text-muted-foreground">{description ?? t("loadFailed")}</p>
         {onRetry && (
-          <Button
-            variant="outline"
-            className="mt-4 border-red-300 text-red-700 hover:bg-red-50 bg-transparent"
-            onClick={onRetry}
-          >
+          <Button className="mt-6" onClick={onRetry}>
             {retryLabel ?? t("retry")}
           </Button>
         )}
       </div>
     </div>
   )
+}
+
+// Read after mount (not during render) so the server HTML and the first client render match.
+function useIsOffline() {
+  const [offline, setOffline] = useState(false)
+
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine)
+    update()
+    window.addEventListener("online", update)
+    window.addEventListener("offline", update)
+    return () => {
+      window.removeEventListener("online", update)
+      window.removeEventListener("offline", update)
+    }
+  }, [])
+
+  return offline
 }

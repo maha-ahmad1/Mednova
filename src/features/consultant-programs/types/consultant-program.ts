@@ -88,6 +88,9 @@ export interface ConsultantProgram {
   /** Missing until the backend update is deployed — treat undefined as "unknown". */
   readiness_errors?: ReadinessError[];
   total_duration_seconds?: number | null;
+  // ISO timestamps returned with every program (list and details).
+  submitted_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface ProgramSalesStats {

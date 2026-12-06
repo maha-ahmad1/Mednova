@@ -2,31 +2,50 @@
 
 import { useTranslations } from "next-intl";
 
-import { ArrowLeft } from "lucide-react";
-import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import { ConsultantProgramForm } from "./ConsultantProgramForm";
+import { BackToProgramsLink } from "./components/BackToProgramsLink";
+import { ProgramChecklist } from "./editor/ProgramChecklist";
+import { BasicsSection } from "./editor/sections/BasicsSection";
 
+const NOT_STARTED = {
+  basics: "todo",
+  cover_price: "todo",
+  videos: "todo",
+  review: "todo",
+} as const;
+
+/**
+ * New program = the same editor, but only "Basic info" exists until the first save.
+ * Creating the draft needs the Arabic title only; then the editor opens on "Cover & price".
+ */
 export function ConsultantCreateProgramPage() {
   const t = useTranslations("consultantPrograms.create");
+
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("subtitle")}
-          </p>
-        </div>
-        <Button asChild variant="outline" className="gap-2">
-          <Link href="/profile/programs">
-            <ArrowLeft className="h-4 w-4" />
-            {t("back")}
-          </Link>
-        </Button>
+    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
+      <div className="min-w-0 space-y-1">
+        <BackToProgramsLink />
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <ConsultantProgramForm mode="create" />
+      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
+        <ProgramChecklist
+          active="basics"
+          onSelect={() => {}}
+          states={NOT_STARTED}
+          issueCounts={{}}
+          showSubmit={false}
+          canSubmit={false}
+          isResubmit={false}
+          isSubmitting={false}
+          isUploading={false}
+          onSubmit={() => {}}
+          disabledSections={["cover_price", "videos", "review"]}
+        />
+        <div className="min-w-0">
+          <BasicsSection />
+        </div>
+      </div>
     </div>
   );
 }

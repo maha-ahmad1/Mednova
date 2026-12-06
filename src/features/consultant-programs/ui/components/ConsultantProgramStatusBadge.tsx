@@ -1,10 +1,16 @@
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ProgramStatus } from "../../types/consultant-program";
 
 interface ConsultantProgramStatusBadgeProps {
   status: ProgramStatus;
-  label: string;
+  /**
+   * @deprecated Ignored. The label is translated locally from `status`: the backend's
+   * `status_label` is in the language of the request that fetched it, so after switching
+   * language the cached program kept showing the old language until a refetch.
+   */
+  label?: string;
   className?: string;
 }
 
@@ -20,15 +26,15 @@ const statusClasses: Record<ProgramStatus, string> = {
 
 export function ConsultantProgramStatusBadge({
   status,
-  label,
   className,
 }: ConsultantProgramStatusBadgeProps) {
+  const t = useTranslations("consultantPrograms.list.tabs");
   return (
     <Badge
       variant="outline"
       className={cn("rounded-full", statusClasses[status], className)}
     >
-      {label}
+      {t(status)}
     </Badge>
   );
 }

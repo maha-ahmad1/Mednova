@@ -15,12 +15,16 @@ const tones: Partial<Record<ProgramStatus, { icon: LucideIcon; box: string; icon
 
 interface ProgramStatusBannerProps {
   program: ConsultantProgram;
-  /** Rejected only: jumps to the first section that needs a fix. */
-  onShowRequired?: () => void;
+  /**
+   * Rejected only: where the fix is, when we know it (a rejected video or an incomplete
+   * section). The admin's note is free text, so otherwise there's nowhere to point and
+   * no button is shown.
+   */
+  action?: { label: string; onClick: () => void };
 }
 
 // A draft needs no banner — the checklist already says what's left.
-export function ProgramStatusBanner({ program, onShowRequired }: ProgramStatusBannerProps) {
+export function ProgramStatusBanner({ program, action }: ProgramStatusBannerProps) {
   const t = useTranslations("consultantPrograms.editor.banner");
   const tone = tones[program.status];
   if (!tone) return null;
@@ -50,9 +54,9 @@ export function ProgramStatusBanner({ program, onShowRequired }: ProgramStatusBa
         </div>
       </div>
 
-      {status === "rejected" && onShowRequired && (
-        <Button type="button" className="w-auto shrink-0" onClick={onShowRequired}>
-          {t("rejected.action")}
+      {status === "rejected" && action && (
+        <Button type="button" className="w-auto shrink-0" onClick={action.onClick}>
+          {action.label}
         </Button>
       )}
     </div>

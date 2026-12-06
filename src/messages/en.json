@@ -2859,7 +2859,26 @@
       "submitForReview": "Submit for review",
       "archiving": "Archiving...",
       "archive": "Archive",
-      "delete": "Delete"
+      "delete": "Delete",
+      "price": "{price} OMR",
+      "noPrice": "No price yet",
+      "videosCount": "{count, plural, =0 {No videos} one {# video} other {# videos}}",
+      "updatedAt": "Updated {date}",
+      "progress": "{done} of {total} sections complete",
+      "nextStep": "Needed:",
+      "moreIssues": "{count, plural, one {+# more} other {+# more}}",
+      "ready": "Complete and ready to submit for review.",
+      "pendingNote": "Submitted for review on {date}. Editing is locked until the review is done.",
+      "pendingNoteNoDate": "Under review. Editing is locked until the review is done.",
+      "adminNotes": "Admin notes:",
+      "archivedNote": "Hidden from new enrollees; current enrollees keep their access.",
+      "sales": "{count, plural, =0 {No sales yet} one {# sale} other {# sales}}",
+      "earningPerSale": "You earn {earning} OMR per sale (platform commission {rate}%)",
+      "continueSetup": "Continue setup",
+      "fixRequired": "Fix requested changes",
+      "view": "View",
+      "manage": "Manage program",
+      "moreActions": "More actions"
     },
     "sales": {
       "title": "Sales",
@@ -2872,7 +2891,7 @@
     "video": {
       "defaultTitle": "Video #{n}",
       "titleAr": "Video title (Arabic)",
-      "titleEn": "Video title (English, optional)",
+      "titleEn": "Video title in English",
       "titlePlaceholder": "Enter the video title",
       "order": "Video order",
       "upload": "Upload video",
@@ -2899,19 +2918,47 @@
       "descHint": "Up to {max} characters.",
       "chooseFile": "Choose video",
       "changeFile": "Change video",
-      "noFileChosen": "No file chosen"
+      "noFileChosen": "No file chosen",
+      "addTitle": "Add video",
+      "editTitle": "Edit video",
+      "addDesc": "The video uploads in the background — you can keep working meanwhile.",
+      "editDesc": "Edit the video details, or replace the file if needed.",
+      "replaceFile": "Video file",
+      "keepCurrentFile": "The current file will be kept",
+      "descEn": "Video description in English",
+      "introHint": "Shown to all visitors on the program page. Exactly one intro video is required.",
+      "introTakenBy": "The intro video is currently \"{title}\" and can't be changed right now.",
+      "isFreePreview": "Free preview",
+      "freeHint": "Non-subscribers can watch it. One free video is allowed besides the intro.",
+      "freeTakenBy": "Only one free video is allowed — currently \"{title}\", which can't be changed right now.",
+      "introIsPublic": "The intro video is public.",
+      "uploadAndSave": "Upload & save",
+      "introBadge": "Intro",
+      "freeBadge": "Free",
+      "durationUnknown": "Duration unknown",
+      "durationPending": "Duration is calculated after upload",
+      "rejectionReason": "Rejection reason:",
+      "uploadFailed": "Upload failed. Check your connection and try again.",
+      "uploadingPercent": "Uploading {percent}%",
+      "retry": "Retry",
+      "dismiss": "Remove",
+      "introWillReplace": "This will become the intro video instead of \"{title}\".",
+      "freeWillReplace": "This will become the free video instead of \"{title}\".",
+      "uploadQueued": "Waiting — uploads after the previous video finishes",
+      "dragHandle": "Drag to reorder \"{title}\"",
+      "dragTooltip": "Drag to reorder"
     },
     "create": {
       "title": "Create a new program",
-      "subtitle": "Add the basic program details, then add its videos after creation.",
-      "back": "Back"
+      "subtitle": "Start with the basic info. After saving, add the cover and price, then the videos."
     },
     "edit": {
       "title": "Update program",
       "subtitle": "Update the program details, manage its videos, and track its sales.",
-      "back": "Back",
       "backToList": "Back to my programs",
-      "loadError": "Couldn't load the program data."
+      "loadError": "Couldn't load the program data.",
+      "notFoundTitle": "Program not found",
+      "notFoundDesc": "It may have been deleted, or the link is incorrect."
     },
     "form": {
       "readOnly": "This program can't be edited in its current status — shown read-only.",
@@ -2927,9 +2974,9 @@
       "descAr": "Program description (Arabic)",
       "descArPlaceholder": "Write the program description",
       "descEn": "Program description (English)",
-      "learnAr": "What learners will learn (Arabic)",
+      "learnAr": "What subscribers will learn (Arabic)",
       "learnArPlaceholder": "Write the learning outcomes",
-      "learnEn": "What learners will learn (English)",
+      "learnEn": "What subscribers will learn (English)",
       "cover": "Cover image",
       "creating": "Creating...",
       "updating": "Updating...",
@@ -2966,7 +3013,16 @@
       "cancel": "Cancel",
       "archiveTitle": "Archive program",
       "archiveDesc": "After archiving, the program will stop being sold to new customers, but existing buyers will keep full access to its content.",
-      "archive": "Archive"
+      "archive": "Archive",
+      "tabs": {
+        "all": "All",
+        "draft": "Draft",
+        "pending": "Under review",
+        "approved": "Published",
+        "rejected": "Needs changes",
+        "archived": "Archived"
+      },
+      "filteredEmpty": "No programs with this status."
     },
     "readiness": {
       "title_missing": "Arabic program title is required",
@@ -2975,6 +3031,7 @@
       "cover_missing": "Cover image is required",
       "price_out_of_range": "Price must be between 1 and 9,999 OMR",
       "videos_min": "Add at least 3 videos",
+      "videos_min_more": "{count, plural, one {Add # more video (minimum {min})} other {Add # more videos (minimum {min})}}",
       "videos_max": "A program can have up to 10 videos",
       "video_title_missing": "Video title is required",
       "video_file_missing": "Video file is missing — upload it again",
@@ -3015,13 +3072,13 @@
       "submitHintUploading": "Wait for the video upload to finish before submitting",
       "save": "Save",
       "saveAndContinue": "Save & continue",
-      "basicsDesc": "This information appears to students on the program page.",
+      "basicsDesc": "This information appears on the program page.",
       "titleAr": "Program title (Arabic)",
       "titleArPlaceholder": "e.g. أساسيات العلاج الطبيعي للركبة",
       "descAr": "Program description (Arabic)",
       "learnAr": "What you will learn (Arabic)",
       "learnArPlaceholder": "One point per line",
-      "learnHint": "Shown to students as a bullet list.",
+      "learnHint": "Shown on the program page as a bullet list.",
       "englishToggle": "English version (optional)",
       "englishHint": "Title, description and learning outcomes in English, shown when browsing the site in English.",
       "coverPriceDesc": "The cover image and price are required before submitting for review.",
@@ -3051,17 +3108,32 @@
           "title": "Program needs changes",
           "desc": "The admin reviewed the program and asked for changes. Fix the requested items, then resubmit.",
           "reasonLabel": "Admin notes:",
-          "action": "Show what's needed"
+          "showRejectedVideos": "{count, plural, one {Show the rejected video} other {Show rejected videos (#)}}",
+          "goTo": "Go to {section}"
         },
         "approved": {
           "title": "Program published",
-          "desc": "Students can see the program. You can only add new videos, and each new video is reviewed by the admin."
+          "desc": "The program is live and visible to everyone on the platform. You can only add new videos, and each new video is reviewed by the admin."
         },
         "archived": {
           "title": "Program archived",
-          "desc": "The program is hidden from new students and can't be edited."
+          "desc": "The program is hidden from new subscribers and can't be edited."
         }
-      }
+      },
+      "createAndContinue": "Create program & continue",
+      "saveBasicsFirst": "Save the basic info first",
+      "addFirstVideo": "Add the program's first video",
+      "dnd": {
+        "instructions": "To reorder: press Space to pick up the video, use the arrow keys to move it, then Space to drop it or Escape to cancel.",
+        "picked": "Picked up \"{title}\".",
+        "over": "\"{title}\" is over position {position}.",
+        "dropped": "Moved \"{title}\" to position {position}.",
+        "cancelled": "Cancelled moving \"{title}\".",
+        "unchanged": "\"{title}\" stayed in place."
+      },
+      "reviewRejectedDesc": "Go through the admin notes and make the needed changes, then resubmit.",
+      "submitHintRejected": "Review the admin notes before resubmitting",
+      "continueToReview": "Continue to review"
     }
   },
   "profileImageEditor": {

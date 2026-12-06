@@ -97,11 +97,17 @@ export function ReviewSection({
 
       <div className="flex flex-col items-stretch gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          {isReady ? t("reviewReadyDesc") : t("submitHintIncomplete")}
+          {!isReady
+            ? t("submitHintIncomplete")
+            : program.status === "rejected"
+              ? t("reviewRejectedDesc")
+              : t("reviewReadyDesc")}
         </p>
+        {/* On desktop the sidebar's submit button is always on screen, so a second one here
+            only competes with it. On mobile the sidebar sits far above, so keep this one. */}
         <Button
           type="button"
-          className="min-w-40"
+          className="min-w-40 lg:hidden"
           disabled={!program.can.submit || isSubmitting || isUploading}
           onClick={onSubmit}
         >

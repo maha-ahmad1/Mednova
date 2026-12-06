@@ -4,7 +4,6 @@ export * from "./useConsultantProgramSales";
 export * from "./useCreateConsultantProgram";
 export * from "./useUpdateConsultantProgram";
 export * from "./useDeleteConsultantProgram";
-export * from "./useAddConsultantProgramVideo";
 export * from "./useUpdateConsultantProgramVideo";
 export * from "./useDeleteConsultantProgramVideo";
 export * from "./useReorderConsultantProgramVideos";

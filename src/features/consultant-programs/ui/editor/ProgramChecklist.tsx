@@ -23,6 +23,8 @@ interface ProgramChecklistProps {
   isSubmitting: boolean;
   isUploading: boolean;
   onSubmit: () => void;
+  /** Sections that can't be opened yet (create page: everything after the basics). */
+  disabledSections?: EditorSection[];
 }
 
 const stateIcon = (state: SectionState, isActive: boolean) => {
@@ -43,6 +45,7 @@ export function ProgramChecklist({
   isSubmitting,
   isUploading,
   onSubmit,
+  disabledSections = [],
 }: ProgramChecklistProps) {
   const t = useTranslations("consultantPrograms.editor");
   const doneCount = EDITOR_SECTIONS.filter((section) => states[section] === "done").length;
@@ -50,7 +53,9 @@ export function ProgramChecklist({
   const hint = isUploading
     ? t("submitHintUploading")
     : canSubmit
-      ? t("submitHintReady")
+      ? isResubmit
+        ? t("submitHintRejected")
+        : t("submitHintReady")
       : t("submitHintIncomplete");
 
   return (
@@ -67,16 +72,19 @@ export function ProgramChecklist({
         <ol className="space-y-1">
           {EDITOR_SECTIONS.map((section, index) => {
             const isActive = section === active;
+            const isDisabled = disabledSections.includes(section);
             const issues = issueCounts[section] ?? 0;
             return (
               <li key={section}>
                 <button
                   type="button"
                   onClick={() => onSelect(section)}
+                  disabled={isDisabled}
                   aria-current={isActive ? "step" : undefined}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors",
-                    isActive ? "bg-primary/10" : "hover:bg-muted/60",
+                    isActive ? "bg-primary/10" : "hover:bg-primary/10",
+                    isDisabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
                   )}
                 >
                   {stateIcon(states[section], isActive)}
@@ -85,9 +93,11 @@ export function ProgramChecklist({
                       {index + 1}. {t(`sections.${section}.title`)}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      {issues > 0 && section !== "review"
-                        ? t("issues", { count: issues })
-                        : t(`sections.${section}.hint`)}
+                      {isDisabled
+                        ? t("saveBasicsFirst")
+                        : issues > 0 && section !== "review"
+                          ? t("issues", { count: issues })
+                          : t(`sections.${section}.hint`)}
                     </span>
                   </span>
                 </button>

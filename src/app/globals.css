@@ -343,3 +343,18 @@
   .kawader-chip:hover .kawader-chip-icon,
   .kawader-chip:focus-visible .kawader-chip-icon { animation: none; }
 }
+
+
+/* sonner bug: on phones (<600px) an RTL toaster is pushed past the right edge.
+   Pin the toaster between the mobile offsets and let the toast fill it. */
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-sonner-toaster] {
+    left: var(--mobile-offset-left);
+    right: var(--mobile-offset-right);
+    width: auto;
+    transform: none;
+  }
+  [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] {
+    width: 100%;
+  }
+}

@@ -2206,6 +2206,8 @@
     "viewAll": "View all notifications ({count})",
     "markAllAsRead": "Mark all as read",
     "markAsRead": "Mark as read",
+    "mute": "Mute notification sound",
+    "unmute": "Unmute notification sound",
     "joinSession": "Join Session",
     "viewDetails": "View Details",
     "types": {

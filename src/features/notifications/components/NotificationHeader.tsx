@@ -1,6 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuLabel,
@@ -17,41 +18,43 @@ export function NotificationHeader({
   unreadCount,
   onMarkAllAsRead,
 }: NotificationHeaderProps) {
+  const t = useTranslations("notifications");
   const muted = useNotificationSoundStore((state) => state.muted);
   const toggleMute = useNotificationSoundStore((state) => state.toggleMute);
+  const soundLabel = muted ? t("unmute") : t("mute");
 
   return (
     <>
-      <DropdownMenuLabel className="relative flex items-center ">
-        <span className="ml-auto pr-2 font-semibold text-right">الإشعارات</span>
+      {/* Title at the start, actions at the end — a normal flex row so nothing overlaps. */}
+      <DropdownMenuLabel className="flex items-center gap-2">
+        <span className="font-semibold">{t("title")}</span>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7"
-          onClick={(e) => {
-            e.preventDefault();
-            toggleMute();
-          }}
-          title={muted ? "تفعيل صوت الإشعارات" : "كتم صوت الإشعارات"}
-        >
-          {muted ? (
-            <VolumeX className="h-4 w-4" />
-          ) : (
-            <Volume2 className="h-4 w-4" />
+        <div className="ms-auto flex items-center gap-1">
+          {unreadCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-xs"
+              onClick={onMarkAllAsRead}
+            >
+              {t("markAllAsRead")}
+            </Button>
           )}
-        </Button>
 
-        {unreadCount > 0 && (
           <Button
             variant="ghost"
-            size="sm"
-            className="absolute  h-auto  text-xs"
-            onClick={onMarkAllAsRead}
+            size="icon"
+            className="h-7 w-7"
+            onClick={(e) => {
+              e.preventDefault();
+              toggleMute();
+            }}
+            title={soundLabel}
+            aria-label={soundLabel}
           >
-            تعيين الكل كمقروء
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
-        )}
+        </div>
       </DropdownMenuLabel>
 
       <DropdownMenuSeparator />

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bell } from "lucide-react";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,6 +21,7 @@ import { NotificationItemCompact } from "../ui/NotificationItemCompact";
 
 export function NotificationDropdown() {
   const [open, setOpen] = useState(false);
+  const locale = useLocale();
 
   const {
     notifications,
@@ -33,7 +35,7 @@ export function NotificationDropdown() {
   const hasNotifications = recentNotifications.length > 0;
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={setOpen} dir={locale === "ar" ? "rtl" : "ltr"}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
@@ -48,8 +50,9 @@ export function NotificationDropdown() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-[calc(100vw-2rem)] sm:w-96 me-6"
+        className="w-[calc(100vw-2rem)] sm:w-96"
         align="end"
+        collisionPadding={16}
         forceMount
       >
         <NotificationHeader
@@ -57,7 +60,7 @@ export function NotificationDropdown() {
           onMarkAllAsRead={handleMarkAllAsRead}
         />
 
-        <ScrollArea className="max-h-[60vh] sm:h-[400px]">
+        <ScrollArea className="h-[min(400px,55dvh)]">
           <DropdownMenuGroup>
             {!hasNotifications ? (
               <NotificationEmptyState isLoading={isLoading} />

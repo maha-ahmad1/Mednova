@@ -32,7 +32,7 @@ export function UserMenu() {
   const displayImage = storeImage || session.user.image;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={dir}>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-2 cursor-pointer">
           {displayImage ? (
@@ -52,8 +52,9 @@ export function UserMenu() {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        // align="end"
-        className="text-start w-40 bg-white/80 "
+        align="end"
+        collisionPadding={16}
+        className="w-56 text-start"
       >
         <div dir={dir} className="contents">
           <DropdownMenuItem

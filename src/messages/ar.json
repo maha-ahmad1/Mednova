@@ -645,7 +645,8 @@
       "next": "التالي",
       "summary": "الصفحة {current} من {last}",
       "summaryTotal": "الصفحة {current} من {last} • إجمالي {total}"
-    }
+    },
+    "breadcrumb": "مسار التنقل"
   },
   "connection": {
     "offline": "لا يوجد اتصال بالإنترنت",
@@ -659,12 +660,12 @@
     "searchLabel": "البحث عن برامج",
     "searchPlaceholder": "اكتب اسم البرنامج...",
     "showingResults": "عرض {count} نتيجة",
-    "sortedBy": "مرتب حسب {sort}",
     "noResultsTitle": "لا توجد نتائج",
     "noResultsDesc": "لا توجد برامج تطابق بحثك",
     "showAllPrograms": "عرض جميع البرامج",
     "programsTitle": "برامج التأهيل",
     "programsDescription": "تصفح أفضل برامج التأهيل",
+    "listLead": "برامج فيديو يعدّها أخصائيون ومراكز تأهيل على MedNova، لتتابع تمارينك من البيت بالوقت الذي يناسبك.",
     "certifiedPrograms": "برامج معتمدة",
     "availablePrograms": "{count} برنامج متاح",
     "viewDetails": "عرض التفاصيل",
@@ -672,6 +673,7 @@
     "topRequested": "الأكثر طلباً",
     "availableNow": "متاح الآن",
     "registeredUsers": "{count} مسجّل",
+    "cardVideos": "{count} فيديو",
     "enrolledBadge": "مشترك",
     "continueWatching": "تابع المشاهدة",
     "hasAccessBadge": "لديك وصول",
@@ -685,11 +687,6 @@
       "topRated": "الأعلى تقييمًا",
       "lowestPrice": "الأقل سعرًا",
       "highestPrice": "الأعلى سعرًا"
-    },
-    "ratingOptions": {
-      "allRatings": "كل التقييمات",
-      "fourAndUp": "4 نجوم فأكثر",
-      "threeAndUp": "3 نجوم فأكثر"
     },
     "errorTitle": "حدث خطأ",
     "errorDesc": "تعذر تحميل البرامج التأهيلية",
@@ -742,41 +739,20 @@
       "retry": "إعادة المحاولة"
     },
     "breadcrumb": {
-      "list": "البرامج التأهيلية"
+      "list": "برامج التأهيل"
     },
     "detail": {
-      "certifiedBadge": "برامج Mednova المعتمدة",
       "creatorFallback": "مدرب البرنامج",
       "enrolledCount": "{count, plural, one {# مسجّل} two {مسجّلان} few {# مسجّلين} many {# مسجّل} other {# مسجّل}}",
       "videosCount": "{count, plural, one {فيديو #} two {فيديوهان} few {# فيديوهات} many {# فيديو} other {# فيديو}}",
-      "minutes": "{count, plural, one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
-      "overview": "نظرة عامة",
-      "overviewVideos": "عدد الفيديوهات",
-      "overviewEnrolled": "المسجلون",
-      "overviewRating": "متوسط التقييم",
       "whatYouLearn": "ما ستتعلمه",
-      "learn1": "بناء خطة تدريبية عملية قابلة للتطبيق مباشرة.",
-      "learn2": "تعلم المهارات الأساسية خطوة بخطوة مع أمثلة واقعية.",
-      "learn3": "تطوير القدرة على تنفيذ التمارين بأمان وفعالية.",
-      "learn4": "فهم أهم الأدوات والنماذج المستخدمة في المجال.",
-      "learn5": "متابعة التقدم من خلال محتوى مرئي وتمارين موجهة.",
-      "learn6": "اكتساب ثقة أعلى في التعامل مع الحالات المختلفة.",
       "aboutInstructor": "عن المدرب",
-      "instructorBadge": "مدرب معتمد لدى Mednova",
-      "fullPrice": "سعر البرنامج الكامل",
       "noRefund": "البرنامج غير قابل للاسترداد، وأوافق على الشراء",
       "processing": "جاري التنفيذ...",
       "subscribeNow": "اشترك الآن",
       "whatYouGet": "ما ستحصل عليه",
       "fullAccess": "الوصول الكامل لجميع محتويات البرنامج",
-      "videosIncluded": "{count} فيديو تعليمي",
-      "lifetimeAccess": "وصول مدى الحياة",
-      "certificate": "شهادة إتمام البرنامج",
       "content": "محتوى البرنامج",
-      "lockedVideoTitle": "هذا الفيديو مقفل",
-      "lockedVideoDesc": "اشترك للوصول إلى جميع الدروس",
-      "lockedVideoCta": "اشترك للوصول",
-      "videoList": "قائمة الفيديوهات ({count})",
       "introVideo": "فيديو تعريفي",
       "freeVideo": "مجاني",
       "lockedHint": "المحتوى مقفل • اشترك للوصول",
@@ -793,8 +769,6 @@
       "pageN": "الصفحة {page}",
       "reviewForm": {
         "title": "أضف تقييمك",
-        "ratingLabel": "تقييمك",
-        "commentLabel": "تعليق (اختياري)",
         "commentPlaceholder": "شاركنا تجربتك مع هذا البرنامج",
         "counter": "{count}/{max}",
         "submit": "إرسال التقييم",
@@ -812,7 +786,17 @@
       "progressCompleted": "أكملت {done} من {total} فيديو",
       "continueWatching": "تابع من حيث توقفت",
       "videoCompleted": "مكتمل",
-      "stoppedAt": "توقفت عند"
+      "stoppedAt": "توقفت عند",
+      "reviewedBadge": "راجعه فريق MedNova",
+      "instructorTherapist": "أخصائي على منصة MedNova",
+      "instructorCenter": "مركز تأهيل على منصة MedNova",
+      "resumeProgress": "تابع من حيث توقفت في أي وقت",
+      "durationHM": "{h} س {m} د",
+      "durationM": "{m} د",
+      "aboutProgram": "عن البرنامج",
+      "watchIntro": "شاهد المقدمة مجانًا",
+      "videosWithDuration": "{count} فيديو بمدة {duration}",
+      "nonRefundableShort": "غير قابل للاسترداد"
     },
     "my": {
       "title": "برامجي",
@@ -824,10 +808,59 @@
       "emptyDesc": "يمكنك تصفّح البرامج المتاحة والبدء برحلتك التعليمية.",
       "browse": "تصفح البرامج",
       "progress": "{done} من {total, plural, one {فيديو #} two {فيديوهان} few {# فيديوهات} many {# فيديو} other {# فيديو}}",
-      "continue": "متابعة المشاهدة"
+      "continue": "تابع المشاهدة",
+      "start": "ابدأ المشاهدة",
+      "rewatch": "شاهد من جديد",
+      "completed": "مكتمل",
+      "progressLabel": "نسبة الإنجاز {percent}%",
+      "tabs": {
+        "inProgress": "قيد التعلّم",
+        "completed": "مكتملة",
+        "all": "الكل"
+      },
+      "filteredEmpty": {
+        "inProgress": {
+          "title": "لا توجد برامج قيد التعلّم",
+          "desc": "أكملت جميع برامجك. تجدها في تبويب «مكتملة»، أو تصفّح برامج جديدة."
+        },
+        "completed": {
+          "title": "لم تُكمل أي برنامج بعد",
+          "desc": "عندما تُنهي جميع فيديوهات برنامج، سيظهر هنا."
+        },
+        "all": {
+          "title": "لا توجد برامج",
+          "desc": "لم تشترك في أي برنامج بعد."
+        }
+      },
+      "showAll": "عرض كل البرامج",
+      "notStarted": "لم تبدأ بعد",
+      "completedShort": "أكملته",
+      "rate": "قيّم البرنامج"
     },
     "clearSearch": "مسح البحث",
-    "noResultsQuery": "لا توجد برامج تطابق «{query}»"
+    "noResultsQuery": "لا توجد برامج تطابق «{query}»",
+    "learn": {
+      "backToProgram": "صفحة البرنامج",
+      "progressLabel": "نسبة الإنجاز {percent}%",
+      "lessonOf": "الدرس {n} من {total}",
+      "previous": "السابق",
+      "next": "الدرس التالي",
+      "content": "محتوى البرنامج",
+      "completedCount": "{done} من {total} مكتمل",
+      "completed": "مكتمل",
+      "watching": "قيد المشاهدة",
+      "stoppedAt": "توقفت عند {time}",
+      "upNext": "الدرس التالي",
+      "playNext": "شغّل الدرس التالي",
+      "stayHere": "البقاء هنا",
+      "allDone": "أنهيت جميع دروس البرنامج",
+      "rateProgram": "قيّم البرنامج",
+      "yourProgress": "تقدّمك: {done} من {total}",
+      "resumesFrom": "يكمل من {time}",
+      "tabAbout": "عن الدرس",
+      "noDescription": "لا يوجد وصف لهذا الدرس.",
+      "rateHint": "شاركنا رأيك بالبرنامج، فهذا يساعد غيرك من المرضى على الاختيار."
+    }
   },
   "homeTherapists": {
     "badge": "الأخصائيون المميزون",

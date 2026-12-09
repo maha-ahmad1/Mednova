@@ -29,6 +29,10 @@ interface SignedVideoPlayerProps {
   playRequest?: number;
   /** Watch-progress callbacks (patient side only). */
   progress?: VideoProgressHandlers;
+  /** "contain" shows the whole poster (learning page stage); "cover" fills the box. */
+  posterFit?: "cover" | "contain";
+  /** Small line under the play button, e.g. "Resumes from 1:42". */
+  resumeLabel?: string;
 }
 
 // Max consecutive link refreshes after a <video> error — stops an infinite loop
@@ -51,6 +55,8 @@ export function SignedVideoPlayer({
   startAtSeconds = 0,
   playRequest = 0,
   progress,
+  posterFit = "cover",
+  resumeLabel,
 }: SignedVideoPlayerProps) {
   const t = useTranslations("programs.player");
   const { mutateAsync: fetchStream } = useVideoStream(variant);
@@ -167,7 +173,12 @@ export function SignedVideoPlayer({
         className={cn("relative flex items-center justify-center bg-gray-900", className)}
         style={
           poster
-            ? { backgroundImage: `url(${poster})`, backgroundSize: "cover", backgroundPosition: "center" }
+            ? {
+                backgroundImage: `url(${poster})`,
+                backgroundSize: posterFit,
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+              }
             : undefined
         }
       >
@@ -186,6 +197,11 @@ export function SignedVideoPlayer({
             <PlayCircle className="h-14 w-14" />
           </button>
         )}
+        {!isLoading && resumeLabel && (
+          <span className="absolute inset-x-0 bottom-[calc(50%-4.5rem)] text-center text-sm text-white/85 drop-shadow">
+            {resumeLabel}
+          </span>
+        )}
       </div>
     );
   }
@@ -197,6 +213,9 @@ export function SignedVideoPlayer({
       src={streamUrl}
       controls
       autoPlay
+      // iPhone Safari opens every video fullscreen without this; keep it inline like
+      // YouTube/Udemy. The fullscreen button stays available.
+      playsInline
       poster={poster || undefined}
       className={className}
       onTimeUpdate={(event) => {

@@ -31,11 +31,12 @@ export function ReviewsNavigation({
 }: ReviewsNavigationProps) {
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+      {/* Wraps on narrow screens instead of squeezing the pager into a vertical "3 / 3". */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h3 className="min-w-0 text-xl font-bold text-gray-900">{title}</h3>
 
         {totalReviews > reviewsPerPage && (
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={onPrevPage}
               disabled={currentPage === 1}
@@ -49,7 +50,7 @@ export function ReviewsNavigation({
               <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
             </button>
 
-            <span className="text-sm text-gray-600 mx-2">
+            <span dir="ltr" className="mx-1 whitespace-nowrap text-sm tabular-nums text-gray-600">
               {currentPage} / {totalPages}
             </span>
 
@@ -78,7 +79,7 @@ export function ReviewsNavigation({
                 onClick={() => onPageChange(index + 1)}
                 className={`w-2 h-2 rounded-full cursor-pointer transition-all ${
                   currentPage === index + 1
-                    ? "bg-blue-600 w-4"
+                    ? "bg-primary w-4"
                     : "bg-gray-300 hover:bg-gray-400"
                 }`}
                 aria-label={getPageLabel(index + 1)}

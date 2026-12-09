@@ -11,6 +11,8 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.147 0.004 49.25);
   --primary: #32A88D;
+  /* Hover/pressed shade of primary. Use bg-primary-hover, never a hex. */
+  --primary-hover: #2A8A7A;
   --primary-foreground: oklch(0.985 0.001 106.423);
   --secondary: #1F6069;
   --secondary-foreground: oklch(0.216 0.006 56.043);
@@ -88,6 +90,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -357,4 +360,22 @@
   [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] {
     width: 100%;
   }
+}
+
+/* Quiet, thin scrollbar for inner scroll areas (e.g. the learning page columns),
+   instead of the thick default Windows bar with arrows. */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(209 213 219) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: rgb(209 213 219);
+  border-radius: 9999px;
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Clock3, PlayCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Play, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ConfirmationModal } from "@/features/control-panel/users/ui/components/ConfirmationModal";
@@ -36,9 +38,18 @@ const statusLabel = {
   archived: "مؤرشف",
 };
 
+const statusClasses: Record<keyof typeof statusLabel, string> = {
+  draft: "border-amber-200 bg-amber-100 text-amber-700",
+  pending: "border-violet-200 bg-violet-100 text-violet-700",
+  approved: "border-emerald-200 bg-emerald-100 text-emerald-700",
+  rejected: "border-rose-200 bg-rose-100 text-rose-700",
+  published: "border-sky-200 bg-sky-100 text-sky-700",
+  archived: "border-slate-300 bg-slate-200 text-slate-700",
+};
+
 const reviewStatusLabel: Record<VideoReviewStatus, string> = {
-  pending: "قيد المراجعة",
-  approved: "موافق عليه",
+  pending: "بانتظار المراجعة",
+  approved: "مقبول",
   rejected: "مرفوض",
 };
 
@@ -48,6 +59,26 @@ const reviewStatusClasses: Record<VideoReviewStatus, string> = {
   rejected: "bg-rose-100 text-rose-700 border-rose-200",
 };
 
+const dateFormatter = new Intl.DateTimeFormat("ar", { dateStyle: "medium", numberingSystem: "latn" });
+const formatDate = (iso: string | null) => {
+  if (!iso) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : dateFormatter.format(date);
+};
+
+// Same bullet clean-up as the patient course page ("what you'll learn").
+const toBullets = (text: string) =>
+  text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-•*]|\d+\s*[-.)])\s*/, "").trim())
+    .filter(Boolean);
+
+/**
+ * Admin review of one program. Laid out like the patient course page so the admin sees what
+ * patients will see: player + video list on the main side, cover / facts / "what you'll learn"
+ * and the decision card beside it. The course can only be approved once every video is approved
+ * (medical content: nothing goes live unwatched); it can be rejected at any time.
+ */
 export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   const numericProgramId = Number(programId);
   const searchParams = useSearchParams();
@@ -59,14 +90,31 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   const [activeVideoId, setActiveVideoId] = useState<number | null>(initialVideoId);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
-  const activeVideo = useMemo(() => {
-    if (!program?.videos.length) {
-      return null;
-    }
+  const videos = useMemo(() => program?.videos ?? [], [program?.videos]);
+  const activeIndex = Math.max(
+    0,
+    videos.findIndex((video) => video.id === activeVideoId),
+  );
+  const activeVideo = videos.length ? videos[activeIndex] : null;
 
-    const selectedVideo = program.videos.find((video) => video.id === activeVideoId);
-    return selectedVideo ?? program.videos[0];
-  }, [activeVideoId, program?.videos]);
+  const reviewedCount = videos.filter((video) => video.reviewStatus && video.reviewStatus !== "pending").length;
+  const rejectedVideos = videos.filter((video) => video.reviewStatus === "rejected");
+  const pendingVideosCount = videos.filter((video) => !video.reviewStatus || video.reviewStatus === "pending").length;
+  const allApproved = videos.length > 0 && videos.every((video) => video.reviewStatus === "approved");
+  const totalMinutes = videos.reduce((sum, video) => sum + (video.durationMinute ?? 0), 0);
+
+  // Pre-fills the course rejection with the reasons already given for its videos.
+  const suggestedRejection = rejectedVideos
+    .map((video) => `• ${video.title}: ${video.rejectionReason ?? ""}`.trim())
+    .join("\n");
+
+  // After deciding on a video, move on to the next one that still needs a decision.
+  const goToNextPending = (decidedId: number) => {
+    const from = videos.findIndex((video) => video.id === decidedId);
+    const ordered = [...videos.slice(from + 1), ...videos.slice(0, from)];
+    const next = ordered.find((video) => video.id !== decidedId && (!video.reviewStatus || video.reviewStatus === "pending"));
+    if (next) setActiveVideoId(next.id);
+  };
 
   const closeAction = () => setPendingAction(null);
 
@@ -99,6 +147,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
     if (pendingAction?.type !== "approve-video" || isReviewingVideo) return;
     try {
       await approveVideoMutation.mutateAsync(pendingAction.video.id);
+      goToNextPending(pendingAction.video.id);
       closeAction();
     } catch {
       /* handled in the hook */
@@ -109,6 +158,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
     if (pendingAction?.type !== "reject-video" || isReviewingVideo) return;
     try {
       await rejectVideoMutation.mutateAsync({ videoId: pendingAction.video.id, reason });
+      goToNextPending(pendingAction.video.id);
       closeAction();
     } catch {
       /* handled in the hook */
@@ -117,10 +167,19 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-4 p-6" dir="rtl">
-        <Skeleton className="h-10 w-44" />
-        <Skeleton className="h-56 w-full" />
-        <Skeleton className="h-80 w-full" />
+      <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6" dir="rtl">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-72 max-w-full" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <Skeleton className="aspect-video w-full rounded-2xl" />
+          <div className="space-y-4">
+            <Skeleton className="aspect-video w-full rounded-2xl" />
+            <Skeleton className="h-40 w-full rounded-2xl" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -141,153 +200,288 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   }
 
   const isProgramPending = program.status === "pending";
+  const backHref = isProgramPending ? "/control-panel/programs/review-queue" : "/control-panel/programs";
+  const submittedAt = formatDate(program.submittedAt);
+  const learnItems = toBullets(program.whatYouWillLearn ?? "");
+  const activeStatus = activeVideo?.reviewStatus ?? "pending";
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-5 p-6" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1 text-right">
-          <h1 className="text-2xl font-semibold">تفاصيل البرنامج</h1>
-          <p className="text-sm text-muted-foreground">مراجعة بيانات البرنامج والفيديوهات المرتبطة به.</p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6" dir="rtl">
+      {/* Header: the program itself is the title, with its state and who sent it. */}
+      <header className="space-y-2">
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowRight className="h-4 w-4" />
+          {isProgramPending ? "قائمة المراجعة" : "جميع البرامج"}
+        </Link>
         <div className="flex flex-wrap items-center gap-2">
-          {isProgramPending && (
-            <>
-              <Button onClick={() => setPendingAction({ type: "approve-program" })}>قبول البرنامج</Button>
-              <Button variant="destructive" onClick={() => setPendingAction({ type: "reject-program" })}>
-                رفض البرنامج
-              </Button>
-            </>
+          <h1 dir="auto" className="text-2xl font-bold text-gray-900">
+            {program.title}
+          </h1>
+          <Badge variant="outline" className={cn("rounded-full", statusClasses[program.status])}>
+            {statusLabel[program.status]}
+          </Badge>
+          {program.submissionCount > 1 && (
+            <Badge variant="outline" className="rounded-full border-amber-200 bg-amber-100 text-amber-700">
+              أُعيد إرساله · المرة {program.submissionCount}
+            </Badge>
           )}
-          <Button asChild variant="outline" className="gap-2">
-            <Link href="/control-panel/programs">
-              <ArrowLeft className="h-4 w-4" />
-              رجوع
-            </Link>
-          </Button>
         </div>
-      </div>
+        <p className="text-sm text-muted-foreground">
+          <span dir="auto" className="font-medium text-gray-700">{program.creator}</span>
+          {submittedAt && <> · أُرسل للمراجعة {submittedAt}</>}
+        </p>
+        {program.status === "rejected" && program.rejectionReason && (
+          <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span className="whitespace-pre-line">سبب الرفض: {program.rejectionReason}</span>
+          </p>
+        )}
+      </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-right">معلومات البرنامج</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">{program.title}</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              {program.submissionCount > 1 && (
-                <Badge variant="outline" className="border-amber-200 bg-amber-100 text-amber-700">
-                  أُعيد إرساله
-                </Badge>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Program facts (beside the player on desktop, first on phones) */}
+        <aside className="space-y-4 lg:col-start-2 lg:row-start-1">
+          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="relative aspect-video w-full bg-muted">
+              {program.coverImage ? (
+                <Image src={program.coverImage} alt={program.title} fill className="object-cover" unoptimized />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-amber-50 text-amber-700">
+                  <BookOpen className="h-8 w-8" />
+                  <span className="text-xs font-medium">لا توجد صورة غلاف</span>
+                </div>
               )}
-              <Badge
-                variant="outline"
-                className={cn(program.status === "pending" && "border-violet-200 bg-violet-100 text-violet-700")}
-              >
-                {statusLabel[program.status]}
-              </Badge>
             </div>
-          </div>
-          {program.status === "rejected" && program.rejectionReason && (
-            <p className="text-sm text-rose-600">سبب الرفض: {program.rejectionReason}</p>
-          )}
-          <p className="text-sm leading-7 text-muted-foreground">{program.description}</p>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border bg-muted/20 p-3"><p className="text-xs text-muted-foreground">المنشئ</p><p className="font-medium">{program.creator}</p></div>
-            <div className="rounded-lg border bg-muted/20 p-3"><p className="text-xs text-muted-foreground">السعر</p><p className="font-medium">{program.price ?? "-"}</p></div>
-            <div className="rounded-lg border bg-muted/20 p-3"><p className="text-xs text-muted-foreground">العملة</p><p className="font-medium">{program.currency ?? "-"}</p></div>
-            <div className="rounded-lg border bg-muted/20 p-3"><p className="text-xs text-muted-foreground">عدد الفيديوهات</p><p className="font-medium">{program.videos.length}</p></div>
-          </div>
-          <div className="rounded-lg border bg-muted/20 p-3">
-            <p className="text-xs text-muted-foreground">ماذا ستتعلم</p>
-            <p className="mt-1 text-sm text-foreground">{program.whatYouWillLearn}</p>
-          </div>
-        </CardContent>
-      </Card>
+            <dl className="grid grid-cols-3 border-b border-gray-100 text-center [&>div+div]:border-s [&>div+div]:border-gray-100">
+              <div className="p-3">
+                <dt className="text-xs text-muted-foreground">السعر</dt>
+                <dd dir="ltr" className="mt-0.5 font-semibold text-primary">
+                  {program.price ?? "-"} {program.currency ?? ""}
+                </dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-xs text-muted-foreground">الفيديوهات</dt>
+                <dd className="mt-0.5 font-semibold">{videos.length}</dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-xs text-muted-foreground">المدة</dt>
+                <dd className="mt-0.5 font-semibold">{totalMinutes} د</dd>
+              </div>
+            </dl>
+            <div className="space-y-4 p-5">
+              {learnItems.length > 0 && (
+                <div className="space-y-2">
+                  <h2 className="text-sm font-bold text-gray-900">ما سيتعلمه المريض</h2>
+                  <ul className="space-y-1.5">
+                    {learnItems.map((item, index) => (
+                      <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span dir="auto">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {program.description && program.description !== "-" && (
+                <div className="space-y-1.5">
+                  <h2 className="text-sm font-bold text-gray-900">عن البرنامج</h2>
+                  <p dir="auto" className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+                    {program.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+        </aside>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-right">قائمة الفيديوهات</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {activeVideo && (
-            <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
-              <p className="text-sm font-medium text-right">{activeVideo.title}</p>
-              <SignedVideoPlayer
-                programId={numericProgramId}
-                videoId={activeVideo.id}
-                variant="admin"
-                poster={program.coverImage}
-                className="w-full aspect-video rounded-lg bg-black"
+        {/* Player + videos */}
+        <main className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            {activeVideo ? (
+              <>
+                <div className="aspect-video w-full bg-gray-950">
+                  <SignedVideoPlayer
+                    key={activeVideo.id}
+                    programId={numericProgramId}
+                    videoId={activeVideo.id}
+                    variant="admin"
+                    poster={program.coverImage}
+                    posterFit="contain"
+                    className="h-full w-full bg-gray-950 object-contain"
+                  />
+                </div>
+                {/* Decision on the video being watched, right under it. */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-xs text-muted-foreground">
+                      الفيديو {activeIndex + 1} من {videos.length}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 dir="auto" className="font-bold text-gray-900">{activeVideo.title}</h2>
+                      <Badge variant="outline" className={cn("rounded-full", reviewStatusClasses[activeStatus])}>
+                        {reviewStatusLabel[activeStatus]}
+                      </Badge>
+                    </div>
+                  </div>
+                  {activeStatus === "pending" && (
+                    <div className="flex shrink-0 gap-2">
+                      <Button size="sm" onClick={() => setPendingAction({ type: "approve-video", video: activeVideo })}>
+                        <Check />
+                        قبول الفيديو
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => setPendingAction({ type: "reject-video", video: activeVideo })}
+                      >
+                        <X />
+                        رفض
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {activeVideo.reviewStatus === "rejected" && activeVideo.rejectionReason && (
+                  <p className="border-b border-gray-100 bg-rose-50 px-4 py-2 text-sm text-rose-700">
+                    سبب الرفض: {activeVideo.rejectionReason}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="p-6 text-sm text-muted-foreground">لا توجد فيديوهات مرتبطة بهذا البرنامج.</p>
+            )}
+
+            {videos.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between px-4 pb-2 pt-4">
+                  <h2 className="font-bold text-gray-900">الفيديوهات</h2>
+                  <span className="text-xs text-muted-foreground">
+                    تمت مراجعة {reviewedCount} من {videos.length}
+                  </span>
+                </div>
+                <ol>
+                  {videos.map((video, index) => {
+                    const state = video.reviewStatus ?? "pending";
+                    const isActive = video.id === activeVideo?.id;
+                    return (
+                      <li key={video.id}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveVideoId(video.id)}
+                          aria-current={isActive ? "true" : undefined}
+                          className={cn(
+                            "flex w-full items-center gap-3 border-s-[3px] px-4 py-3 text-start transition-colors",
+                            isActive ? "border-primary bg-primary/5" : "border-transparent hover:bg-gray-50",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                              state === "approved" && "bg-emerald-100 text-emerald-700",
+                              state === "rejected" && "bg-rose-100 text-rose-700",
+                              state === "pending" && (isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-500"),
+                            )}
+                          >
+                            {state === "approved" ? (
+                              <Check className="h-4 w-4" />
+                            ) : state === "rejected" ? (
+                              <X className="h-4 w-4" />
+                            ) : isActive ? (
+                              <Play className="h-3.5 w-3.5 fill-current" />
+                            ) : (
+                              index + 1
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span dir="auto" className={cn("block truncate text-sm", isActive ? "font-bold" : "font-medium")}>
+                              {video.title}
+                            </span>
+                            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                              <span className="inline-flex items-center gap-1">
+                                <Clock3 className="h-3 w-3" />
+                                {video.durationMinute ?? "-"} د
+                              </span>
+                              {video.isProgramIntro && <span>· فيديو تعريفي</span>}
+                              {video.isFree && <span>· مجاني</span>}
+                            </span>
+                          </span>
+                          <Badge variant="outline" className={cn("shrink-0 rounded-full", reviewStatusClasses[state])}>
+                            {reviewStatusLabel[state]}
+                          </Badge>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+          </section>
+        </main>
+
+        {/* Course decision: only once every video has been decided. */}
+        {isProgramPending && (
+          <section className="space-y-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:col-start-2 lg:row-start-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-gray-900">قرار المراجعة</h2>
+                <span className="text-xs font-semibold text-primary">
+                  {reviewedCount} / {videos.length}
+                </span>
+              </div>
+              <Progress
+                value={videos.length ? (reviewedCount / videos.length) * 100 : 0}
+                className="h-1.5"
+                aria-label="تقدّم مراجعة الفيديوهات"
               />
             </div>
-          )}
 
-          {program.videos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">لا توجد فيديوهات مرتبطة بهذا البرنامج.</p>
-          ) : (
-            program.videos.map((video) => (
-              <div
-                key={video.id}
-                className={cn(
-                  "flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3",
-                  video.id === activeVideo?.id && "border-primary/50 bg-muted/30",
-                )}
+            {rejectedVideos.length > 0 ? (
+              <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-700">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                تم رفض {rejectedVideos.length} فيديو، لذا لا يمكن قبول الكورس. يمكن رفضه وإعادته للمختص، وستُضاف
+                أسباب رفض الفيديوهات تلقائيًا.
+              </p>
+            ) : pendingVideosCount > 0 ? (
+              <p className="flex items-start gap-2 rounded-xl bg-violet-50 p-3 text-sm leading-6 text-violet-800">
+                <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
+                يجب مراجعة {pendingVideosCount} فيديو متبقٍّ قبل قبول الكورس.
+              </p>
+            ) : (
+              <p className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm leading-6 text-emerald-800">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                كل الفيديوهات مقبولة. يمكن الآن قبول الكورس ونشره للمرضى.
+              </p>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                className="flex-1"
+                disabled={!allApproved || isReviewingProgram}
+                onClick={() => setPendingAction({ type: "approve-program" })}
               >
-                <button
-                  type="button"
-                  onClick={() => setActiveVideoId(video.id)}
-                  className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-right"
-                >
-                  <PlayCircle className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{video.order ? `#${video.order} - ` : ""}{video.title}</p>
-                      {video.reviewStatus && (
-                        <Badge variant="outline" className={cn(reviewStatusClasses[video.reviewStatus])}>
-                          {reviewStatusLabel[video.reviewStatus]}
-                        </Badge>
-                      )}
-                      {video.isProgramIntro && <Badge variant="secondary">فيديو تعريفي</Badge>}
-                      {video.isFree && <Badge variant="secondary">مجاني</Badge>}
-                    </div>
-                    {video.description && video.description !== "-" && (
-                      <p className="text-sm text-muted-foreground">{video.description}</p>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock3 className="h-3.5 w-3.5" />
-                      {video.durationMinute ?? "-"} دقيقة
-                    </span>
-                    {video.reviewStatus === "rejected" && video.rejectionReason && (
-                      <p className="text-xs text-rose-600">سبب الرفض: {video.rejectionReason}</p>
-                    )}
-                  </div>
-                </button>
-
-                {video.reviewStatus === "pending" && (
-                  <div className="flex items-center gap-2">
-                    <Button size="sm" onClick={() => setPendingAction({ type: "approve-video", video })}>
-                      قبول
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => setPendingAction({ type: "reject-video", video })}
-                    >
-                      رفض
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
+                <CheckCircle2 />
+                قبول الكورس
+              </Button>
+              <Button
+                variant="outline"
+                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                disabled={isReviewingProgram}
+                onClick={() => setPendingAction({ type: "reject-program" })}
+              >
+                رفض الكورس
+              </Button>
+            </div>
+          </section>
+        )}
+      </div>
 
       <ConfirmationModal
         open={pendingAction?.type === "approve-program"}
         title="قبول البرنامج"
-        description="هل أنت متأكدة أنك تريدين قبول هذا البرنامج؟"
+        description="تأكيد قبول هذا البرنامج ونشره للمرضى؟"
         confirmLabel="قبول"
         cancelLabel="إلغاء"
         onConfirm={handleApproveProgram}
@@ -298,6 +492,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
       <RejectReasonDialog
         open={pendingAction?.type === "reject-program"}
         title="رفض البرنامج"
+        defaultReason={suggestedRejection}
         isSubmitting={isReviewingProgram}
         onOpenChange={(open) => !open && closeAction()}
         onConfirm={handleRejectProgram}
@@ -306,7 +501,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
       <ConfirmationModal
         open={pendingAction?.type === "approve-video"}
         title="قبول الفيديو"
-        description="هل أنت متأكدة أنك تريدين قبول هذا الفيديو؟"
+        description="تأكيد قبول هذا الفيديو؟"
         confirmLabel="قبول"
         cancelLabel="إلغاء"
         onConfirm={handleApproveVideo}

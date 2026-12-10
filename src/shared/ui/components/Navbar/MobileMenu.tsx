@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/shared/ui/components/Logo";
 import { X, ChevronDown } from "lucide-react";
-import { NavLinks, NavLink } from "./NavLinks";
+import { NavLinks, NavLink, isNavLinkActive, isPathActive } from "./NavLinks";
+import { cn } from "@/lib/utils";
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from "@/shared/ui/components/LanguageSwitcher";
 
@@ -16,6 +17,7 @@ interface MobileMenuProps {
 
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const t = useTranslations('navbar');
+  const pathname = usePathname();
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const [shouldRender, setShouldRender] = useState(isOpen);
 
@@ -80,7 +82,10 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 <div className="group">
                   <button
                     onClick={() => toggleDropdown(link.id)}
-                    className="flex items-center justify-between w-full p-4 text-gray-700 hover:text-[#32A88D] cursor-pointer"
+                    className={cn(
+                      "flex items-center justify-between w-full p-4 rounded-xl hover:text-primary cursor-pointer",
+                      isNavLinkActive(pathname, link) ? "text-primary font-semibold underline decoration-2 underline-offset-8" : "text-gray-700",
+                    )}
                   >
                     <span className="font-medium text-start">{t(link.titleKey)}</span>
                     <ChevronDown
@@ -95,7 +100,11 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                         <Link
                           key={item.id}
                           href={item.link}
-                          className="block p-3 text-sm text-gray-600 hover:text-[#32A88D] hover:bg-[#32A88D]/10 rounded-xl transition-all duration-200 text-start"
+                          aria-current={isPathActive(pathname, item.link) ? "page" : undefined}
+                          className={cn(
+                            "block p-3 text-sm hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 text-start",
+                            isPathActive(pathname, item.link) ? "text-primary font-semibold" : "text-gray-600",
+                          )}
                           onClick={onClose}
                         >
                           {t(item.titleKey)}
@@ -107,7 +116,11 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               ) : (
                 <Link
                   href={link.link}
-                  className="flex items-center p-4 text-gray-700 hover:text-[#32A88D] hover:bg-[#32A88D]/10 rounded-xl transition-all duration-200 font-medium text-start"
+                  aria-current={isNavLinkActive(pathname, link) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center p-4 hover:text-primary hover:bg-primary/10 rounded-xl transition-all duration-200 font-medium text-start",
+                    isNavLinkActive(pathname, link) ? "text-primary font-semibold underline decoration-2 underline-offset-8" : "text-gray-700",
+                  )}
                   onClick={onClose}
                 >
                   {t(link.titleKey)}

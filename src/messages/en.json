@@ -645,7 +645,8 @@
       "next": "Next",
       "summary": "Page {current} of {last}",
       "summaryTotal": "Page {current} of {last} • Total {total}"
-    }
+    },
+    "breadcrumb": "Breadcrumb"
   },
   "connection": {
     "offline": "You're offline",
@@ -659,12 +660,12 @@
     "searchLabel": "Search programs",
     "searchPlaceholder": "Type program name...",
     "showingResults": "Showing {count} results",
-    "sortedBy": "Sorted by {sort}",
     "noResultsTitle": "No results found",
     "noResultsDesc": "No programs match your search",
     "showAllPrograms": "Show all programs",
     "programsTitle": "Rehabilitation Programs",
     "programsDescription": "Browse the best rehabilitation programs",
+    "listLead": "Video programs prepared by specialists and rehab centers on MedNova, so you can follow your exercises at home, on your own time.",
     "certifiedPrograms": "Certified programs",
     "availablePrograms": "{count} available programs",
     "viewDetails": "View details",
@@ -679,17 +680,13 @@
     "purchased": "Purchased",
     "accessGrantedCta": "You have access — go to content",
     "registeredUsers": "{count} enrolled",
+    "cardVideos": "{count, plural, one {# video} other {# videos}}",
     "sortOptions": {
       "newest": "Newest",
       "mostEnrolled": "Most enrolled",
       "topRated": "Top rated",
       "lowestPrice": "Lowest price",
       "highestPrice": "Highest price"
-    },
-    "ratingOptions": {
-      "allRatings": "All ratings",
-      "fourAndUp": "4+ stars",
-      "threeAndUp": "3+ stars"
     },
     "errorTitle": "Something went wrong",
     "errorDesc": "We couldn’t load rehabilitation programs. Please try again.",
@@ -745,38 +742,17 @@
       "list": "Rehabilitation Programs"
     },
     "detail": {
-      "certifiedBadge": "Mednova Certified Programs",
       "creatorFallback": "Program instructor",
       "enrolledCount": "{count, plural, one {# enrolled} other {# enrolled}}",
       "videosCount": "{count, plural, one {# video} other {# videos}}",
-      "minutes": "{count, plural, one {# minute} other {# minutes}}",
-      "overview": "Overview",
-      "overviewVideos": "Videos",
-      "overviewEnrolled": "Enrolled",
-      "overviewRating": "Average rating",
       "whatYouLearn": "What you'll learn",
-      "learn1": "Build a practical training plan you can apply right away.",
-      "learn2": "Learn the core skills step by step with real-world examples.",
-      "learn3": "Develop the ability to perform exercises safely and effectively.",
-      "learn4": "Understand the key tools and models used in the field.",
-      "learn5": "Track your progress through visual content and guided exercises.",
-      "learn6": "Gain greater confidence in handling different cases.",
       "aboutInstructor": "About the instructor",
-      "instructorBadge": "Mednova certified instructor",
-      "fullPrice": "Full program price",
       "noRefund": "This program is non-refundable, and I agree to purchase it",
       "processing": "Processing...",
       "subscribeNow": "Subscribe now",
       "whatYouGet": "What you'll get",
       "fullAccess": "Full access to all program content",
-      "videosIncluded": "{count, plural, one {# instructional video} other {# instructional videos}}",
-      "lifetimeAccess": "Lifetime access",
-      "certificate": "Program completion certificate",
       "content": "Program content",
-      "lockedVideoTitle": "This video is locked",
-      "lockedVideoDesc": "Subscribe to access all lessons",
-      "lockedVideoCta": "Subscribe to access",
-      "videoList": "Video list ({count})",
       "introVideo": "Intro video",
       "freeVideo": "Free",
       "lockedHint": "Locked content • Subscribe to access",
@@ -793,8 +769,6 @@
       "pageN": "Page {page}",
       "reviewForm": {
         "title": "Add your review",
-        "ratingLabel": "Your rating",
-        "commentLabel": "Comment (optional)",
         "commentPlaceholder": "Share your experience with this program",
         "counter": "{count}/{max}",
         "submit": "Submit review",
@@ -812,7 +786,17 @@
       "progressCompleted": "{done} of {total} videos completed",
       "continueWatching": "Continue where you left off",
       "videoCompleted": "Completed",
-      "stoppedAt": "Stopped at"
+      "stoppedAt": "Stopped at",
+      "reviewedBadge": "Reviewed by the MedNova team",
+      "instructorTherapist": "Specialist on MedNova",
+      "instructorCenter": "Rehabilitation center on MedNova",
+      "resumeProgress": "Pick up where you left off, anytime",
+      "durationHM": "{h} h {m} min",
+      "durationM": "{m} min",
+      "aboutProgram": "About this program",
+      "watchIntro": "Watch the intro for free",
+      "videosWithDuration": "{count, plural, one {# video} other {# videos}} · {duration}",
+      "nonRefundableShort": "Non-refundable"
     },
     "my": {
       "title": "My programs",
@@ -824,10 +808,59 @@
       "emptyDesc": "Browse the available programs and start your learning journey.",
       "browse": "Browse programs",
       "progress": "{done} of {total, plural, one {# video} other {# videos}}",
-      "continue": "Continue watching"
+      "continue": "Continue watching",
+      "start": "Start watching",
+      "rewatch": "Watch again",
+      "completed": "Completed",
+      "progressLabel": "{percent}% complete",
+      "tabs": {
+        "inProgress": "In progress",
+        "completed": "Completed",
+        "all": "All"
+      },
+      "filteredEmpty": {
+        "inProgress": {
+          "title": "Nothing in progress",
+          "desc": "All your programs are completed. Find them under “Completed” or browse new programs."
+        },
+        "completed": {
+          "title": "No completed programs yet",
+          "desc": "Once you finish every video of a program, it shows up here."
+        },
+        "all": {
+          "title": "No programs",
+          "desc": "You haven't enrolled in any program yet."
+        }
+      },
+      "showAll": "Show all programs",
+      "notStarted": "Not started",
+      "completedShort": "Completed",
+      "rate": "Rate this program"
     },
     "clearSearch": "Clear search",
-    "noResultsQuery": "No programs match “{query}”"
+    "noResultsQuery": "No programs match “{query}”",
+    "learn": {
+      "backToProgram": "Program page",
+      "progressLabel": "{percent}% complete",
+      "lessonOf": "Lesson {n} of {total}",
+      "previous": "Previous",
+      "next": "Next lesson",
+      "content": "Program content",
+      "completedCount": "{done} of {total} completed",
+      "completed": "Completed",
+      "watching": "Now watching",
+      "stoppedAt": "Stopped at {time}",
+      "upNext": "Up next",
+      "playNext": "Play next lesson",
+      "stayHere": "Stay here",
+      "allDone": "You've finished every lesson",
+      "rateProgram": "Rate this program",
+      "yourProgress": "Your progress: {done} of {total}",
+      "resumesFrom": "Resumes from {time}",
+      "tabAbout": "About this lesson",
+      "noDescription": "This lesson has no description.",
+      "rateHint": "Share what you think of the program; it helps other patients choose."
+    }
   },
   "homeTherapists": {
     "badge": "Featured professionals",
@@ -2206,6 +2239,8 @@
     "viewAll": "View all notifications ({count})",
     "markAllAsRead": "Mark all as read",
     "markAsRead": "Mark as read",
+    "mute": "Mute notification sound",
+    "unmute": "Unmute notification sound",
     "joinSession": "Join Session",
     "viewDetails": "View Details",
     "types": {

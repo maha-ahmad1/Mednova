@@ -36,6 +36,8 @@ interface RejectReasonDialogProps {
   isSubmitting?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (reason: string) => void;
+  /** Pre-filled reason (e.g. the rejected videos' reasons); still editable. */
+  defaultReason?: string;
 }
 
 export function RejectReasonDialog({
@@ -44,6 +46,7 @@ export function RejectReasonDialog({
   isSubmitting = false,
   onOpenChange,
   onConfirm,
+  defaultReason = "",
 }: RejectReasonDialogProps) {
   const form = useForm<RejectReasonFormValues>({
     resolver: zodResolver(rejectReasonSchema),
@@ -53,9 +56,10 @@ export function RejectReasonDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset({ reason: "" });
+      form.reset({ reason: defaultReason });
+      if (defaultReason) void form.trigger("reason");
     }
-  }, [open, form]);
+  }, [open, form, defaultReason]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

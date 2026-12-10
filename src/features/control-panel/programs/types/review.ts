@@ -11,6 +11,10 @@ export interface ReviewQueueProgram {
   submitted_at: string;
   /** > 1 means this was resubmitted after an earlier rejection. */
   submission_number: number;
+  // Requested from the backend (ClickUp z8tj1j7vpu); null until the API sends them.
+  currency: string | null;
+  cover_image: string | null;
+  total_duration_minutes: number | null;
 }
 
 export interface ReviewQueueVideo {
@@ -19,11 +23,30 @@ export interface ReviewQueueVideo {
   program_title: string;
   title: string;
   created_at: string;
+  // Requested from the backend (ClickUp z8tj1j7vpu); null until the API sends them.
+  creator_name: string | null;
+  duration_minutes: number | null;
+}
+
+/** Each list in the queue is paginated on its own (checked against staging, Dec 2026). */
+export interface ReviewQueuePagination {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
 }
 
 export interface ReviewQueue {
   programs: ReviewQueueProgram[];
   videos: ReviewQueueVideo[];
+  programsPagination: ReviewQueuePagination;
+  videosPagination: ReviewQueuePagination;
+}
+
+/** Page of each list. Query params on the API: `programs_page`, `videos_page`. */
+export interface ReviewQueuePages {
+  programsPage: number;
+  videosPage: number;
 }
 
 export type ReviewActionPayload =

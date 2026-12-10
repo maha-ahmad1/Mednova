@@ -2,12 +2,10 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import {
   AlertTriangle,
   Archive,
-  BookOpen,
   CheckCircle2,
   Clock,
   Eye,
@@ -37,6 +35,7 @@ import {
 } from "../../utils/readiness";
 import { useReadinessMessage } from "../editor/useReadinessMessage";
 import { ConsultantProgramStatusBadge } from "./ConsultantProgramStatusBadge";
+import { CourseCardShell } from "@/shared/ui/components/CourseCardShell";
 
 interface ConsultantProgramCardProps {
   program: ConsultantProgram;
@@ -48,8 +47,8 @@ interface ConsultantProgramCardProps {
 }
 
 /**
- * The specialist's view of one program. Same card shape as the student's course cards
- * (MyCourseCard): cover on top, title, then the status block and the main action.
+ * The specialist's view of one program, on the shared CourseCardShell (same shape as the
+ * catalogue and "My programs" cards): status chip on the cover, then the status block and action.
  */
 export function ConsultantProgramCard({
   program,
@@ -76,34 +75,14 @@ export function ConsultantProgramCard({
       : editHref;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
-      {/* The whole card opens the program. Mouse-only shortcut: keyboard and screen-reader
-          users get the same destination from the main button, so this one is skipped. */}
-      <Link href={cardHref} aria-hidden tabIndex={-1} className="absolute inset-0 z-[1]" />
-
-      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-muted">
-        {program.cover_image ? (
-          <Image
-            src={program.cover_image}
-            alt={title}
-            fill
-            sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            unoptimized
-          />
-        ) : (
-          // Programs created before the cover became required.
-          <div className="flex h-full w-full items-center justify-center bg-primary/10">
-            <BookOpen className="h-10 w-10 text-primary/60" />
-          </div>
-        )}
-
-        <ConsultantProgramStatusBadge
-          status={program.status}
-          className="absolute start-3 top-3 shadow-sm"
-        />
-
-        {hasMenu && (
+    <CourseCardShell
+      title={title}
+      coverImage={program.cover_image}
+      /* The whole card opens the program (mouse shortcut); keyboard users get the main button. */
+      overlayHref={cardHref}
+      coverStart={<ConsultantProgramStatusBadge status={program.status} className="shadow-sm" />}
+      coverEnd={
+        hasMenu ? (
           // Non-modal so the confirm dialog opened from an item doesn't inherit a locked body.
           // The menu renders in a portal, outside the page's dir, so Radix needs its own.
           <DropdownMenu modal={false} dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -115,7 +94,7 @@ export function ConsultantProgramCard({
                     variant="secondary"
                     size="icon-sm"
                     aria-label={t("moreActions")}
-                    className="absolute end-3 top-3 z-10 rounded-full bg-white/90 text-foreground shadow-sm hover:bg-white"
+                    className="rounded-full bg-white/90 text-foreground shadow-sm hover:bg-white"
                   >
                     {isArchiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreVertical className="h-4 w-4" />}
                   </Button>
@@ -138,41 +117,39 @@ export function ConsultantProgramCard({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
+        ) : null
+      }
+    >
+      <div className="space-y-1.5">
+        <h3 dir="auto" className="line-clamp-2 text-lg font-bold text-gray-900">
+          {title}
+        </h3>
+        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <span className="font-semibold text-primary">
+            {program.price ? t("price", { price: program.price }) : t("noPrice")}
+          </span>
+          <span aria-hidden>·</span>
+          <span className="inline-flex items-center gap-1">
+            <PlayCircle className="h-3.5 w-3.5" />
+            {t("videosCount", { count: program.videos.length })}
+          </span>
+        </p>
+        {updatedAt && <p className="text-xs text-muted-foreground">{t("updatedAt", { date: updatedAt })}</p>}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="space-y-1.5">
-          <h3 dir="auto" className="line-clamp-2 text-lg font-bold text-gray-800">
-            {title}
-          </h3>
-          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-            <span className="font-semibold text-primary">
-              {program.price ? t("price", { price: program.price }) : t("noPrice")}
-            </span>
-            <span aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1">
-              <PlayCircle className="h-3.5 w-3.5" />
-              {t("videosCount", { count: program.videos.length })}
-            </span>
-          </p>
-          {updatedAt && <p className="text-xs text-muted-foreground">{t("updatedAt", { date: updatedAt })}</p>}
-        </div>
-
-        <div className="mt-auto space-y-3">
-          <StatusDetails program={program} submittedAt={formatDate(program.submitted_at)} />
-          {/* Above the card-wide link so the buttons keep their own action. */}
-          <div className="relative z-10">
-            <PrimaryAction
-              program={program}
-              editHref={editHref}
-              isSubmitting={isSubmitting}
-              onSubmitForReview={onSubmitForReview}
-            />
-          </div>
+      <div className="mt-auto space-y-3">
+        <StatusDetails program={program} submittedAt={formatDate(program.submitted_at)} />
+        {/* Above the card-wide link so the buttons keep their own action. */}
+        <div className="relative z-10">
+          <PrimaryAction
+            program={program}
+            editHref={editHref}
+            isSubmitting={isSubmitting}
+            onSubmitForReview={onSubmitForReview}
+          />
         </div>
       </div>
-    </article>
+    </CourseCardShell>
   );
 }
 

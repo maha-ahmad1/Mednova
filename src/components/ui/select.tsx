@@ -2,14 +2,25 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
+import { useLocale } from "next-intl"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 function Select({
+  dir,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  // The list renders in a portal outside the page's dir, so Radix needs the direction
+  // explicitly. Default it from the locale so every Select opens RTL in Arabic.
+  const locale = useLocale()
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      dir={dir ?? (locale === "ar" ? "rtl" : "ltr")}
+      {...props}
+    />
+  )
 }
 
 function SelectGroup({

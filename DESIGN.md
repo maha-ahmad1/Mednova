@@ -265,15 +265,17 @@ Source: `src/components/ui/card.tsx`, `src/shared/ui/components/cards/BaseCard.t
 </Card>
 ```
 
-**BaseCard (listing / marketing cards):**
+**Page cards (listing, content and section cards) — the canonical surface:**
 
 ```tsx
-// src/shared/ui/components/cards/BaseCard.tsx
-className="bg-white rounded-2xl shadow-lg border border-gray-100
-           hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 p-6"
+className="rounded-2xl border border-gray-100 bg-white shadow-sm"
 ```
 
-Use `Card` for dashboard/data panels. Use `BaseCard` for listing pages and content cards.
+- Items inside a card (rows, inner boxes, chips): `rounded-xl`. Controls (buttons, inputs): `rounded-md` (the default).
+- Clickable listing cards with a cover image (programs, courses): `rounded-3xl`, `hover:shadow-lg`, whole card clickable. Reference: `ConsultantProgramCard`.
+- Shadow: `shadow-sm` at rest. No `shadow-2xl` and no lift (`-translate-y`) on cards.
+- `BaseCard` is not used anywhere; don't use it.
+- References: `ErrorState`, `EmptyState`, the program editor sections.
 
 ---
 
@@ -493,12 +495,7 @@ className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm borde
 
 ### Empty States
 
-```tsx
-<div className="flex flex-col items-center justify-center py-12 text-center">
-  <Icon className="w-12 h-12 text-muted-foreground mb-4" />
-  <p className="text-muted-foreground text-sm">لا توجد معاملات بعد</p>
-</div>
-```
+Use `EmptyState` from `src/shared/ui/components/EmptyState.tsx` (white card, icon by `type`, translated `title`/`description`). For a request that failed, use `ErrorState` instead (see §9).
 
 ### Loading States
 
@@ -603,3 +600,33 @@ Navbar height:       h-20
 Input:               h-9 rounded-md border border-input px-3
 Focus ring:          focus-visible:ring-[3px] focus-visible:border-[#32A88D]
 ```
+
+---
+
+## 9. Foundation rules (Dec 2026)
+
+Agreed while redesigning the consultant programs feature; apply them to every page you touch.
+
+### Colour
+- Use tokens, never hex: `bg-primary`, `text-primary`, `bg-primary/10` (tint), `hover:bg-primary-hover`, `text-secondary` (brand dark, `#1F6069`).
+- `#32A88D` = `primary`, `#2A8A7A` = `primary-hover`, `#1F6069` = `secondary`. When editing a file, replace the hex with the token.
+- Active/selected items in menus and step lists: `bg-primary/10 text-primary font-semibold` (light), not a solid fill.
+
+### States
+- Failed request → `ErrorState` (`src/shared/ui/components/states/ErrorState.tsx`): calm white card, amber icon, offline icon when there's no connection, green retry button. Never a red box for a load failure.
+- Nothing to show → `EmptyState`.
+- Not found / no access → neutral card with one way back (see `ConsultantEditProgramPage`).
+- Red is only for field errors, destructive confirmations and failed payments.
+
+### Buttons
+- Icon-only buttons → `IconButton` (`src/components/ui/icon-button.tsx`): gray tooltip + `aria-label` built in. No `title=` attributes.
+- Pointer cursor is global (`globals.css`); don't add `cursor-pointer` per button.
+- Primary action of a card/section: full width when it's the only action, default radius.
+
+### Cards
+- See §5 Cards: sections `rounded-2xl`, image listing cards `rounded-3xl`, both `border border-gray-100 bg-white shadow-sm`.
+- A card that opens a page is clickable as a whole (stretched link), with buttons above the link.
+
+### Text and direction
+- Every string in `en.json` and `ar.json`; no Arabic literals in components.
+- Logical utilities only: `ms/me/ps/pe/start/end/text-start`. Radix menus, tabs and dialogs get `dir` explicitly.

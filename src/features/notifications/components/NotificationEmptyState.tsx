@@ -1,21 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export interface NotificationEmptyStateProps {
   isLoading: boolean;
 }
 
 export function NotificationEmptyState({ isLoading }: NotificationEmptyStateProps) {
-  if (isLoading) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        جاري تحميل الإشعارات...
-      </div>
-    );
-  }
+  const t = useTranslations("notifications");
 
   return (
-    <div className="text-center py-8 text-muted-foreground">
-      لا توجد إشعارات جديدة
+    <div className="py-8 text-center text-muted-foreground">
+      {isLoading ? t("loading") : t("empty")}
     </div>
   );
 }

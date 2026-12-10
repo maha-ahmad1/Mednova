@@ -1,4 +1,6 @@
-import { Link } from "@/i18n/navigation";
+"use client";
+
+import { Link, usePathname } from "@/i18n/navigation";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -7,21 +9,29 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
-import { NavLinks, type NavLink } from "./NavLinks";
+import { NavLinks, isNavLinkActive, isPathActive } from "./NavLinks";
+import { cn } from "@/lib/utils";
 import { useTranslations } from 'next-intl';
 
 export function DesktopNavLinks() {
   const t = useTranslations('navbar');
+  const pathname = usePathname();
   return (
     <>
-      {NavLinks.map((link) => (
+      {NavLinks.map((link) => {
+        // The current section: brand colour + underline, no background.
+        const active = isNavLinkActive(pathname, link);
+        return (
         <div key={link.id} className="relative group">
           {link.dropdown ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="flex items-center gap-1 text-gray-700 hover:text-[#32A88D]  px-4 py-2 rounded-xl transition-all duration-200 font-medium"
+                  className={cn(
+                    "flex items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 font-medium hover:text-primary",
+                    active ? "text-primary font-semibold underline decoration-2 underline-offset-8 hover:bg-transparent" : "text-gray-700",
+                  )}
                 >
                   {t(link.titleKey)}
                   <ChevronDown className="w-4 h-4 transition-transform duration-200" />
@@ -34,10 +44,16 @@ export function DesktopNavLinks() {
                 {link.dropdown.map((item) => (
                   <DropdownMenuItem
                     key={item.id}
-                    className="flex items-center gap-2 px-3 py-3 rounded-xl  hover:text-[#32A88D] cursor-pointer transition-all duration-200 text-right"
+                    className={cn(
+                      "flex items-center gap-2 px-3 py-3 rounded-xl hover:text-primary cursor-pointer transition-all duration-200 text-start",
+                      isPathActive(pathname, item.link) && "text-primary font-semibold",
+                    )}
                     asChild
                   >
-                    <Link href={item.link}>
+                    <Link
+                      href={item.link}
+                      aria-current={isPathActive(pathname, item.link) ? "page" : undefined}
+                    >
                       <div className="w-2 h-2 bg-[#32A88D] rounded-full"></div>
                       <span className="text-sm font-medium">
                         {t(item.titleKey)}
@@ -50,13 +66,18 @@ export function DesktopNavLinks() {
           ) : (
             <Link
               href={link.link}
-              className="flex items-center gap-1 text-gray-700 hover:text-[#32A88D]  px-4 py-2 rounded-xl transition-all duration-200 font-medium"
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 font-medium hover:text-primary",
+                active ? "text-primary font-semibold underline decoration-2 underline-offset-8" : "text-gray-700",
+              )}
             >
               {t(link.titleKey)}
             </Link>
           )}
         </div>
-      ))}
+        );
+      })}
     </>
   );
 }

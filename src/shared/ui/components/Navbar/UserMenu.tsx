@@ -134,9 +134,10 @@ export function UserMenu() {
               cleanupAllEcho();
               signOut();
             }}
-            className="flex gap-2 cursor-pointer"
+            /* Sign-out reads as a destructive action: red text + icon, light red hover. */
+            className="flex gap-2 cursor-pointer text-red-600 focus:bg-red-50 focus:text-red-700"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 text-red-600" />
 
             <span className="flex-1 text-sm">{tNav("logout")}</span>
           </DropdownMenuItem>

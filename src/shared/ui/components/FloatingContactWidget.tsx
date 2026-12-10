@@ -85,7 +85,14 @@ export function FloatingContactWidget() {
 
   // All hooks done — now safe to do conditional rendering
 
-  if (pathname.includes("control-panel") || pathname.includes("/profile/consultations")) return null;
+  // Hidden on the learning page too: it's a focus view and the widget would cover the lesson list.
+  if (
+    pathname.includes("control-panel") ||
+    pathname.includes("/profile/consultations") ||
+    pathname.startsWith("/learn/")
+  ) {
+    return null;
+  }
 
   function handleToggle() {
     setOpen((prev) => !prev);

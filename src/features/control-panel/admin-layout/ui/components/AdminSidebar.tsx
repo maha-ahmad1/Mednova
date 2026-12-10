@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { LogOut, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -32,6 +33,8 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const { logout } = useAdminLogout();
+  // The mobile sheet renders in a portal outside the page's dir, so both copies set it.
+  const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const sidebarWidthClass = collapsed ? "lg:w-20" : "lg:w-72";
 
   const isItemActive = useMemo(
@@ -47,7 +50,7 @@ export function AdminSidebar({
   );
 
   const sidebarContent = (
-    <div className="flex h-full flex-col">
+    <div dir={dir} className="flex h-full flex-col">
       <div className="flex h-20 items-center justify-between border-b px-4">
         <Link href="/control-panel/users" className="flex items-center gap-2">
           {collapsed ? (
@@ -55,12 +58,13 @@ export function AdminSidebar({
               M
             </span>
           ) : (
+            // The logo file is square (mark + wordmark), so it needs a square box to be readable.
             <Image
               src="/images/auth/mednova-logo.png"
               alt="MedNova"
-              width={128}
-              height={36}
-              className="h-9 w-auto"
+              width={56}
+              height={56}
+              className="h-14 w-14"
               priority
             />
           )}
@@ -77,7 +81,7 @@ export function AdminSidebar({
         </Button>
       </div>
 
-      <ScrollArea className="flex-1 px-3 py-4">
+      <ScrollArea dir={dir} className="flex-1 px-3 py-4">
         <div className="space-y-2">
           {adminSidebarGroups.map((group) => (
             <SidebarGroup
@@ -101,7 +105,7 @@ export function AdminSidebar({
             await logout();
           }}
           className={cn(
-            "flex w-full flex-row-reverse items-center justify-end gap-3 rounded-lg px-3 py-2.5 text-right text-sm font-medium text-destructive transition-colors hover:bg-destructive/10",
+            "flex w-full items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive",
             collapsed && "justify-center px-2 cursor-pointer",
           )}
           title={collapsed ? "تسجيل الخروج" : undefined}
@@ -125,7 +129,7 @@ export function AdminSidebar({
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
-        <SheetContent side="right" className="w-[280px] p-0">
+        <SheetContent dir={dir} side={dir === "rtl" ? "right" : "left"} className="w-[280px] p-0">
           {sidebarContent}
         </SheetContent>
       </Sheet>

@@ -9,6 +9,8 @@ export interface ControlPanelProgram {
   id: number;
   title: string;
   creator: string;
+  /** Used to tell the admin's own programs (which they publish themselves) from specialists'. */
+  creatorId: number | null;
   status: ProgramStatus;
   isApproved: boolean;
   price: number | null;
@@ -30,6 +32,7 @@ export interface ProgramsApiItem {
   id: number;
   title: string;
   creator?: {
+    id?: number | null;
     full_name?: string | null;
     name?: string | null;
   } | null;

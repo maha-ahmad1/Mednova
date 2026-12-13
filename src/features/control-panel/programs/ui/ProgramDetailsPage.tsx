@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { AlertTriangle, ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Play, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,22 @@ type PendingAction =
   | { type: "reject-program" }
   | { type: "approve-video"; video: ControlPanelProgramVideo }
   | { type: "reject-video"; video: ControlPanelProgramVideo }
+  | { type: "note-video"; video: ControlPanelProgramVideo }
   | null;
+
+/**
+ * First review of a submitted course: the backend only reviews videos one by one on approved
+ * programs ("تتم مراجعة الفيديو منفردًا فقط في البرامج المعتمدة"), and the course decision covers
+ * all its videos. So here the admin's per-video checks are kept on this page only: "مناسب", or a
+ * note that goes into the course rejection reason. Nothing is sent until the course decision.
+ */
+type LocalCheck = { state: "approved" } | { state: "rejected"; note: string };
+
+const firstReviewLabel: Record<VideoReviewStatus, string> = {
+  pending: "لم تُراجع بعد",
+  approved: "مناسب",
+  rejected: "عليه ملاحظة",
+};
 
 const statusLabel = {
   draft: "مسودة",
@@ -82,6 +97,7 @@ const toBullets = (text: string) =>
 export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   const numericProgramId = Number(programId);
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { data: program, isLoading, isError } = useProgramDetails(programId);
   const { approveProgramMutation, rejectProgramMutation, approveVideoMutation, rejectVideoMutation } =
     useProgramReviewActions(numericProgramId);
@@ -89,6 +105,11 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   const initialVideoId = Number(searchParams.get("video")) || null;
   const [activeVideoId, setActiveVideoId] = useState<number | null>(initialVideoId);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [localChecks, setLocalChecks] = useState<Record<number, LocalCheck>>({});
+  const isFirstReview = program?.status === "pending";
+  // The API reviews single videos only on approved programs (new videos added after approval).
+  // Drafts / rejected / archived programs are read-only here.
+  const canReviewVideos = program?.status === "approved" || program?.status === "published";
 
   const videos = useMemo(() => program?.videos ?? [], [program?.videos]);
   const activeIndex = Math.max(
@@ -97,22 +118,32 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   );
   const activeVideo = videos.length ? videos[activeIndex] : null;
 
-  const reviewedCount = videos.filter((video) => video.reviewStatus && video.reviewStatus !== "pending").length;
-  const rejectedVideos = videos.filter((video) => video.reviewStatus === "rejected");
-  const pendingVideosCount = videos.filter((video) => !video.reviewStatus || video.reviewStatus === "pending").length;
-  const allApproved = videos.length > 0 && videos.every((video) => video.reviewStatus === "approved");
+  // Per-video state: local checks during a first review, the server's review otherwise.
+  const stateOf = (video: ControlPanelProgramVideo): VideoReviewStatus =>
+    isFirstReview ? (localChecks[video.id]?.state ?? "pending") : (video.reviewStatus ?? "pending");
+  const noteOf = (video: ControlPanelProgramVideo): string | null => {
+    if (!isFirstReview) return video.rejectionReason;
+    const check = localChecks[video.id];
+    return check?.state === "rejected" ? check.note : null;
+  };
+  const labelOf = (state: VideoReviewStatus) => (isFirstReview ? firstReviewLabel : reviewStatusLabel)[state];
+
+  const reviewedCount = videos.filter((video) => stateOf(video) !== "pending").length;
+  const rejectedVideos = videos.filter((video) => stateOf(video) === "rejected");
+  const pendingVideosCount = videos.filter((video) => stateOf(video) === "pending").length;
+  const allApproved = videos.length > 0 && videos.every((video) => stateOf(video) === "approved");
   const totalMinutes = videos.reduce((sum, video) => sum + (video.durationMinute ?? 0), 0);
 
   // Pre-fills the course rejection with the reasons already given for its videos.
   const suggestedRejection = rejectedVideos
-    .map((video) => `• ${video.title}: ${video.rejectionReason ?? ""}`.trim())
+    .map((video) => `• ${video.title}: ${noteOf(video) ?? ""}`.trim())
     .join("\n");
 
   // After deciding on a video, move on to the next one that still needs a decision.
   const goToNextPending = (decidedId: number) => {
     const from = videos.findIndex((video) => video.id === decidedId);
     const ordered = [...videos.slice(from + 1), ...videos.slice(0, from)];
-    const next = ordered.find((video) => video.id !== decidedId && (!video.reviewStatus || video.reviewStatus === "pending"));
+    const next = ordered.find((video) => video.id !== decidedId && stateOf(video) === "pending");
     if (next) setActiveVideoId(next.id);
   };
 
@@ -128,6 +159,8 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
     try {
       await approveProgramMutation.mutateAsync();
       closeAction();
+      // Decision made: back to the queue for the next one (the hook shows the toast).
+      router.push("/control-panel/programs/review-queue");
     } catch {
       /* handled in the hook */
     }
@@ -138,6 +171,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
     try {
       await rejectProgramMutation.mutateAsync(reason);
       closeAction();
+      router.push("/control-panel/programs/review-queue");
     } catch {
       /* handled in the hook */
     }
@@ -203,7 +237,8 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
   const backHref = isProgramPending ? "/control-panel/programs/review-queue" : "/control-panel/programs";
   const submittedAt = formatDate(program.submittedAt);
   const learnItems = toBullets(program.whatYouWillLearn ?? "");
-  const activeStatus = activeVideo?.reviewStatus ?? "pending";
+  const activeStatus: VideoReviewStatus = activeVideo ? stateOf(activeVideo) : "pending";
+  const activeNote = activeVideo ? noteOf(activeVideo) : null;
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6" dir="rtl">
@@ -233,6 +268,13 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
           <span dir="auto" className="font-medium text-gray-700">{program.creator}</span>
           {submittedAt && <> · أُرسل للمراجعة {submittedAt}</>}
         </p>
+        {!isProgramPending && !canReviewVideos && program.status !== "rejected" && (
+          <p className="rounded-xl bg-gray-100 p-3 text-sm text-gray-600">
+            {program.status === "draft"
+              ? "هذا البرنامج مسودة ولم يُرسل للمراجعة بعد، لذلك لا توجد إجراءات مراجعة عليه."
+              : "لا توجد إجراءات مراجعة على هذا البرنامج في حالته الحالية."}
+          </p>
+        )}
         {program.status === "rejected" && program.rejectionReason && (
           <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -322,11 +364,35 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 dir="auto" className="font-bold text-gray-900">{activeVideo.title}</h2>
                       <Badge variant="outline" className={cn("rounded-full", reviewStatusClasses[activeStatus])}>
-                        {reviewStatusLabel[activeStatus]}
+                        {labelOf(activeStatus)}
                       </Badge>
                     </div>
                   </div>
-                  {activeStatus === "pending" && (
+                  {isFirstReview ? (
+                    // First review: local check only (the course decision sends everything).
+                    <div className="flex shrink-0 gap-2">
+                      <Button
+                        size="sm"
+                        variant={activeStatus === "approved" ? "default" : "outline"}
+                        onClick={() => {
+                          setLocalChecks((prev) => ({ ...prev, [activeVideo.id]: { state: "approved" } }));
+                          goToNextPending(activeVideo.id);
+                        }}
+                      >
+                        <Check />
+                        مناسب
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => setPendingAction({ type: "note-video", video: activeVideo })}
+                      >
+                        <X />
+                        عليه ملاحظة
+                      </Button>
+                    </div>
+                  ) : canReviewVideos && activeStatus === "pending" && (
                     <div className="flex shrink-0 gap-2">
                       <Button size="sm" onClick={() => setPendingAction({ type: "approve-video", video: activeVideo })}>
                         <Check />
@@ -344,9 +410,9 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
                     </div>
                   )}
                 </div>
-                {activeVideo.reviewStatus === "rejected" && activeVideo.rejectionReason && (
-                  <p className="border-b border-gray-100 bg-rose-50 px-4 py-2 text-sm text-rose-700">
-                    سبب الرفض: {activeVideo.rejectionReason}
+                {activeStatus === "rejected" && activeNote && (
+                  <p className="whitespace-pre-line border-b border-gray-100 bg-rose-50 px-4 py-2 text-sm text-rose-700">
+                    {isFirstReview ? "الملاحظة" : "سبب الرفض"}: {activeNote}
                   </p>
                 )}
               </>
@@ -359,12 +425,12 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
                 <div className="flex items-center justify-between px-4 pb-2 pt-4">
                   <h2 className="font-bold text-gray-900">الفيديوهات</h2>
                   <span className="text-xs text-muted-foreground">
-                    تمت مراجعة {reviewedCount} من {videos.length}
+                    {isFirstReview ? "تمت مشاهدة" : "تمت مراجعة"} {reviewedCount} من {videos.length}
                   </span>
                 </div>
                 <ol>
                   {videos.map((video, index) => {
-                    const state = video.reviewStatus ?? "pending";
+                    const state = stateOf(video);
                     const isActive = video.id === activeVideo?.id;
                     return (
                       <li key={video.id}>
@@ -409,7 +475,7 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
                             </span>
                           </span>
                           <Badge variant="outline" className={cn("shrink-0 rounded-full", reviewStatusClasses[state])}>
-                            {reviewStatusLabel[state]}
+                            {labelOf(state)}
                           </Badge>
                         </button>
                       </li>
@@ -441,18 +507,18 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
             {rejectedVideos.length > 0 ? (
               <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-700">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                تم رفض {rejectedVideos.length} فيديو، لذا لا يمكن قبول الكورس. يمكن رفضه وإعادته للمختص، وستُضاف
-                أسباب رفض الفيديوهات تلقائيًا.
+                في ملاحظات على {rejectedVideos.length} فيديو، لذا لا يمكن قبول الكورس. يمكن رفضه وإعادته للمختص،
+                وستُضاف الملاحظات إلى سبب الرفض تلقائيًا.
               </p>
             ) : pendingVideosCount > 0 ? (
               <p className="flex items-start gap-2 rounded-xl bg-violet-50 p-3 text-sm leading-6 text-violet-800">
                 <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
-                يجب مراجعة {pendingVideosCount} فيديو متبقٍّ قبل قبول الكورس.
+                يجب مشاهدة ومراجعة {pendingVideosCount} فيديو متبقٍّ قبل قبول الكورس.
               </p>
             ) : (
               <p className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm leading-6 text-emerald-800">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                كل الفيديوهات مقبولة. يمكن الآن قبول الكورس ونشره للمرضى.
+                كل الفيديوهات مناسبة. يمكن الآن قبول الكورس ونشره للمرضى.
               </p>
             )}
 
@@ -515,6 +581,26 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
         isSubmitting={isReviewingVideo}
         onOpenChange={(open) => !open && closeAction()}
         onConfirm={handleRejectVideo}
+      />
+
+      {/* First review: a note on a video, kept on this page and added to the course rejection. */}
+      <RejectReasonDialog
+        open={pendingAction?.type === "note-video"}
+        title="ملاحظة على الفيديو"
+        description="اكتب المشكلة في هذا الفيديو. ستُضاف إلى سبب رفض الكورس عند إرساله للمختص."
+        fieldLabel="الملاحظة"
+        confirmLabel="حفظ الملاحظة"
+        defaultReason={
+          pendingAction?.type === "note-video" ? (noteOf(pendingAction.video) ?? "") : ""
+        }
+        onOpenChange={(open) => !open && closeAction()}
+        onConfirm={(note) => {
+          if (pendingAction?.type !== "note-video") return;
+          const videoId = pendingAction.video.id;
+          setLocalChecks((prev) => ({ ...prev, [videoId]: { state: "rejected", note } }));
+          closeAction();
+          goToNextPending(videoId);
+        }}
       />
     </div>
   );

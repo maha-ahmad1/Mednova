@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, MoreHorizontal } from "lucide-react";
+import { Eye, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,15 +9,15 @@ import {
 
 interface ProgramActionsDropdownProps {
   onView: () => void;
-  onEdit: () => void;
   onDelete: () => void;
 }
 
-export function ProgramActionsDropdown({ onView, onEdit, onDelete }: ProgramActionsDropdownProps) {
+// "تحديث" (edit) was removed: /control-panel/programs/{id}/edit has no route (404).
+export function ProgramActionsDropdown({ onView, onDelete }: ProgramActionsDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Open actions menu" className="cursor-pointer">
+        <Button variant="ghost" size="icon-sm" aria-label="خيارات البرنامج" className="cursor-pointer">
           <MoreHorizontal className="h-4 w-4 cursor-pointer" />
         </Button>
       </DropdownMenuTrigger>
@@ -27,10 +27,6 @@ export function ProgramActionsDropdown({ onView, onEdit, onDelete }: ProgramActi
           عرض التفاصيل
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={onEdit} className="cursor-pointer text-right" dir="rtl">
-          <Pencil className="h-4 w-4" />
-          تحديث
-        </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onClick={onDelete} className="cursor-pointer text-right" dir="rtl">
           <Trash2 className="h-4 w-4" />
           حذف

@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 import type { ProgramStatus } from "../../types/program";
 
 interface ProgramStatusDropdownProps {
-  status: Extract<ProgramStatus, "draft" | "pending" | "approved" | "rejected">;
+  status: ProgramStatus;
   isLoading?: boolean;
   onSelectStatus: (status: Extract<ProgramStatus, "approved" | "rejected">) => void;
 }
 
-const statusClasses: Record<ProgramStatus, string> = {
+export const statusClasses: Record<ProgramStatus, string> = {
   draft: "bg-amber-100 text-amber-700 border-amber-200",
   pending: "bg-violet-100 text-violet-700 border-violet-200",
   approved: "bg-emerald-100 text-emerald-700 border-emerald-200",
@@ -24,7 +24,7 @@ const statusClasses: Record<ProgramStatus, string> = {
   archived: "bg-slate-200 text-slate-700 border-slate-300",
 };
 
-const statusLabels: Record<ProgramStatus, string> = {
+export const statusLabels: Record<ProgramStatus, string> = {
   draft: "مسودة",
   pending: "قيد المراجعة",
   approved: "موافق عليه",

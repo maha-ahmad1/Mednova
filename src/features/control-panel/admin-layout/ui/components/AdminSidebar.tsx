@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { LogOut, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { usePathname } from "next/navigation";
+// Locale-free pathname ("/control-panel/..."): the nav hrefs have no locale prefix.
+import { usePathname } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,6 +14,20 @@ import { cn } from "@/lib/utils";
 import { adminSidebarGroups } from "@/features/control-panel/admin-layout/config/navigation";
 import { useAdminLogout } from "@/features/control-panel/admin-auth/hooks/useAdminLogout";
 import { SidebarGroup } from "./SidebarGroup";
+
+/** The nav href the current page belongs to: the longest one that matches (so
+ * /control-panel/programs/review-queue is "قائمة المراجعة", not also "جميع البرامج"). */
+export const findActiveHref = (pathname: string): string | null => {
+  let best: string | null = null;
+  for (const group of adminSidebarGroups) {
+    for (const item of group.items) {
+      const matches = pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (matches && (!best || item.href.length > best.length)) best = item.href;
+    }
+  }
+  return best;
+};
+
 
 interface AdminSidebarProps {
   collapsed: boolean;
@@ -37,17 +52,10 @@ export function AdminSidebar({
   const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const sidebarWidthClass = collapsed ? "lg:w-20" : "lg:w-72";
 
-  const isItemActive = useMemo(
-    () =>
-      (href: string) => {
-        if (href === "/control-panel/users") {
-          return pathname === href;
-        }
-
-        return pathname.startsWith(href);
-      },
-    [pathname],
-  );
+  const isItemActive = useMemo(() => {
+    const activeHref = findActiveHref(pathname);
+    return (href: string) => href === activeHref;
+  }, [pathname]);
 
   const sidebarContent = (
     <div dir={dir} className="flex h-full flex-col">

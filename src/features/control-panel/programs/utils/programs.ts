@@ -7,6 +7,7 @@ export const mapApiProgramToControlPanelProgram = (program: ProgramsApiItem): Co
   id: program.id,
   title: program.title,
   creator: program.creator?.full_name ?? program.creator?.name ?? program.creator_name ?? "-",
+  creatorId: program.creator?.id ?? null,
   status: program.status,
   isApproved: program.is_approved === 1,
   price: program.price === null ? null : Number(program.price),

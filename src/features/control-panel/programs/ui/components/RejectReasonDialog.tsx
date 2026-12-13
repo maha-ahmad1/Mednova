@@ -38,6 +38,10 @@ interface RejectReasonDialogProps {
   onConfirm: (reason: string) => void;
   /** Pre-filled reason (e.g. the rejected videos' reasons); still editable. */
   defaultReason?: string;
+  /** Wording overrides, e.g. for a local note instead of a rejection. */
+  description?: string;
+  fieldLabel?: string;
+  confirmLabel?: string;
 }
 
 export function RejectReasonDialog({
@@ -47,6 +51,9 @@ export function RejectReasonDialog({
   onOpenChange,
   onConfirm,
   defaultReason = "",
+  description = "يرجى ذكر سبب الرفض بوضوح ليصل إلى المختص.",
+  fieldLabel = "سبب الرفض",
+  confirmLabel = "رفض",
 }: RejectReasonDialogProps) {
   const form = useForm<RejectReasonFormValues>({
     resolver: zodResolver(rejectReasonSchema),
@@ -67,7 +74,7 @@ export function RejectReasonDialog({
         <DialogHeader>
           <DialogTitle className="text-right">{title}</DialogTitle>
           <DialogDescription className="text-right">
-            يرجى ذكر سبب الرفض بوضوح ليصل إلى المختص.
+            {description}
           </DialogDescription>
         </DialogHeader>
 
@@ -78,7 +85,7 @@ export function RejectReasonDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>سبب الرفض</FormLabel>
+                  <FormLabel>{fieldLabel}</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
@@ -121,7 +128,7 @@ export function RejectReasonDialog({
                 جاري الرفض...
               </>
             ) : (
-              "رفض"
+              confirmLabel
             )}
           </Button>
         </DialogFooter>

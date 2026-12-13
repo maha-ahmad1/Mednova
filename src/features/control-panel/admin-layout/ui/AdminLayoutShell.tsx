@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+// Locale-free pathname ("/control-panel/..."): the nav hrefs have no locale prefix.
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { adminSidebarGroups } from "@/features/control-panel/admin-layout/config/navigation";
-import { AdminSidebar } from "./components/AdminSidebar";
+import { AdminSidebar, findActiveHref } from "./components/AdminSidebar";
 import { TopNavbar } from "./components/TopNavbar";
 import { useKawaderAdminRealtime } from "@/features/kawader/hooks/useKawaderAdminRealtime";
 
@@ -19,10 +20,10 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroupId, setOpenGroupId] = useState(adminSidebarGroups[0].id);
 
+  // Open the group of the current page (longest matching href, see findActiveHref).
   const activeGroupId = useMemo(() => {
-    const matched = adminSidebarGroups.find((group) =>
-      group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)),
-    );
+    const activeHref = findActiveHref(pathname);
+    const matched = adminSidebarGroups.find((group) => group.items.some((item) => item.href === activeHref));
 
     return matched?.id ?? adminSidebarGroups[0].id;
   }, [pathname]);

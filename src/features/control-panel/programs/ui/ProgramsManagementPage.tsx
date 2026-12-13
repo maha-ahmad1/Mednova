@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
 import { Link } from "@/i18n/navigation";
 import { useNavigationLoader } from "@/hooks/useNavigationLoader";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,6 +37,10 @@ const PROGRAMS_PER_PAGE = 10;
 
 export function ProgramsManagementPage() {
   const { push } = useNavigationLoader();
+  // Programs the signed-in admin created are published by them from this table; specialists'
+  // programs go through the review page only (see ProgramRow).
+  const { data: session } = useSession();
+  const adminId = Number(session?.user?.id) || null;
   const [filters, setFilters] = useState<ProgramsFilters>(initialFilters);
   const [currentPage, setCurrentPage] = useState(1);
   const [pendingAction, setPendingAction] = useState<PendingProgramAction>(null);
@@ -164,7 +169,7 @@ export function ProgramsManagementPage() {
       </div> */}
 
       <div className="overflow-x-auto rounded-xl border bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="bg-muted/40 text-muted-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">ID</th>
@@ -205,10 +210,10 @@ export function ProgramsManagementPage() {
               <ProgramRow
                 key={program.id}
                 program={program}
+                isOwnProgram={adminId !== null && program.creatorId === adminId}
                 isUpdatingStatus={statusLoadingId === program.id}
                 onStatusChange={(nextStatus) => handleStatusChange(program, nextStatus)}
                 onView={() => push(`/control-panel/programs/${program.id}`)}
-                onEdit={() => push(`/control-panel/programs/${program.id}/edit`)}
                 onDelete={() => setPendingAction({ type: "delete", program })}
               />
             ))}

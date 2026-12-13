@@ -64,6 +64,24 @@ function RowsSkeleton() {
   );
 }
 
+/**
+ * "maha ahmad · 3 فيديو · 22.000 OMR": each part is isolated (<bdi>) so a Latin name or a
+ * number doesn't flip the order of the whole Arabic line.
+ */
+function MetaLine({ items }: { items: (string | null | undefined | false)[] }) {
+  const parts = items.filter((item): item is string => Boolean(item));
+  return (
+    <p className="text-sm text-muted-foreground">
+      {parts.map((part, index) => (
+        <span key={index}>
+          {index > 0 && " · "}
+          <bdi>{part}</bdi>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 function ListMessage({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "error" }) {
   return (
     <p className={cn("px-4 py-12 text-center text-sm", tone === "error" ? "text-destructive" : "text-muted-foreground")}>
@@ -207,18 +225,12 @@ export function ReviewQueuePage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          {meta.join(" · ")}
-                          {program.price && (
-                            <>
-                              {" · "}
-                              <span dir="ltr" className="font-medium text-gray-700">
-                                {program.price}
-                                {program.currency ? ` ${program.currency}` : ""}
-                              </span>
-                            </>
-                          )}
-                        </p>
+                        <MetaLine
+                          items={[
+                            ...meta,
+                            program.price ? `${program.price}${program.currency ? ` ${program.currency}` : ""}` : null,
+                          ]}
+                        />
                       </div>
                       <WaitingChip iso={program.submitted_at} verb="أُرسل" />
                       <Button asChild className="shrink-0">
@@ -269,7 +281,7 @@ export function ReviewQueuePage() {
                       </span>
                       <div className="min-w-0 flex-1 space-y-1">
                         <h2 dir="auto" className="font-semibold text-gray-900">{video.title}</h2>
-                        <p className="text-sm text-muted-foreground">{meta.join(" · ")}</p>
+                        <MetaLine items={meta} />
                       </div>
                       <WaitingChip iso={video.created_at} verb="أُضيف" />
                       <Button asChild variant="outline" className="shrink-0">

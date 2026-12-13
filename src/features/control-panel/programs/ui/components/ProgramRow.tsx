@@ -1,23 +1,36 @@
 import { memo } from "react";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ControlPanelProgram } from "../../types/program";
 import { ProgramActionsDropdown } from "./ProgramActionsDropdown";
-import { ProgramStatusDropdown } from "./ProgramStatusDropdown";
+import { ProgramStatusDropdown, statusClasses, statusLabels } from "./ProgramStatusDropdown";
 
 interface ProgramRowProps {
   program: ControlPanelProgram;
+  /**
+   * The admin's own program: they publish it themselves from here (the admin course flow).
+   * Specialists' programs are only decided from the review page, after every video is reviewed.
+   */
+  isOwnProgram: boolean;
   isUpdatingStatus?: boolean;
   onStatusChange: (status: "approved" | "rejected") => void;
   onView: () => void;
-  onEdit: () => void;
   onDelete: () => void;
 }
 
-function ProgramRowComponent({ program, isUpdatingStatus = false, onStatusChange, onView, onEdit, onDelete }: ProgramRowProps) {
-  const normalizedStatus =
-    program.status === "approved" || program.status === "rejected" || program.status === "pending"
-      ? program.status
-      : "draft";
+function ProgramRowComponent({
+  program,
+  isOwnProgram,
+  isUpdatingStatus = false,
+  onStatusChange,
+  onView,
+  onDelete,
+}: ProgramRowProps) {
+  // Show the real status (archived/published were all shown as "draft" before).
+  const status = statusLabels[program.status] ? program.status : "draft";
 
   return (
     <tr className="border-t align-middle">
@@ -34,11 +47,20 @@ function ProgramRowComponent({ program, isUpdatingStatus = false, onStatusChange
       </td>
       <td className="px-4 py-3">{program.creator}</td>
       <td className="px-4 py-3">
-        <ProgramStatusDropdown
-          status={normalizedStatus}
-          isLoading={isUpdatingStatus}
-          onSelectStatus={onStatusChange}
-        />
+        {isOwnProgram ? (
+          <ProgramStatusDropdown status={status} isLoading={isUpdatingStatus} onSelectStatus={onStatusChange} />
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className={cn("rounded-full", statusClasses[status])}>
+              {statusLabels[status]}
+            </Badge>
+            {status === "pending" && (
+              <Button asChild size="sm" variant="outline" className="h-7 px-2.5 text-xs">
+                <Link href={`/control-panel/programs/${program.id}`}>مراجعة</Link>
+              </Button>
+            )}
+          </div>
+        )}
       </td>
       {/* <td className="px-4 py-3">
         <Badge variant={program.isApproved ? "default" : "secondary"}>
@@ -48,7 +70,7 @@ function ProgramRowComponent({ program, isUpdatingStatus = false, onStatusChange
       <td className="px-4 py-3">{program.price ?? "-"}</td>
       <td className="px-4 py-3">{program.currency ?? "-"}</td>
       <td className="px-4 py-3">
-        <ProgramActionsDropdown onView={onView} onEdit={onEdit} onDelete={onDelete} />
+        <ProgramActionsDropdown onView={onView} onDelete={onDelete} />
       </td>
     </tr>
   );

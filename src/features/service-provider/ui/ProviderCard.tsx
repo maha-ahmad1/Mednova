@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Star, MapPin, Banknote, Stethoscope } from "lucide-react";
 import { ServiceProvider } from "../types/provider";
 import { ConsultationDialog } from "./ConsultationDialog";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getProviderSpecializationNames } from "@/features/service-provider/utils/provider-specializations";
 import { getProviderProfilePath } from "@/features/service-provider/utils/providerPaths";
  

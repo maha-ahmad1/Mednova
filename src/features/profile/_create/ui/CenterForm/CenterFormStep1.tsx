@@ -50,9 +50,6 @@ export function CenterFormStep1({
 }: CenterStep1Props) {
   const { data: session, status } = useSession();
   const initialPhone = parsePhoneNumber(formData.phone);
-  const [phoneCountryCode, setPhoneCountryCode] = useState(
-    initialPhone.countryCode,
-  );
 
   const methods = useForm<Step1Data>({
     resolver: zodResolver(step1Schema),
@@ -80,7 +77,7 @@ export function CenterFormStep1({
     register,
     formState: { errors },
     getValues,
-    setValue
+    setValue,
   } = methods;
 
   const persistDraft = useCallback(
@@ -159,14 +156,25 @@ export function CenterFormStep1({
 
 
 
-useEffect(() => {
-  if (status === "authenticated" && session?.user) {
-    const parsed = parsePhoneNumber(session.user.phone);
-    methods.setValue("full_name", session.user.full_name || "");
-    methods.setValue("email", session.user.email || "");
-    methods.setValue("phone", parsed.localNumber);
-  }
-}, [session?.user?.id]);
+  // Prefill the read-only account fields from the session. Primitive deps: the session
+  // object is new on every refetch, and this must not re-run for no reason.
+  // Plain setValue (no shouldDirty/shouldValidate/shouldTouch): these are not user edits.
+  // A field is written only when it differs, so a refresh with a matching draft emits
+  // nothing and useStepFormAutosave does not rewrite the draft.
+  const sessionFullName = session?.user?.full_name;
+  const sessionEmail = session?.user?.email;
+  const sessionPhone = session?.user?.phone;
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const next = {
+      full_name: sessionFullName || "",
+      email: sessionEmail || "",
+      phone: parsePhoneNumber(sessionPhone).localNumber,
+    } as const;
+    (Object.keys(next) as (keyof typeof next)[]).forEach((key) => {
+      if (getValues(key) !== next[key]) setValue(key, next[key]);
+    });
+  }, [status, getValues, setValue, sessionFullName, sessionEmail, sessionPhone]);
 
   if (status === "loading") {
     return (

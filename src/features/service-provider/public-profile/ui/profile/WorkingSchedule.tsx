@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Calendar } from "lucide-react";
 import { formatTime } from "@/utils/timeUtils";
-import { translateDay } from "@/utils/translationUtils/dayTranslator";
+import { translateDay, sortDaysSundayFirst } from "@/utils/translationUtils/dayTranslator";
 import type { NormalizedProvider } from "@/utils/normalizeProvider";
 
 type ProviderSchedule = NonNullable<NormalizedProvider["schedule"]>;
@@ -56,7 +56,7 @@ export default function WorkingSchedule({ schedule }: WorkingScheduleProps) {
             {t("availableDays")}
           </h4>
           <div className="flex flex-wrap gap-2">
-            {schedule.day_of_week.map((day, index) => (
+            {sortDaysSundayFirst(schedule.day_of_week).map((day, index) => (
               <Badge
                 key={index}
                 variant="outline"

@@ -128,3 +128,27 @@ export const translateMonth = (month: string): string => {
   const normalizedMonth = month.trim().toLowerCase();
   return monthsMap[normalizedMonth] || month;
 };
+const WEEK_ORDER_SUNDAY_FIRST = [
+  ["sunday", "الأحد"],
+  ["monday", "الاثنين"],
+  ["tuesday", "الثلاثاء"],
+  ["wednesday", "الأربعاء"],
+  ["thursday", "الخميس"],
+  ["friday", "الجمعة"],
+  ["saturday", "السبت"],
+];
+
+/**
+ * ترتيب أيام الأسبوع من الأحد إلى السبت (بالإنجليزية أو العربية).
+ * القيم غير المعروفة تبقى في آخر القائمة بترتيبها الأصلي.
+ */
+export const sortDaysSundayFirst = (days: string[]): string[] => {
+  const rank = (day: string): number => {
+    const normalized = day.trim().toLowerCase();
+    const index = WEEK_ORDER_SUNDAY_FIRST.findIndex((names) =>
+      names.includes(normalized),
+    );
+    return index === -1 ? WEEK_ORDER_SUNDAY_FIRST.length : index;
+  };
+  return [...days].sort((a, b) => rank(a) - rank(b));
+};

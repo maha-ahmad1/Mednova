@@ -515,7 +515,9 @@
         "inPersonSessions": "In-person Sessions",
         "morning": "Morning:",
         "evening": "Evening:",
-        "availableDays": "Available Days"
+        "availableDays": "Available Days",
+        "emptyTitle": "No work schedule has been set yet",
+        "emptyDescription": "The work schedule will appear here once the provider adds it."
       },
       "services": {
         "pricesTitle": "Session Prices:",

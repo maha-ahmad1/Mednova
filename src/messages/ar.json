@@ -515,7 +515,9 @@
         "inPersonSessions": "جلسات حضور",
         "morning": "الصباح:",
         "evening": "المساء:",
-        "availableDays": "الأيام المتاحة"
+        "availableDays": "الأيام المتاحة",
+        "emptyTitle": "لم يتم تحديد جدول العمل بعد",
+        "emptyDescription": "سيظهر جدول العمل هنا عندما يضيفه مقدم الخدمة."
       },
       "services": {
         "pricesTitle": "أسعار الجلسات:",

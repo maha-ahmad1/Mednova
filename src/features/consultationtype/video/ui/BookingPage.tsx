@@ -47,13 +47,6 @@ export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
               groupedSlots={logic.groupedSlots}
               isLoadingSlots={logic.isLoadingSlots}
               availableSlotsLength={logic.availableSlotsLength}
-              customerId={patientId ? parseInt(patientId) : undefined} // تحويل إلى number إذا لزم
-              onTimeZoneChange={(tz) => {
-                // only reload slots if a date is already selected
-                if (logic.selectedDate) {
-                  void logic.loadAvailableSlots(logic.selectedDate, tz)
-                }
-              }}
             />
 
             <BookingButton

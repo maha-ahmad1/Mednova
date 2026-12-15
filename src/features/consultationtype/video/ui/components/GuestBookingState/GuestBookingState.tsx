@@ -5,10 +5,18 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { buildLoginHref, getSafeRedirect } from "@/lib/safe-redirect";
+import WorkingSchedule from "@/features/service-provider/public-profile/ui/profile/WorkingSchedule";
+import type { ServiceProvider } from "@/features/service-provider/types/provider";
+
+type ProviderSchedule = NonNullable<ServiceProvider["schedules"]>[number];
+
+interface GuestBookingStateProps {
+  schedule?: ProviderSchedule | null;
+}
 
 // Shown instead of the date/time selector when the visitor is not signed in:
 // provider data and slots need a session, so the calendar would stay empty.
-export default function GuestBookingState() {
+export default function GuestBookingState({ schedule }: GuestBookingStateProps) {
   const t = useTranslations("booking.guest");
   const pathname = usePathname();
 
@@ -34,6 +42,11 @@ export default function GuestBookingState() {
           <Link href={registerHref}>{t("register")}</Link>
         </Button>
       </div>
+      {schedule && (
+        <div className="mt-8 border-t border-gray-100 pt-6 text-start">
+          <WorkingSchedule schedule={schedule} />
+        </div>
+      )}
     </section>
   );
 }

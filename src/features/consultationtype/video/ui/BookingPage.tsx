@@ -46,7 +46,7 @@ export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
 
           <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
             {isGuest ? (
-              <GuestBookingState />
+              <GuestBookingState schedule={logic.provider?.schedules?.[0]} />
             ) : (
               <>
                 <DateTimeSelector

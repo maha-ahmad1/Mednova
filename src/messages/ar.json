@@ -566,7 +566,6 @@
     "bookingInProgress": "جاري الحجز...",
     "providerCard": {
       "bookingInfoTitle": "معلومات الحجز",
-      "serviceLabel": "الخدمة",
       "durationLabel": "المدة",
       "durationValue": "40 دقيقة",
       "dateLabel": "التاريخ",

@@ -566,7 +566,6 @@
     "bookingInProgress": "Booking...",
     "providerCard": {
       "bookingInfoTitle": "Booking Information",
-      "serviceLabel": "Service",
       "durationLabel": "Duration",
       "durationValue": "40 minutes",
       "dateLabel": "Date",

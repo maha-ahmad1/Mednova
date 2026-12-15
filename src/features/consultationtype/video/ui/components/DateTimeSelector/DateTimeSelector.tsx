@@ -14,7 +14,6 @@ interface Props {
   groupedSlots: { morning: string[]; evening: string[] }
   isLoadingSlots?: boolean
   availableSlotsLength?: number
-  customerId?: number
   apiBaseUrl?: string
   onTimeZoneChange?: (timezone: string) => void // كولباك عند تغيير التايم زون
 }
@@ -29,7 +28,6 @@ export default function DateTimeSelector({
   groupedSlots,
   isLoadingSlots,
   availableSlotsLength,
-  customerId,
   apiBaseUrl,
   onTimeZoneChange,
 }: Props) {
@@ -66,7 +64,6 @@ export default function DateTimeSelector({
               <TimeZoneSelector
                 selectedTimeZone={timeZone || ""}
                 onSelect={handleTimeZoneChange}
-                customerId={customerId}
                 apiBaseUrl={apiBaseUrl}
               />
             </div>

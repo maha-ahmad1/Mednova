@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,7 +27,8 @@ import { OverallRating } from "@/features/programs/ui/program-detail/components/
 import { RatingDistribution } from "@/features/programs/ui/program-detail/components/course-reviews/RatingDistribution";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRatings } from "@/hooks/useRatings";
-import { Link, usePathname as useIntlPathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { getProfileBasePath } from "@/features/service-provider/utils/providerPaths";
 import { buildLoginHref } from "@/lib/safe-redirect";
 import { useSession } from "next-auth/react";
 import { EmptyState } from "@/shared/ui/components/EmptyState";
@@ -80,7 +81,6 @@ export default function SpecialistProfile(): React.ReactNode {
   const currentUserId = Number(session?.user?.id) || 0;
 
   const queryClient = useQueryClient();
-  const loginPathname = useIntlPathname();
   const providerId = provider?.id ?? 0;
   const { data: ratings, isLoading: ratingsLoading } = useRatings("customer", providerId);
   const ratingsList = ratings ?? [];
@@ -123,16 +123,19 @@ export default function SpecialistProfile(): React.ReactNode {
     queryClient.invalidateQueries({ queryKey: ["ratings", "customer", providerId] });
   };
 
+  // Send a center opened under /therapists (or the reverse) to its own path.
+  // Only acts on a loaded provider with a known type: never while loading or on error.
   useEffect(() => {
-    if (!rawProvider || !params.id) return;
+    const type = rawProvider?.type_account;
+    if (!params.id || (type !== "rehabilitation_center" && type !== "therapist")) return;
 
-    if (
-      rawProvider.type_account === "rehabilitation_center" &&
-      pathname?.startsWith("/therapists/")
-    ) {
-      router.replace(`/centers/${params.id}`);
+    const otherBase = getProfileBasePath(
+      type === "therapist" ? "rehabilitation_center" : "therapist",
+    );
+    if (pathname?.startsWith(`${otherBase}/`)) {
+      router.replace(`${getProfileBasePath(type)}/${params.id}`);
     }
-  }, [rawProvider, pathname, params.id, router]);
+  }, [rawProvider?.type_account, pathname, params.id, router]);
 
   useEffect(() => {
     const el = bioRef.current;
@@ -280,7 +283,7 @@ export default function SpecialistProfile(): React.ReactNode {
                       revieweeType="customer"
                       revieweeName={provider.name}
                       access={reviewAccess}
-                      loginHref={buildLoginHref(loginPathname)}
+                      loginHref={buildLoginHref(pathname)}
                       myReview={myRating}
                       triggerButtonText={t("writeYourReview")}
                       onReviewSubmitted={handleReviewSubmitted}
@@ -336,7 +339,7 @@ export default function SpecialistProfile(): React.ReactNode {
                         <p className="text-center text-sm text-gray-600">
                           {t("reviews.loginPrompt")}{" "}
                           <Link
-                            href={buildLoginHref(loginPathname)}
+                            href={buildLoginHref(pathname)}
                             className="font-semibold text-[#32A88D] hover:underline"
                           >
                             {t("reviews.loginLink")}

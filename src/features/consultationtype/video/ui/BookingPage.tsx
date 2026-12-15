@@ -5,6 +5,7 @@ import BookingHeader from "./components/BookingHeader/BookingHeader";
 import ProviderInfoCard from "./components/ProviderInfoCard/ProviderInfoCard";
 import DateTimeSelector from "./components/DateTimeSelector/DateTimeSelector";
 import BookingButton from "./components/BookingButton/BookingButton";
+import GuestBookingState from "./components/GuestBookingState/GuestBookingState";
 import BookingPageSkeleton from "./BookingPageSkeleton";
 import { useBookingLogic } from "./hooks/useBookingLogic";
 
@@ -16,7 +17,14 @@ interface BookingPageProps {
 export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
   const logic = useBookingLogic({ doctorId, patientId });
 
-  if (logic.isPageLoading || logic.isLoadingProvider)
+  const isGuest = logic.sessionStatus === "unauthenticated";
+
+  // Guests get the page right away: ProviderInfoCard has its own loading state,
+  // so a slow or failed provider request must not block the login prompt.
+  if (
+    logic.sessionStatus === "loading" ||
+    (!isGuest && (logic.isPageLoading || logic.isLoadingProvider))
+  )
     return <BookingPageSkeleton />;
 
   return (
@@ -37,32 +45,33 @@ export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
           </div>
 
           <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
-            <DateTimeSelector
-              selectedDate={logic.selectedDate}
-              setSelectedDate={logic.setSelectedDate}
-              selectedTime={logic.selectedTime}
-              setSelectedTime={logic.setSelectedTime}
-              timeZone={logic.timeZone}
-              setTimeZone={logic.setSelectedTimeZone} // تأكد من استخدام الدالة الصحيحة
-              groupedSlots={logic.groupedSlots}
-              isLoadingSlots={logic.isLoadingSlots}
-              availableSlotsLength={logic.availableSlotsLength}
-              customerId={patientId ? parseInt(patientId) : undefined} // تحويل إلى number إذا لزم
-              onTimeZoneChange={(tz) => {
-                // only reload slots if a date is already selected
-                if (logic.selectedDate) {
-                  void logic.loadAvailableSlots(logic.selectedDate, tz)
-                }
-              }}
-            />
+            {isGuest ? (
+              <GuestBookingState schedule={logic.provider?.schedules?.[0]} />
+            ) : (
+              <>
+                <DateTimeSelector
+                  selectedDate={logic.selectedDate}
+                  setSelectedDate={logic.setSelectedDate}
+                  selectedTime={logic.selectedTime}
+                  setSelectedTime={logic.setSelectedTime}
+                  timeZone={logic.timeZone}
+                  setTimeZone={logic.setSelectedTimeZone} // تأكد من استخدام الدالة الصحيحة
+                  groupedSlots={logic.groupedSlots}
+                  isLoadingSlots={logic.isLoadingSlots}
+                  availableSlotsLength={logic.availableSlotsLength}
+                />
 
-            <BookingButton
-              onClick={logic.handleBooking}
-              disabled={
-                !logic.selectedDate || !logic.selectedTime || logic.isSubmitting
-              }
-              isSubmitting={logic.isSubmitting}
-            />
+                <BookingButton
+                  onClick={logic.handleBooking}
+                  disabled={
+                    !logic.selectedDate ||
+                    !logic.selectedTime ||
+                    logic.isSubmitting
+                  }
+                  isSubmitting={logic.isSubmitting}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>

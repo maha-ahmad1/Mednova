@@ -515,7 +515,9 @@
         "inPersonSessions": "In-person Sessions",
         "morning": "Morning:",
         "evening": "Evening:",
-        "availableDays": "Available Days"
+        "availableDays": "Available Days",
+        "emptyTitle": "No work schedule has been set yet",
+        "emptyDescription": "The work schedule will appear here once the provider adds it."
       },
       "services": {
         "pricesTitle": "Session Prices:",
@@ -566,7 +568,6 @@
     "bookingInProgress": "Booking...",
     "providerCard": {
       "bookingInfoTitle": "Booking Information",
-      "serviceLabel": "Service",
       "durationLabel": "Duration",
       "durationValue": "40 minutes",
       "dateLabel": "Date",
@@ -597,6 +598,12 @@
       "searchPlaceholder": "Search for a city or region...",
       "zonesAvailable": "{count} time zone(s) available",
       "noZonesFound": "No matching time zones found"
+    },
+    "guest": {
+      "title": "Sign in to see available times",
+      "description": "Please sign in or create an account to view available times and book your appointment.",
+      "login": "Sign in",
+      "register": "Create account"
     },
     "toasts": {
       "selectDateTime": "Please select a date and time",

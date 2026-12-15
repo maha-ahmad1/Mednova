@@ -515,7 +515,9 @@
         "inPersonSessions": "جلسات حضور",
         "morning": "الصباح:",
         "evening": "المساء:",
-        "availableDays": "الأيام المتاحة"
+        "availableDays": "الأيام المتاحة",
+        "emptyTitle": "لم يتم تحديد جدول العمل بعد",
+        "emptyDescription": "سيظهر جدول العمل هنا عندما يضيفه مقدم الخدمة."
       },
       "services": {
         "pricesTitle": "أسعار الجلسات:",
@@ -566,7 +568,6 @@
     "bookingInProgress": "جاري الحجز...",
     "providerCard": {
       "bookingInfoTitle": "معلومات الحجز",
-      "serviceLabel": "الخدمة",
       "durationLabel": "المدة",
       "durationValue": "40 دقيقة",
       "dateLabel": "التاريخ",
@@ -597,6 +598,12 @@
       "searchPlaceholder": "ابحث عن مدينة أو منطقة...",
       "zonesAvailable": "{count} منطقة زمنية متاحة",
       "noZonesFound": "لم يتم العثور على مناطق تطابق بحثك"
+    },
+    "guest": {
+      "title": "سجّل دخولك لعرض المواعيد المتاحة",
+      "description": "يرجى تسجيل الدخول أو إنشاء حساب جديد لعرض الأوقات المتاحة وحجز موعدك.",
+      "login": "تسجيل الدخول",
+      "register": "إنشاء حساب"
     },
     "toasts": {
       "selectDateTime": "الرجاء اختيار التاريخ والوقت",

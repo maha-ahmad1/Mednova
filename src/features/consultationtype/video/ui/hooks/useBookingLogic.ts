@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useFetcher } from "@/hooks/useFetcher";
 import type { ServiceProvider } from "@/features/service-provider/types/provider";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useNavigationLoader } from "@/hooks/useNavigationLoader";
+import { usePathname } from "@/i18n/navigation";
+import { buildLoginHref } from "@/lib/safe-redirect";
 import { toast } from "sonner";
 import { useConsultationTypeStore } from "@/store/ConsultationTypeStore";
 import { useConsultationRequestStore } from "@/features/home/hooks/useConsultationRequestStore";
@@ -52,12 +54,18 @@ export function useBookingLogic({
 
   const { data: session, status } = useSession();
   const { push } = useNavigationLoader();
+  const pathname = usePathname();
   const axiosInstance = useAxiosInstance();
+
+  // Id of the newest slots request; responses from older requests are ignored.
+  const latestSlotsRequestRef = useRef(0);
 
   const { data: provider, isLoading: isLoadingProvider } =
     useFetcher<ServiceProvider | null>(
       ["providerProfile", effectiveDoctorId],
       effectiveDoctorId ? `/api/customer/${effectiveDoctorId}` : null,
+      // Public endpoint (same as SpecialistProfile): guests see the provider too.
+      { requiresAuth: false },
     );
 
   // اكتشاف المنطقة الزمنية للمستخدم عند التحميل
@@ -94,17 +102,27 @@ export function useBookingLogic({
     [],
   );
 
+  // The provider decides consultant_type, so slots wait for it unless the
+  // consultation store already carries the type.
+  const hasProvider = !!provider;
+  const consultantTypeKnown =
+    !!currentConsultation?.consultantType || (!isLoadingProvider && hasProvider);
+
   // دالة لتحميل الأوقات المتاحة مع المنطقة الزمنية
   const loadAvailableSlots = useCallback(
     async (date: Date, timezone: string) => {
-      const validDate = ensureDate(date);
-      if (!validDate) {
-        setGroupedSlots({ morning: [], evening: [] });
-        return;
-      }
+      // A newer call (or an early return) invalidates responses still in flight.
+      const requestId = ++latestSlotsRequestRef.current;
 
-      if (!effectiveDoctorId || !consultantType || !validDate) {
+      const validDate = ensureDate(date);
+      if (
+        !validDate ||
+        !effectiveDoctorId ||
+        !consultantType ||
+        !consultantTypeKnown
+      ) {
         setGroupedSlots({ morning: [], evening: [] });
+        setIsLoadingSlots(false);
         return;
       }
 
@@ -113,7 +131,7 @@ export function useBookingLogic({
       try {
         // تنسيق التاريخ بشكل مناسب للـ API
         const formattedDate = validDate.toISOString().split("T")[0]; // YYYY-MM-DD
-        const dayName = getEnglishDay(validDate);
+        const dayName = getLocalizedDay(validDate, "en");
 
         // معلمات الـ API
         const params: CheckAvailableSlotsParams = {
@@ -129,32 +147,31 @@ export function useBookingLogic({
 
         // استدعاء الـ API الحقيقي
         const response = await slotsApi.checkAvailableSlots(axiosInstance, params);
-
+        if (requestId !== latestSlotsRequestRef.current) return;
 
         if (
           response.success &&
           response.data &&
           response.data.available_slots
         ) {
-          const slots = response.data.available_slots;
-
           // استخدام categorizeTimeSlots المشتركة
-          const categorizedSlots = categorizeTimeSlots(slots);
-
-          setGroupedSlots(categorizedSlots);
-
+          setGroupedSlots(categorizeTimeSlots(response.data.available_slots));
         } else {
           setGroupedSlots({ morning: [], evening: [] });
         }
       } catch {
+        if (requestId !== latestSlotsRequestRef.current) return;
         setGroupedSlots({ morning: [], evening: [] });
       } finally {
-        setIsLoadingSlots(false);
+        if (requestId === latestSlotsRequestRef.current) {
+          setIsLoadingSlots(false);
+        }
       }
     },
     [
       effectiveDoctorId,
       consultantType,
+      consultantTypeKnown,
       patientId,
       session?.user?.id,
       axiosInstance,
@@ -162,12 +179,15 @@ export function useBookingLogic({
     ],
   );
 
-  // تأثير عند تغيير التاريخ أو المنطقة الزمنية
+  // Reload when the date or timezone changes, or when loadAvailableSlots changes
+  // (provider loaded, consultant type, patient id or axios instance changed).
   useEffect(() => {
     if (selectedDate && selectedTimeZone) {
-      loadAvailableSlots(selectedDate, selectedTimeZone);
+      void loadAvailableSlots(selectedDate, selectedTimeZone);
       setSelectedTime(""); // إعادة تعيين الوقت المحدد
-    } else if (!selectedDate || !selectedTimeZone) {
+    } else {
+      latestSlotsRequestRef.current += 1; // drop any response still in flight
+      setIsLoadingSlots(false);
       setGroupedSlots({ morning: [], evening: [] });
     }
   }, [selectedDate, selectedTimeZone, loadAvailableSlots]);
@@ -180,18 +200,11 @@ export function useBookingLogic({
     }
   }, [provider, selectedTimeZone]);
 
-  const handleTimeZoneChange = useCallback(
-    (newTimeZone?: string) => {
-      if (!newTimeZone) return;
-      setSelectedTimeZone(newTimeZone);
-
-      // إعادة تحميل الأوقات إذا كان هناك تاريخ محدد
-      if (selectedDate) {
-        loadAvailableSlots(selectedDate, newTimeZone);
-      }
-    },
-    [selectedDate],
-  );
+  // The effect above reloads the slots. Calling loadAvailableSlots here too sent
+  // duplicate requests, some through an old closure.
+  const handleTimeZoneChange = useCallback((newTimeZone?: string) => {
+    if (newTimeZone) setSelectedTimeZone(newTimeZone);
+  }, []);
 
   const handleSelectDate = useCallback(
     (date: Date | undefined | string) => {
@@ -232,7 +245,8 @@ export function useBookingLogic({
     }
 
     if (!session?.user?.id) {
-      push("/login");
+      // Come back to this booking page after signing in.
+      push(buildLoginHref(pathname));
       return;
     }
 
@@ -318,6 +332,7 @@ export function useBookingLogic({
     setSelectedTimeZone: handleTimeZoneChange,
     timeZone: selectedTimeZone,
     setTimeZone: handleTimeZoneChange,
+    sessionStatus: status,
     isPageLoading,
     isLoadingProvider,
     isLoadingSlots,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Globe, ChevronDown, Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,6 @@ import { describeError } from "@/utils/logUtils";
 interface Props {
   selectedTimeZone: string;
   onSelect: (id: string) => void;
-  customerId?: number;
   apiBaseUrl?: string;
   showHeader?: boolean; // إضافة خاصية اختيارية لعرض/إخفاء العنوان
   showIcon?: boolean; // إضافة خاصية اختيارية لعرض/إخفاء الأيقونة
@@ -20,7 +19,6 @@ interface Props {
 export default function TimeZoneSelector({
   selectedTimeZone,
   onSelect,
-  customerId,
   apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "",
   showHeader = true, // القيمة الافتراضية true لعرض العنوان
   showIcon = true, // القيمة الافتراضية true لعرض الأيقونة
@@ -33,6 +31,15 @@ export default function TimeZoneSelector({
   const [loading, setLoading] = useState(true);
   const [userCurrentZone, setUserCurrentZone] = useState("");
 
+  // Latest props for the load effect below. Callers pass inline callbacks, so listing
+  // them as effect deps would refetch the zone list on every change.
+  const onSelectRef = useRef(onSelect);
+  const selectedZoneRef = useRef(selectedTimeZone);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+    selectedZoneRef.current = selectedTimeZone;
+  }, [onSelect, selectedTimeZone]);
+
   useEffect(() => {
     async function loadTimeZones() {
       setLoading(true);
@@ -41,7 +48,7 @@ export default function TimeZoneSelector({
         let zones: TimeZoneOption[] = [];
         try {
           zones = await TimeZoneService.getTimeZonesFromAPI(apiBaseUrl);
-        } catch (e) {
+        } catch {
           zones = TimeZoneService.getFallbackTimeZones();
         }
         setTimeZones(zones);
@@ -50,12 +57,8 @@ export default function TimeZoneSelector({
         const detectedZone = TimeZoneService.detectUserTimeZone();
         setUserCurrentZone(detectedZone);
 
-        if (!selectedTimeZone && detectedZone) {
-          onSelect(detectedZone);
-          // إرسال المنطقة التلقائية إلى الـ API
-          // if (customerId) {
-          //   await updateTimezoneOnServer(detectedZone);
-          // }
+        if (!selectedZoneRef.current && detectedZone) {
+          onSelectRef.current(detectedZone);
         }
       } catch (error) {
         logger.error("Time zones load failed", describeError(error));
@@ -65,7 +68,7 @@ export default function TimeZoneSelector({
     }
 
     loadTimeZones();
-  }, []);
+  }, [apiBaseUrl]);
 
   // const updateTimezoneOnServer = async (zoneId: string) => {
   //   if (!customerId) {

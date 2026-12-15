@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { ServiceProvider } from "../types/provider";
 import { logger } from "@/utils/logger";
 import { describeError } from "@/utils/logUtils";
+import { getProviderProfilePath } from "@/features/service-provider/utils/providerPaths";
 
 interface ConsultationDialogProps {
   provider: ServiceProvider;
@@ -120,7 +121,7 @@ export const ConsultationDialog: React.FC<ConsultationDialogProps> = ({
             className="cursor-pointer w-full xl:w-30 bg-white/90 backdrop-blur-sm text-[#32A88D] hover:bg-white border border-[#32A88D]/30 hover:border-[#32A88D] rounded-xl py-4 transition-all duration-300"
             isLoading={isNavigating}
             loadingText={t("navigating")}
-            onClick={() => push(`/therapists/${provider.id}`)}
+            onClick={() => push(getProviderProfilePath(provider))}
           >
             <span className="font-medium">{tSpecialists("viewProfile")}</span>
           </LoadingButton>

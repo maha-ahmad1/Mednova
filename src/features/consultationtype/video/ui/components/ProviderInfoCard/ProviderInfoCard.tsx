@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { format } from "date-fns"
 import { ar, enUS } from "date-fns/locale"
 import type { ServiceProvider } from "@/features/service-provider/types/provider"
-import { getProviderSpecializationLabel } from "@/features/service-provider/utils/provider-specializations"
+import { getProviderSpecializationNames } from "@/features/service-provider/utils/provider-specializations"
 
 interface Props {
   provider?: ServiceProvider | null
@@ -17,6 +17,8 @@ interface Props {
   onBack: () => void
   isLoading?: boolean
 }
+
+const MAX_SPECIALTY_CHIPS = 3
 
 export default function ProviderInfoCard({
   provider,
@@ -33,7 +35,9 @@ export default function ProviderInfoCard({
   const dateFnsLocale = isRtl ? ar : enUS
   const BackIcon = isRtl ? ArrowRight : ArrowLeft
 
-  const getSpecialty = () => getProviderSpecializationLabel(provider, t("specialtyFallback"))
+  const specialties = getProviderSpecializationNames(provider)
+  const visibleSpecialties = specialties.slice(0, MAX_SPECIALTY_CHIPS)
+  const hiddenSpecialtiesCount = specialties.length - visibleSpecialties.length
 
   const getAddress = () => provider?.location_details?.formatted_address || t("addressFallback")
 
@@ -56,7 +60,22 @@ export default function ProviderInfoCard({
             />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{provider?.full_name || tCard("notSpecified")}</h2>
-          <p className="text-sm sm:text-base text-gray-600 mt-1">{getSpecialty()}</p>
+          {specialties.length > 0 ? (
+            <div className="flex flex-wrap justify-center gap-2 mt-2">
+              {visibleSpecialties.map((name) => (
+                <Badge key={name} variant="outline" className="bg-gray-50 px-3 py-1">
+                  {name}
+                </Badge>
+              ))}
+              {hiddenSpecialtiesCount > 0 && (
+                <Badge variant="outline" className="bg-gray-50 px-3 py-1">
+                  +{hiddenSpecialtiesCount}
+                </Badge>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm sm:text-base text-gray-600 mt-1">{t("specialtyFallback")}</p>
+          )}
 
           <div className="flex items-center gap-2 mt-3 sm:mt-4 text-gray-500">
             <MapPin className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
@@ -68,13 +87,6 @@ export default function ProviderInfoCard({
           <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">{t("bookingInfoTitle")}</h3>
 
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm sm:text-base text-gray-600">{t("serviceLabel")}</span>
-              <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 text-xs sm:text-sm max-w-[60%] truncate">
-                {getSpecialty()}
-              </Badge>
-            </div>
-
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm sm:text-base text-gray-600">{t("durationLabel")}</span>
               <span className="text-sm sm:text-base font-medium">{t("durationValue")}</span>

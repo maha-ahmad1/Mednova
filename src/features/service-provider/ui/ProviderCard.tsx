@@ -8,6 +8,7 @@ import { ServiceProvider } from "../types/provider";
 import { ConsultationDialog } from "./ConsultationDialog";
 import Link from "next/link";
 import { getProviderSpecializationNames } from "@/features/service-provider/utils/provider-specializations";
+import { getProviderProfilePath } from "@/features/service-provider/utils/providerPaths";
  
 interface ProviderCardProps {
   provider: ServiceProvider;
@@ -170,7 +171,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
       <div className="p-4">
  
         {/* الاسم */}
-        <Link href={`/therapists/${provider.id}`}>
+        <Link href={getProviderProfilePath(provider)}>
           <h3 className="text-lg font-bold text-gray-800 mb-1 line-clamp-1 hover:text-[#32A88D] transition-colors duration-200">
             {provider.full_name}
           </h3>

@@ -14,15 +14,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Star, X, Loader2, CheckCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { ReviewStars } from './ReviewStars';
 
 interface ReviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  reviewerId: number;
-  revieweeId: number;
-  revieweeType: 'customer' | 'program';
   revieweeName: string;
   /** Must reject on failure so the dialog keeps the form instead of showing the thanks screen. */
   onSubmit: (rating: number, comment: string) => Promise<unknown>;
@@ -37,9 +33,6 @@ interface ReviewDialogProps {
 export const ReviewDialog: React.FC<ReviewDialogProps> = ({
   open,
   onOpenChange,
-  reviewerId,
-  revieweeId,
-  revieweeType,
   revieweeName,
   onSubmit,
   isSubmitting = false,

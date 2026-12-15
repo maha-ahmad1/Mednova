@@ -77,9 +77,6 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
     <ReviewDialog
       open={isDialogOpen}
       onOpenChange={setIsDialogOpen}
-      reviewerId={reviewerId}
-      revieweeId={revieweeId}
-      revieweeType={revieweeType}
       revieweeName={revieweeName}
       // One review per person: when one exists the same dialog edits it (the API updates it).
       defaultRating={myReview?.rating ?? 0}

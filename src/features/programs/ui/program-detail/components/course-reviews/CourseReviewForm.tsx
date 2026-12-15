@@ -78,9 +78,6 @@ export function CourseReviewForm({
     <ReviewDialog
       open={isDialogOpen}
       onOpenChange={setIsDialogOpen}
-      reviewerId={userId}
-      revieweeId={programId}
-      revieweeType="program"
       revieweeName={programTitle}
       // One review per person: when it exists the same dialog edits it (the API updates it).
       defaultRating={myReview?.rating ?? 0}

@@ -64,6 +64,8 @@ export function useBookingLogic({
     useFetcher<ServiceProvider | null>(
       ["providerProfile", effectiveDoctorId],
       effectiveDoctorId ? `/api/customer/${effectiveDoctorId}` : null,
+      // Public endpoint (same as SpecialistProfile): guests see the provider too.
+      { requiresAuth: false },
     );
 
   // اكتشاف المنطقة الزمنية للمستخدم عند التحميل

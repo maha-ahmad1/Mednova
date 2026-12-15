@@ -4,6 +4,8 @@ import type { ServiceProvider } from "@/features/service-provider/types/provider
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useNavigationLoader } from "@/hooks/useNavigationLoader";
+import { usePathname } from "@/i18n/navigation";
+import { buildLoginHref } from "@/lib/safe-redirect";
 import { toast } from "sonner";
 import { useConsultationTypeStore } from "@/store/ConsultationTypeStore";
 import { useConsultationRequestStore } from "@/features/home/hooks/useConsultationRequestStore";
@@ -52,6 +54,7 @@ export function useBookingLogic({
 
   const { data: session, status } = useSession();
   const { push } = useNavigationLoader();
+  const pathname = usePathname();
   const axiosInstance = useAxiosInstance();
 
   // Id of the newest slots request; responses from older requests are ignored.
@@ -240,7 +243,8 @@ export function useBookingLogic({
     }
 
     if (!session?.user?.id) {
-      push("/login");
+      // Come back to this booking page after signing in.
+      push(buildLoginHref(pathname));
       return;
     }
 
@@ -326,6 +330,7 @@ export function useBookingLogic({
     setSelectedTimeZone: handleTimeZoneChange,
     timeZone: selectedTimeZone,
     setTimeZone: handleTimeZoneChange,
+    sessionStatus: status,
     isPageLoading,
     isLoadingProvider,
     isLoadingSlots,

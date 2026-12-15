@@ -5,6 +5,7 @@ import BookingHeader from "./components/BookingHeader/BookingHeader";
 import ProviderInfoCard from "./components/ProviderInfoCard/ProviderInfoCard";
 import DateTimeSelector from "./components/DateTimeSelector/DateTimeSelector";
 import BookingButton from "./components/BookingButton/BookingButton";
+import GuestBookingState from "./components/GuestBookingState/GuestBookingState";
 import BookingPageSkeleton from "./BookingPageSkeleton";
 import { useBookingLogic } from "./hooks/useBookingLogic";
 
@@ -16,8 +17,14 @@ interface BookingPageProps {
 export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
   const logic = useBookingLogic({ doctorId, patientId });
 
-  if (logic.isPageLoading || logic.isLoadingProvider)
+  if (
+    logic.sessionStatus === "loading" ||
+    logic.isPageLoading ||
+    logic.isLoadingProvider
+  )
     return <BookingPageSkeleton />;
+
+  const isGuest = logic.sessionStatus === "unauthenticated";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50/50 to-white py-4 sm:py-6 md:py-8 px-3 sm:px-4 md:px-6 lg:px-12 xl:px-16">
@@ -37,25 +44,33 @@ export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
           </div>
 
           <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
-            <DateTimeSelector
-              selectedDate={logic.selectedDate}
-              setSelectedDate={logic.setSelectedDate}
-              selectedTime={logic.selectedTime}
-              setSelectedTime={logic.setSelectedTime}
-              timeZone={logic.timeZone}
-              setTimeZone={logic.setSelectedTimeZone} // تأكد من استخدام الدالة الصحيحة
-              groupedSlots={logic.groupedSlots}
-              isLoadingSlots={logic.isLoadingSlots}
-              availableSlotsLength={logic.availableSlotsLength}
-            />
+            {isGuest ? (
+              <GuestBookingState />
+            ) : (
+              <>
+                <DateTimeSelector
+                  selectedDate={logic.selectedDate}
+                  setSelectedDate={logic.setSelectedDate}
+                  selectedTime={logic.selectedTime}
+                  setSelectedTime={logic.setSelectedTime}
+                  timeZone={logic.timeZone}
+                  setTimeZone={logic.setSelectedTimeZone} // تأكد من استخدام الدالة الصحيحة
+                  groupedSlots={logic.groupedSlots}
+                  isLoadingSlots={logic.isLoadingSlots}
+                  availableSlotsLength={logic.availableSlotsLength}
+                />
 
-            <BookingButton
-              onClick={logic.handleBooking}
-              disabled={
-                !logic.selectedDate || !logic.selectedTime || logic.isSubmitting
-              }
-              isSubmitting={logic.isSubmitting}
-            />
+                <BookingButton
+                  onClick={logic.handleBooking}
+                  disabled={
+                    !logic.selectedDate ||
+                    !logic.selectedTime ||
+                    logic.isSubmitting
+                  }
+                  isSubmitting={logic.isSubmitting}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>

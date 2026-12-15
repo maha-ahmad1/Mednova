@@ -598,6 +598,12 @@
       "zonesAvailable": "{count} time zone(s) available",
       "noZonesFound": "No matching time zones found"
     },
+    "guest": {
+      "title": "Sign in to see available times",
+      "description": "Please sign in or create an account to view available times and book your appointment.",
+      "login": "Sign in",
+      "register": "Create account"
+    },
     "toasts": {
       "selectDateTime": "Please select a date and time",
       "noConsultantId": "No specialist ID found",

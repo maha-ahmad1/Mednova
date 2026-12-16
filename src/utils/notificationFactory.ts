@@ -6,15 +6,15 @@ import type {
   MeasurementEndedEventPatient,
 } from "@/features/measurements/types";
 
-// ASSUMPTION pending backend confirmation (see subscribeProgramReviewEvents.ts) — based on
-// the review-queue REST contract's naming (program_id, rejection_reason). Adjust to match
-// the real `program.review` broadcast payload once confirmed.
+// Payload of the `.program.review` broadcast. `video_id` is null for a program-level decision
+// and set for a video-level one. `decision` is typed as string: only "approved" and "rejected"
+// are known so far, anything else is treated as neutral until the backend confirms its values.
 export type ProgramReviewEvent = {
+  decision: string;
   program_id: number;
-  title: string;
-  status: "approved" | "rejected";
-  rejection_reason?: string | null;
-  [key: string]: unknown;
+  video_id: number | null;
+  rejection_reason: string | null;
+  message: string;
 };
 
 export const createConsultationNotification = (
@@ -78,21 +78,26 @@ export const createMeasurementNotification = (
 export const createProgramReviewNotification = (
   event: ProgramReviewEvent,
 ): Notification => {
-  const title =
-    event.status === "approved"
-      ? `تمت الموافقة على كورسك "${event.title}"`
-      : `تم رفض كورسك "${event.title}"`;
+  const programId = Number(event.program_id);
+  const videoId = event.video_id ?? null;
+  const type: Notification["type"] =
+    event.decision === "approved"
+      ? "program_review_approved"
+      : event.decision === "rejected"
+        ? "program_review_rejected"
+        : "system";
   const mapped: Notification = {
-    id: `program_review_${event.program_id}_${event.status}`,
-    type: event.status === "approved" ? "program_review_approved" : "program_review_rejected",
-    title,
-    message: event.status === "rejected" && event.rejection_reason ? event.rejection_reason : title,
+    id: `program_review_${programId}_${videoId ?? "program"}_${event.decision}`,
+    type,
+    title: event.message,
+    message: event.message,
     read: false,
     createdAt: new Date().toISOString(),
     source: "pusher",
     data: {
-      program_id: event.program_id,
-      status: event.status,
+      program_id: programId,
+      video_id: videoId,
+      decision: event.decision,
       rejection_reason: event.rejection_reason ?? null,
     },
   };

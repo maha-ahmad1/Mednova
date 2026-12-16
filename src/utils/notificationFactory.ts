@@ -6,21 +6,6 @@ import type {
   MeasurementEndedEventPatient,
 } from "@/features/measurements/types";
 
-export type ConsultationMessageEvent = {
-  consultation_id: number;
-  message?: string;
-  sender_id?: number;
-  created_at?: string;
-  [key: string]: unknown;
-};
-
-export type SystemNotificationEvent = {
-  title?: string;
-  message: string;
-  level?: string;
-  [key: string]: unknown;
-};
-
 // ASSUMPTION pending backend confirmation (see subscribeProgramReviewEvents.ts) — based on
 // the review-queue REST contract's naming (program_id, rejection_reason). Adjust to match
 // the real `program.review` broadcast payload once confirmed.
@@ -58,45 +43,6 @@ export const createConsultationNotification = (
       status: event.status,
       video_room_link: event.video_room_link,
     },
-  };
-  return mapped;
-};
-
-export const createConsultationMessageNotification = (
-  event: ConsultationMessageEvent,
-): Notification => {
-  const msg =
-    typeof event.message === "string" && event.message.length > 0
-      ? event.message
-      : "لديك رسالة جديدة في الاستشارة";
-
-  const eventTimestamp = event.created_at || "no-ts";
-  const mapped: Notification = {
-    id: `message_${event.consultation_id}_${event.sender_id || "unknown"}_${eventTimestamp}`,
-    type: "consultation_message",
-    title: "رسالة جديدة",
-    message: msg,
-    read: false,
-    createdAt: new Date().toISOString(),
-    source: "pusher",
-    data: event as Notification["data"],
-  };
-  return mapped;
-};
-
-export const createSystemNotification = (
-  event: SystemNotificationEvent,
-): Notification => {
-  const normalizedMessage = event.message?.trim() || "no-message";
-  const mapped: Notification = {
-    id: `system_${normalizedMessage.slice(0, 64)}`,
-    type: "system",
-    title: event.title || "إشعار نظام",
-    message: event.message,
-    read: false,
-    createdAt: new Date().toISOString(),
-    source: "pusher",
-    data: event as Notification["data"],
   };
   return mapped;
 };

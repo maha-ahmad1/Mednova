@@ -16,7 +16,6 @@ import { useConsultationStore } from "@/store/consultationStore";
 import { useNotificationStore } from "@/store/notificationStore";
 import { subscribeConsultationEvents } from "@/services/echo/subscribeConsultationEvents";
 import { subscribeAccountEvents } from "@/services/echo/subscribeAccountEvents";
-import { subscribeSystemEvents } from "@/services/echo/subscribeSystemEvents";
 import { subscribeMeasurementEvents } from "@/services/echo/subscribeMeasurementEvents";
 import { subscribeProgramReviewEvents } from "@/services/echo/subscribeProgramReviewEvents";
 import { useEventDeduplicator } from "@/hooks/useEventDeduplicator";
@@ -120,7 +119,6 @@ export const useEchoNotifications = (): void => {
 
     const channel = echo.private(channelName);
     const accountChannel = echo.private(`customer.${userId}`);
-    const publicChannel = echo.channel("notifications");
 
     subscribeConsultationEvents({
       channel,
@@ -143,11 +141,6 @@ export const useEchoNotifications = (): void => {
       sessionUser: session?.user,
       t,
       instanceId,
-    });
-
-    subscribeSystemEvents({
-      publicChannel,
-      addNotification,
     });
 
     subscribeMeasurementEvents({
@@ -176,7 +169,6 @@ export const useEchoNotifications = (): void => {
       stopKawaderListener?.();
       if (echoRef.current && channelNameRef.current) {
         echoRef.current.leave(channelNameRef.current);
-        echoRef.current.leave("notifications");
         echoRef.current.leave(`customer.${userId}`);
         subscribedRef.current = false;
       }

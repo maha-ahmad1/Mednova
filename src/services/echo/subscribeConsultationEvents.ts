@@ -1,11 +1,7 @@
 import type { MutableRefObject } from "react";
 import { toast } from "sonner";
 import type { Notification } from "@/store/notificationStore";
-import {
-  createConsultationMessageNotification,
-  createConsultationNotification,
-  type ConsultationMessageEvent,
-} from "@/utils/notificationFactory";
+import { createConsultationNotification } from "@/utils/notificationFactory";
 import {
   createConsultationRequest,
   type ConsultationEvent,
@@ -148,13 +144,6 @@ export const subscribeConsultationEvents = (
 
   params.channel.listen("ConsultationUpdatedBroadcast", (event) => {
     handleConsultationEvent(event as ConsultationEvent, "updated", baseParams);
-  });
-
-  params.channel.listen("ConsultationMessageBroadcast", (event) => {
-    const notification = createConsultationMessageNotification(
-      event as ConsultationMessageEvent,
-    );
-    params.addNotification(notification);
   });
 
   params.channel.subscribed(() => {

@@ -5,6 +5,7 @@ export type ProviderService = {
   name: string;
   description: string;
   price: number;
+  currency: string;
   // duration: string;
 };
 
@@ -73,37 +74,42 @@ export function normalizeProvider(
   const isTherapist = data.type_account === "therapist";
   const detailsSource = isTherapist ? data.therapist_details : data.center_details;
 
-  const defaultServices: ProviderService[] = [
+  const prices = detailsSource as Record<string, unknown> | undefined;
+  const currency =
+    typeof detailsSource?.currency === "string" && detailsSource.currency
+      ? detailsSource.currency
+      : "OMR";
+
+  // Real prices only (<details>.*_consultation_price). A missing or zero price is dropped,
+  // never replaced by a made-up number.
+  const services: ProviderService[] = [
     {
       id: 1,
       name: messages.chatServiceName,
       description: messages.chatServiceDesc,
-      price: 30,
+      price: toNumber(prices?.chat_consultation_price),
+      currency,
     },
     {
       id: 2,
       name: messages.videoServiceName,
       description: messages.videoServiceDesc,
-      price: 50,
+      price: toNumber(prices?.video_consultation_price),
+      currency,
     },
-  ];
+  ].filter((service) => service.price > 0);
 
-  const servicesFromApi: ProviderService[] = [
-    {
-      id: 1,
-      name: messages.chatServiceName,
-      description: messages.chatServiceDesc,
-      price: toNumber((detailsSource as Record<string, unknown> | undefined)?.chat_consultation_price),
-    },
-    {
-      id: 2,
-      name: messages.videoServiceName,
-      description: messages.videoServiceDesc,
-      price: toNumber((detailsSource as Record<string, unknown> | undefined)?.video_consultation_price),
-    },
-  ];
-
-  const hasApiPrices = servicesFromApi.some((service) => service.price > 0);
+  // therapist_details.medical_specialties is one object; medicalSpecialties is a list.
+  const specialtiesById = new Map<number, { id: number; name: string }>();
+  const therapistSpecialty = data.therapist_details?.medical_specialties;
+  for (const specialty of [
+    ...(therapistSpecialty ? [therapistSpecialty] : []),
+    ...(data.medicalSpecialties ?? []),
+  ]) {
+    if (!specialtiesById.has(specialty.id)) {
+      specialtiesById.set(specialty.id, { id: specialty.id, name: specialty.name });
+    }
+  }
 
   const city = data.location_details?.city || messages.notSpecified;
   const country = data.location_details?.country || messages.notSpecified;
@@ -145,19 +151,8 @@ export function normalizeProvider(
     type: data.type_account || "therapist",
     bio: detailsSource?.bio || data.bio || "",
     experienceYears: isTherapist ? data.therapist_details?.experience_years ?? null : null,
-    specialties:
-      data.specialties?.length
-        ? data.specialties
-        : data.therapist_details?.medical_specialties
-        ? [{
-            id: data.therapist_details.medical_specialties.id,
-            name: data.therapist_details.medical_specialties.name,
-          }]
-        : data.medicalSpecialties?.map((specialty) => ({
-            id: specialty.id,
-            name: specialty.name,
-          })) || [],
-    services: hasApiPrices ? servicesFromApi : data.services || defaultServices,
+    specialties: Array.from(specialtiesById.values()),
+    services,
     schedule: data.schedules?.[0] || null,
     rating: toNumber(data.average_rating),
     reviewsCount: data.total_reviews || 0,

@@ -319,7 +319,6 @@ export default function SpecialistProfile(): React.ReactNode {
                           experience_years: provider.experienceYears || 0,
                           average_rating: provider.rating,
                           total_reviews: provider.reviewsCount,
-                          services: provider.services,
                           type_account: provider.type,
                         }}
                       />

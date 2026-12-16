@@ -17,16 +17,13 @@ export const getProviderSpecializationNames = (
   if (provider.type_account === "therapist") {
     return getUniqueNames([
       provider.therapist_details?.medical_specialties?.name,
-      ...(provider.specialties?.map((specialty) => specialty.name) ?? []),
       ...(provider.medicalSpecialties?.map((specialty) => specialty.name) ?? []),
     ]);
   }
 
-  return getUniqueNames([
-    ...(provider.center_details?.services?.map((service) => service.name) ?? []),
-    ...(provider.specialties?.map((specialty) => specialty.name) ?? []),
-    ...(provider.medicalSpecialties?.map((specialty) => specialty.name) ?? []),
-  ]);
+  return getUniqueNames(
+    provider.medicalSpecialties?.map((specialty) => specialty.name) ?? [],
+  );
 };
 
 export const getProviderSpecializationLabel = (

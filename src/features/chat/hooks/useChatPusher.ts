@@ -151,19 +151,8 @@ export const useChatPusher = (
           }
         };
 
-        // The "messages" cache is InfiniteData (useInfiniteQuery), so it can't be patched like
-        // a flat array. The payload only carries { sender_id, read_at }, so let the server
-        // decide which messages are read and refetch, as the MessageSent handler does.
-        const handleMessageRead = () => {
-          logger.info("📖 حدث تحديث حالة القراءة");
-          queryClient.invalidateQueries({
-            queryKey: ["messages", chatRequestId],
-          });
-        };
-
         // الإشتراك في الأحداث
         channel.listen("MessageSent", handleNewMessage);
-        channel.listen("MessageRead", handleMessageRead);
 
         // أحداث الاتصال
         channel.subscribed(() => {

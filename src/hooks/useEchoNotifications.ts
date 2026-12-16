@@ -16,6 +16,7 @@ import { useConsultationStore } from "@/store/consultationStore";
 import { useNotificationStore } from "@/store/notificationStore";
 import { subscribeConsultationEvents } from "@/services/echo/subscribeConsultationEvents";
 import { subscribeAccountEvents } from "@/services/echo/subscribeAccountEvents";
+import { subscribeMessageReadEvents } from "@/services/echo/subscribeMessageReadEvents";
 import { subscribeMeasurementEvents } from "@/services/echo/subscribeMeasurementEvents";
 import { subscribeProgramReviewEvents } from "@/services/echo/subscribeProgramReviewEvents";
 import { useEventDeduplicator } from "@/hooks/useEventDeduplicator";
@@ -144,6 +145,9 @@ export const useEchoNotifications = (): void => {
       instanceId,
     });
 
+    // Read receipts for the current user's messages (private messages.read.{userId}).
+    const stopMessageRead = subscribeMessageReadEvents({ echo, userId, queryClient });
+
     subscribeMeasurementEvents({
       channel,
       role: role as "patient" | "therapist" | "rehabilitation_center",
@@ -169,6 +173,7 @@ export const useEchoNotifications = (): void => {
     return () => {
       stopKawaderListener?.();
       stopConsultationEvents();
+      stopMessageRead();
       if (echoRef.current && channelNameRef.current) {
         echoRef.current.leave(channelNameRef.current);
         echoRef.current.leave(`customer.${userId}`);

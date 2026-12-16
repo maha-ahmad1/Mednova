@@ -1,6 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { createProgramReviewNotification, type ProgramReviewEvent } from "@/utils/notificationFactory";
+import {
+  createProgramReviewNotification,
+  getProgramReviewOutcome,
+  type ProgramReviewEvent,
+} from "@/utils/notificationFactory";
 import type { Notification } from "@/store/notificationStore";
 
 interface Channel {
@@ -37,8 +41,9 @@ export function subscribeProgramReviewEvents({
     addNotification(createProgramReviewNotification(event));
 
     const options = { description: event.rejection_reason ?? undefined };
-    if (event.decision === "approved") toast.success(event.message, options);
-    else if (event.decision === "rejected") toast.error(event.message, options);
+    const outcome = getProgramReviewOutcome(event.decision);
+    if (outcome === "approved") toast.success(event.message, options);
+    else if (outcome === "rejected") toast.error(event.message, options);
     else toast.info(event.message, options);
   });
 }

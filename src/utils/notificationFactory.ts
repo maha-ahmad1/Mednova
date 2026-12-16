@@ -7,10 +7,15 @@ import type {
 } from "@/features/measurements/types";
 
 // Payload of the `.program.review` broadcast. `video_id` is null for a program-level decision
-// and set for a video-level one. `decision` is typed as string: only "approved" and "rejected"
-// are known so far, anything else is treated as neutral until the backend confirms its values.
+// and set for a video-level one.
+export type ProgramReviewDecision =
+  | "program_approved"
+  | "program_video_approved"
+  | "program_rejected"
+  | "program_video_rejected";
+
 export type ProgramReviewEvent = {
-  decision: string;
+  decision: ProgramReviewDecision;
   program_id: number;
   video_id: number | null;
   rejection_reason: string | null;
@@ -75,15 +80,32 @@ export const createMeasurementNotification = (
   return mapped;
 };
 
+export type ProgramReviewOutcome = "approved" | "rejected" | "neutral";
+
+// Any decision outside the four known values is neutral (the backend may add more).
+export const getProgramReviewOutcome = (decision: string): ProgramReviewOutcome => {
+  switch (decision) {
+    case "program_approved":
+    case "program_video_approved":
+      return "approved";
+    case "program_rejected":
+    case "program_video_rejected":
+      return "rejected";
+    default:
+      return "neutral";
+  }
+};
+
 export const createProgramReviewNotification = (
   event: ProgramReviewEvent,
 ): Notification => {
   const programId = Number(event.program_id);
   const videoId = event.video_id ?? null;
+  const outcome = getProgramReviewOutcome(event.decision);
   const type: Notification["type"] =
-    event.decision === "approved"
+    outcome === "approved"
       ? "program_review_approved"
-      : event.decision === "rejected"
+      : outcome === "rejected"
         ? "program_review_rejected"
         : "system";
   const mapped: Notification = {

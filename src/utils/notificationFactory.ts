@@ -22,8 +22,8 @@ export const createConsultationNotification = (
   notificationType: Notification["type"],
   title: string,
 ): Notification => {
-  const eventTimestamp = event.updated_at || event.created_at || "no-ts";
-  const serverCreatedAt = event.created_at || event.updated_at || new Date().toISOString();
+  const eventTimestamp = event.created_at || "no-ts";
+  const serverCreatedAt = event.created_at || new Date().toISOString();
   const mapped: Notification = {
     id: `consultation_${event.id}_${notificationType}_${event.status}_${eventTimestamp}`,
     type: notificationType,

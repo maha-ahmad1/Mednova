@@ -120,8 +120,9 @@ export const useEchoNotifications = (): void => {
     const channel = echo.private(channelName);
     const accountChannel = echo.private(`customer.${userId}`);
 
-    subscribeConsultationEvents({
+    const stopConsultationEvents = subscribeConsultationEvents({
       channel,
+      queryClient,
       requestsRef,
       addRequest,
       updateRequest,
@@ -167,6 +168,7 @@ export const useEchoNotifications = (): void => {
 
     return () => {
       stopKawaderListener?.();
+      stopConsultationEvents();
       if (echoRef.current && channelNameRef.current) {
         echoRef.current.leave(channelNameRef.current);
         echoRef.current.leave(`customer.${userId}`);

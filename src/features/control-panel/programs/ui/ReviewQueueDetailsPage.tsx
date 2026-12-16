@@ -132,9 +132,9 @@ export function ReviewQueueDetailsPage({ programId }: ReviewQueueDetailsPageProp
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">{program.title}</h2>
-            {program.submission_number > 1 && (
+            {program.submission_count > 1 && (
               <Badge variant="outline" className="border-amber-200 bg-amber-100 text-amber-700">
-                أُعيد الإرسال (المحاولة {program.submission_number})
+                أُعيد الإرسال (المحاولة {program.submission_count})
               </Badge>
             )}
           </div>

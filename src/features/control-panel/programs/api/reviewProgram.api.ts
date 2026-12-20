@@ -28,7 +28,7 @@ export const getReviewProgramDetail = async (
   programId: number,
 ): Promise<ReviewProgramDetail> => {
   // Same GET /api/control-panel/programs/{id} path as the legacy manual-edit flow's
-  // getProgramDetails — the review contract expects it to also include submission_number
+  // getProgramDetails — the review contract expects it to also include submission_count
   // and per-video review_status/rejection_reason.
   const response = await axiosInstance.get<ApiResponse<ReviewProgramDetail>>(
     `/api/control-panel/programs/${programId}`,

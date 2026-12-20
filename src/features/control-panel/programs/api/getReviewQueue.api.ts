@@ -60,7 +60,7 @@ const mapProgram = (item: RawItem): ReviewQueueProgram => ({
   price: str(item.price),
   videos_count: num(item.videos_count ?? item.videos_total),
   submitted_at: str(item.submitted_at),
-  submission_number: num(item.submission_number, 1),
+  submission_count: num(item.submission_count, 1),
   currency: optStr(item.currency),
   cover_image: optStr(item.cover_image),
   total_duration_minutes: optNum(item.total_duration_minutes),

@@ -10,7 +10,7 @@ export interface ReviewQueueProgram {
   videos_count: number;
   submitted_at: string;
   /** > 1 means this was resubmitted after an earlier rejection. */
-  submission_number: number;
+  submission_count: number;
   // Requested from the backend (ClickUp z8tj1j7vpu); null until the API sends them.
   currency: string | null;
   cover_image: string | null;
@@ -67,7 +67,7 @@ export interface ReviewProgramVideoDetail {
 
 // Same GET /api/control-panel/programs/{id} path as the legacy manual admin edit flow
 // (programManagement.api.ts -> getProgramDetails / ControlPanelProgramDetails), but this is
-// its own type since the review contract's response shape (submission_number, per-video
+// its own type since the review contract's response shape (submission_count, per-video
 // review_status/rejection_reason) is different from ControlPanelProgramDetails.
 export interface ReviewProgramDetail {
   creator: { full_name: string };
@@ -76,7 +76,7 @@ export interface ReviewProgramDetail {
   creator_name: string;
   price: string;
   currency: string;
-  submission_number: number;
+  submission_count: number;
   submitted_at: string;
   videos: ReviewProgramVideoDetail[];
 }

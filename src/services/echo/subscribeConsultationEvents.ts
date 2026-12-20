@@ -1,16 +1,14 @@
 import type { MutableRefObject } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Notification } from "@/store/notificationStore";
-import {
-  createConsultationMessageNotification,
-  createConsultationNotification,
-  type ConsultationMessageEvent,
-} from "@/utils/notificationFactory";
+import { createConsultationNotification } from "@/utils/notificationFactory";
 import {
   createConsultationRequest,
   type ConsultationEvent,
 } from "@/services/consultations/consultationFactory";
 import type { ConsultationRequest } from "@/types/consultation";
+import { createVideoLinkRefresher } from "./refreshVideoRoomLink";
 
 interface SubscribeConsultationEventsParams {
   channel: {
@@ -18,6 +16,7 @@ interface SubscribeConsultationEventsParams {
     subscribed: (callback: () => void) => void;
     error: (callback: (error: unknown) => void) => void;
   };
+  queryClient: QueryClient;
   requestsRef: MutableRefObject<ConsultationRequest[]>;
   addRequest: (request: ConsultationRequest) => void;
   updateRequest: (id: number, payload: Partial<ConsultationRequest>) => void;
@@ -63,98 +62,83 @@ const getConsultationNotificationMeta = (
   }
 };
 
-const handleConsultationEvent = (
-  event: ConsultationEvent,
-  eventType: "requested" | "updated",
-  params: Omit<SubscribeConsultationEventsParams, "channel" | "setSubscribed">,
-) => {
-  const eventTimestamp = event.updated_at || event.created_at || "no-ts";
-  const eventKey = `consultation:${eventType}:${event.id}:${event.status}:${eventTimestamp}`;
+type HandlerParams = Omit<
+  SubscribeConsultationEventsParams,
+  "channel" | "setSubscribed" | "queryClient"
+> & {
+  videoLinkRefresher: ReturnType<typeof createVideoLinkRefresher>;
+};
+
+// The backend sends every status change (new, accepted, cancelled, active, completed) through
+// ConsultationRequestedBroadcast on patient.{id} / consultant.{id}. The payload has no updated_at.
+const handleConsultationEvent = (event: ConsultationEvent, params: HandlerParams) => {
+  // hasLink is part of the key so a later event that carries the link is not dropped.
+  const eventKey = `consultation:${event.id}:${event.status}:${Boolean(event.video_room_link)}`;
 
   if (!params.deduplicator.markIfNew(eventKey)) {
     return;
   }
 
-
+  // Upsert by id: an existing consultation is updated, never duplicated.
   const existingRequest = params.requestsRef.current.find((r) => r.id === event.id);
 
-  if (eventType === "requested") {
-    if (existingRequest) {
-      params.updateRequest(event.id, {
-        status: event.status,
-        updated_at: event.updated_at || new Date().toISOString(),
-        video_room_link: event.video_room_link || existingRequest.video_room_link,
-      });
-    } else {
-      params.addRequest(createConsultationRequest(event));
-    }
-
-    const notificationMeta = getConsultationNotificationMeta(event.status);
-    const notification = createConsultationNotification(
-      event,
-      notificationMeta.type,
-      notificationMeta.title,
-    );
-    params.addNotification(notification);
-
-    toast.info(event.message, {
-      duration: 5000,
-      position: "top-center",
+  if (existingRequest) {
+    params.updateRequest(event.id, {
+      status: event.status,
+      updated_at: new Date().toISOString(),
+      video_room_link: event.video_room_link || existingRequest.video_room_link,
+      type: event.consultation_type || existingRequest.type,
+      data: { ...existingRequest.data, status: event.status },
     });
-  } else if (eventType === "updated") {
-    if (!existingRequest) {
-      params.addRequest(createConsultationRequest(event));
-    } else {
-      params.updateRequest(event.id, {
-        status: event.status,
-        updated_at: event.updated_at || new Date().toISOString(),
-        video_room_link: event.video_room_link || existingRequest.video_room_link,
-        type: event.consultation_type || existingRequest.type,
-      });
-    }
+  } else {
+    params.addRequest(createConsultationRequest(event));
+  }
 
-    const notificationMeta = getConsultationNotificationMeta(event.status);
-    const notification = createConsultationNotification(
-      event,
-      notificationMeta.type,
-      notificationMeta.title,
-    );
-    params.addNotification(notification);
+  const notificationMeta = getConsultationNotificationMeta(event.status);
+  // The backend message is the text for every status except a brand-new request.
+  const title =
+    event.status !== "pending" && event.message ? event.message : notificationMeta.title;
+  params.addNotification(createConsultationNotification(event, notificationMeta.type, title));
 
-    toast.info(notificationMeta.title, {
-      duration: 5000,
-      position: "top-center",
-    });
+  toast.info(event.message || title, {
+    duration: 5000,
+    position: "top-center",
+  });
+
+  if (event.video_room_link) {
+    params.videoLinkRefresher.stop(event.id);
+  } else if (
+    event.consultation_type === "video" &&
+    (event.status === "accepted" || event.status === "active")
+  ) {
+    params.videoLinkRefresher.start(event.id);
   }
 
   params.deduplicator.removeAfter(eventKey, 10000);
 };
 
+/** Returns a cleanup that cancels any pending video-link retries. */
 export const subscribeConsultationEvents = (
   params: SubscribeConsultationEventsParams,
-): void => {
-  const baseParams = {
+): (() => void) => {
+  const videoLinkRefresher = createVideoLinkRefresher({
+    queryClient: params.queryClient,
+    hasLinkInStore: (id) =>
+      Boolean(params.requestsRef.current.find((r) => r.id === id)?.video_room_link),
+  });
+
+  const baseParams: HandlerParams = {
     requestsRef: params.requestsRef,
     addRequest: params.addRequest,
     updateRequest: params.updateRequest,
     addNotification: params.addNotification,
     deduplicator: params.deduplicator,
     channelName: params.channelName,
+    videoLinkRefresher,
   };
 
   params.channel.listen("ConsultationRequestedBroadcast", (event) => {
-    handleConsultationEvent(event as ConsultationEvent, "requested", baseParams);
-  });
-
-  params.channel.listen("ConsultationUpdatedBroadcast", (event) => {
-    handleConsultationEvent(event as ConsultationEvent, "updated", baseParams);
-  });
-
-  params.channel.listen("ConsultationMessageBroadcast", (event) => {
-    const notification = createConsultationMessageNotification(
-      event as ConsultationMessageEvent,
-    );
-    params.addNotification(notification);
+    handleConsultationEvent(event as ConsultationEvent, baseParams);
   });
 
   params.channel.subscribed(() => {
@@ -164,4 +148,6 @@ export const subscribeConsultationEvents = (
   params.channel.error(() => {
     params.setSubscribed(false);
   });
+
+  return () => videoLinkRefresher.cancelAll();
 };

@@ -8,15 +8,6 @@ import { toast } from "sonner";
 import type { Message, PusherMessageEvent } from "@/types/chat";
 import { logger } from "@/utils/logger";
 
-interface InfiniteData<T> {
-  pages: T[];
-  pageParams: (string | null)[];
-}
-
-interface PaginatedMessages {
-  data: Message[];
-  next_cursor: string | null;
-}
 export const useChatPusher = (
   chatRequestId?: number,
   patientId?: number,
@@ -160,39 +151,8 @@ export const useChatPusher = (
           }
         };
 
-        // معالج حدث تحديث حالة القراءة
-        const handleMessageRead = (event: {
-          sender_id?: number;
-          read_at?: string;
-        }) => {
-          logger.info("📖 حدث تحديث حالة القراءة:", event);
-
-          if (event.sender_id && chatRequestId) {
-            queryClient.setQueryData(
-              ["messages", chatRequestId],
-              (old: Message[] = []) =>
-                old.map((msg) => {
-                  const msgSenderId =
-                    typeof msg.sender_id === "object"
-                      ? msg.sender_id.id
-                      : msg.sender_id;
-
-                  if (Number(msgSenderId) === Number(event.sender_id)) {
-                    return {
-                      ...msg,
-                      is_read: true,
-                      read_at: event.read_at || new Date().toISOString(),
-                    };
-                  }
-                  return msg;
-                })
-            );
-          }
-        };
-
         // الإشتراك في الأحداث
         channel.listen("MessageSent", handleNewMessage);
-        channel.listen("MessageRead", handleMessageRead);
 
         // أحداث الاتصال
         channel.subscribed(() => {

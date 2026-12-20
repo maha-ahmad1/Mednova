@@ -12,7 +12,6 @@ export interface ConsultationEvent {
   status: "pending" | "accepted" | "cancelled" | "active" | "completed";
   video_room_link?: string;
   created_at?: string;
-  updated_at?: string;
 }
 
 export const createConsultationRequest = (
@@ -23,7 +22,7 @@ export const createConsultationRequest = (
     type: event.consultation_type,
     status: event.status,
     created_at: event.created_at || new Date().toISOString(),
-    updated_at: event.updated_at || new Date().toISOString(),
+    updated_at: event.created_at || new Date().toISOString(),
     video_room_link: event.video_room_link || undefined,
     data: {
       id: event.id,

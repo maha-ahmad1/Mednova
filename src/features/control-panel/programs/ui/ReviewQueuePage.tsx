@@ -219,9 +219,9 @@ export function ReviewQueuePage() {
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 dir="auto" className="font-semibold text-gray-900">{program.title}</h2>
-                          {program.submission_number > 1 && (
+                          {program.submission_count > 1 && (
                             <Badge variant="outline" className="rounded-full border-amber-200 bg-amber-100 text-amber-700">
-                              أُعيد إرساله · المرة {program.submission_number}
+                              أُعيد إرساله · المرة {program.submission_count}
                             </Badge>
                           )}
                         </div>

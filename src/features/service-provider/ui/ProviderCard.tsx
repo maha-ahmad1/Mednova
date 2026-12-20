@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Star, MapPin, Banknote, Stethoscope } from "lucide-react";
 import { ServiceProvider } from "../types/provider";
 import { ConsultationDialog } from "./ConsultationDialog";
+import { CurrencyRenderer } from "./CurrencyRenderer";
 import { Link } from "@/i18n/navigation";
 import { getProviderSpecializationNames } from "@/features/service-provider/utils/provider-specializations";
 import { getProviderProfilePath } from "@/features/service-provider/utils/providerPaths";
@@ -16,24 +17,6 @@ interface ProviderCardProps {
   locationText?: string;
   showStatusBadge?: boolean;
 }
- 
-/* =======================
-   Currency Renderer
-======================= */
-const CurrencyRenderer = ({ currency }: { currency: string }) => {
-  if (currency === "OMR") {
-    return (
-      <Image
-        src="/images/Light22.svg"
-        width={14}
-        height={14}
-        className="w-4 h-4 translate-y-[1px]"
-        alt="OMR currency"
-      />
-    );
-  }
-  return <span className="text-gray-400 text-xs">{currency}</span>;
-};
  
 /* =======================
    Specialties Display
@@ -96,45 +79,19 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
  
   const specialtyNames = getProviderSpecializationNames(provider);
  
-  const toNumberValue = (
-    value: string | number | null | undefined,
-    fallback: number
-  ) => {
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string") {
-      const parsed = Number.parseFloat(value);
-      return Number.isFinite(parsed) ? parsed : fallback;
-    }
-    return fallback;
+  // A missing or zero price is not shown: the API sends the real ones, we never guess.
+  const toPrice = (value: string | number | null | undefined): number | null => {
+    const parsed = typeof value === "string" ? Number.parseFloat(value) : value;
+    return typeof parsed === "number" && Number.isFinite(parsed) && parsed > 0
+      ? parsed
+      : null;
   };
- 
+
+  const details = isTherapist ? provider.therapist_details : provider.center_details;
   const prices = {
-    chatPrice: isTherapist
-      ? toNumberValue(
-          provider.therapist_details?.chat_consultation_price ??
-            provider.chat_price,
-          129
-        )
-      : toNumberValue(
-          provider.center_details?.chat_consultation_price ??
-            provider.chat_price,
-          129
-        ),
-    videoPrice: isTherapist
-      ? toNumberValue(
-          provider.therapist_details?.video_consultation_price ??
-            provider.video_price,
-          65
-        )
-      : toNumberValue(
-          provider.center_details?.video_consultation_price ??
-            provider.video_price,
-          65
-        ),
-    currency:
-      (isTherapist
-        ? provider.therapist_details?.currency
-        : provider.center_details?.currency) || "OMR",
+    chatPrice: toPrice(details?.chat_consultation_price),
+    videoPrice: toPrice(details?.video_consultation_price),
+    currency: details?.currency || "OMR",
   };
  
   return (
@@ -184,31 +141,38 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
         />
  
         {/* ======= الأسعار ======= */}
-        <div className="flex items-center gap-2 mb-4 bg-gray-50 rounded-xl px-3 py-2">
-          <Banknote className="w-4 h-4 text-[#32A88D] flex-shrink-0" />
-          <div className="flex items-center gap-3 text-sm w-full">
-            
-            {/* محادثة */}
-            <div className="flex items-center gap-1">
-              <span className="text-gray-500">{t("chat")}</span>
-              <span className="font-bold text-[#32A88D]">
-                {prices.chatPrice}
-              </span>
-              <CurrencyRenderer currency={prices.currency} />
-            </div>
+        {(prices.chatPrice !== null || prices.videoPrice !== null) && (
+          <div className="flex items-center gap-2 mb-4 bg-gray-50 rounded-xl px-3 py-2">
+            <Banknote className="w-4 h-4 text-[#32A88D] flex-shrink-0" />
+            <div className="flex items-center gap-3 text-sm w-full">
+              {/* محادثة */}
+              {prices.chatPrice !== null && (
+                <div className="flex items-center gap-1">
+                  <span className="text-gray-500">{t("chat")}</span>
+                  <span className="font-bold text-[#32A88D]">
+                    {prices.chatPrice}
+                  </span>
+                  <CurrencyRenderer currency={prices.currency} />
+                </div>
+              )}
 
-            <span className="text-gray-200 select-none">|</span>
+              {prices.chatPrice !== null && prices.videoPrice !== null && (
+                <span className="text-gray-200 select-none">|</span>
+              )}
 
-            {/* فيديو */}
-            <div className="flex items-center gap-1">
-              <span className="text-gray-500">{t("video")}</span>
-              <span className="font-bold text-[#32A88D]">
-                {prices.videoPrice}
-              </span>
-              <CurrencyRenderer currency={prices.currency} />
+              {/* فيديو */}
+              {prices.videoPrice !== null && (
+                <div className="flex items-center gap-1">
+                  <span className="text-gray-500">{t("video")}</span>
+                  <span className="font-bold text-[#32A88D]">
+                    {prices.videoPrice}
+                  </span>
+                  <CurrencyRenderer currency={prices.currency} />
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        )}
  
         {/* ======= الأزرار ======= */}
         <ConsultationDialog provider={provider} />

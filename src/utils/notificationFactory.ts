@@ -6,30 +6,20 @@ import type {
   MeasurementEndedEventPatient,
 } from "@/features/measurements/types";
 
-export type ConsultationMessageEvent = {
-  consultation_id: number;
-  message?: string;
-  sender_id?: number;
-  created_at?: string;
-  [key: string]: unknown;
-};
+// Payload of the `.program.review` broadcast. `video_id` is null for a program-level decision
+// and set for a video-level one.
+export type ProgramReviewDecision =
+  | "program_approved"
+  | "program_video_approved"
+  | "program_rejected"
+  | "program_video_rejected";
 
-export type SystemNotificationEvent = {
-  title?: string;
-  message: string;
-  level?: string;
-  [key: string]: unknown;
-};
-
-// ASSUMPTION pending backend confirmation (see subscribeProgramReviewEvents.ts) — based on
-// the review-queue REST contract's naming (program_id, rejection_reason). Adjust to match
-// the real `program.review` broadcast payload once confirmed.
 export type ProgramReviewEvent = {
+  decision: ProgramReviewDecision;
   program_id: number;
-  title: string;
-  status: "approved" | "rejected";
-  rejection_reason?: string | null;
-  [key: string]: unknown;
+  video_id: number | null;
+  rejection_reason: string | null;
+  message: string;
 };
 
 export const createConsultationNotification = (
@@ -37,8 +27,8 @@ export const createConsultationNotification = (
   notificationType: Notification["type"],
   title: string,
 ): Notification => {
-  const eventTimestamp = event.updated_at || event.created_at || "no-ts";
-  const serverCreatedAt = event.created_at || event.updated_at || new Date().toISOString();
+  const eventTimestamp = event.created_at || "no-ts";
+  const serverCreatedAt = event.created_at || new Date().toISOString();
   const mapped: Notification = {
     id: `consultation_${event.id}_${notificationType}_${event.status}_${eventTimestamp}`,
     type: notificationType,
@@ -58,45 +48,6 @@ export const createConsultationNotification = (
       status: event.status,
       video_room_link: event.video_room_link,
     },
-  };
-  return mapped;
-};
-
-export const createConsultationMessageNotification = (
-  event: ConsultationMessageEvent,
-): Notification => {
-  const msg =
-    typeof event.message === "string" && event.message.length > 0
-      ? event.message
-      : "لديك رسالة جديدة في الاستشارة";
-
-  const eventTimestamp = event.created_at || "no-ts";
-  const mapped: Notification = {
-    id: `message_${event.consultation_id}_${event.sender_id || "unknown"}_${eventTimestamp}`,
-    type: "consultation_message",
-    title: "رسالة جديدة",
-    message: msg,
-    read: false,
-    createdAt: new Date().toISOString(),
-    source: "pusher",
-    data: event as Notification["data"],
-  };
-  return mapped;
-};
-
-export const createSystemNotification = (
-  event: SystemNotificationEvent,
-): Notification => {
-  const normalizedMessage = event.message?.trim() || "no-message";
-  const mapped: Notification = {
-    id: `system_${normalizedMessage.slice(0, 64)}`,
-    type: "system",
-    title: event.title || "إشعار نظام",
-    message: event.message,
-    read: false,
-    createdAt: new Date().toISOString(),
-    source: "pusher",
-    data: event as Notification["data"],
   };
   return mapped;
 };
@@ -129,24 +80,46 @@ export const createMeasurementNotification = (
   return mapped;
 };
 
+export type ProgramReviewOutcome = "approved" | "rejected" | "neutral";
+
+// Any decision outside the four known values is neutral (the backend may add more).
+export const getProgramReviewOutcome = (decision: string): ProgramReviewOutcome => {
+  switch (decision) {
+    case "program_approved":
+    case "program_video_approved":
+      return "approved";
+    case "program_rejected":
+    case "program_video_rejected":
+      return "rejected";
+    default:
+      return "neutral";
+  }
+};
+
 export const createProgramReviewNotification = (
   event: ProgramReviewEvent,
 ): Notification => {
-  const title =
-    event.status === "approved"
-      ? `تمت الموافقة على كورسك "${event.title}"`
-      : `تم رفض كورسك "${event.title}"`;
+  const programId = Number(event.program_id);
+  const videoId = event.video_id ?? null;
+  const outcome = getProgramReviewOutcome(event.decision);
+  const type: Notification["type"] =
+    outcome === "approved"
+      ? "program_review_approved"
+      : outcome === "rejected"
+        ? "program_review_rejected"
+        : "system";
   const mapped: Notification = {
-    id: `program_review_${event.program_id}_${event.status}`,
-    type: event.status === "approved" ? "program_review_approved" : "program_review_rejected",
-    title,
-    message: event.status === "rejected" && event.rejection_reason ? event.rejection_reason : title,
+    id: `program_review_${programId}_${videoId ?? "program"}_${event.decision}`,
+    type,
+    title: event.message,
+    message: event.message,
     read: false,
     createdAt: new Date().toISOString(),
     source: "pusher",
     data: {
-      program_id: event.program_id,
-      status: event.status,
+      program_id: programId,
+      video_id: videoId,
+      decision: event.decision,
       rejection_reason: event.rejection_reason ?? null,
     },
   };

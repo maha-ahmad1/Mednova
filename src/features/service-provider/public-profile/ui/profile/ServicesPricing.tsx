@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { NormalizedProvider } from "@/utils/normalizeProvider";
+import { CurrencyRenderer } from "@/features/service-provider/ui/CurrencyRenderer";
 
 interface ServicesPricingProps {
   provider: NormalizedProvider;
@@ -8,6 +8,8 @@ interface ServicesPricingProps {
 
 export default function ServicesPricing({ provider }: ServicesPricingProps) {
   const t = useTranslations("specialists.publicProfile.services");
+  // No real prices from the API: render nothing rather than a made-up price.
+  if (provider.services.length === 0) return null;
   return (
     <div className="space-y-6 ">
       <h3 className="text-gray-500 text-sm mb-4">{t("pricesTitle")}</h3>
@@ -23,14 +25,8 @@ export default function ServicesPricing({ provider }: ServicesPricingProps) {
             </div>
             <div className="text-end">
               <div className="flex items-center text-2xl font-bold text-[#32A88D]">
-                <Image
-                  src="/images/Light22.svg"
-                  width={14}
-                  height={14}
-                  className="w-6 h-6 translate-y-[1px] me-1"
-                  alt="OMR currency"
-                />
-                <span>{service.price}</span>
+                <span className="me-1">{service.price}</span>
+                <CurrencyRenderer currency={service.currency} iconClassName="w-6 h-6" />
               </div>
               {/* <div className="text-sm text-gray-500">{service.duration}</div> */}
             </div>

@@ -45,10 +45,6 @@ export type CenterDetails = {
   commercial_registration_number: string;
   commercial_registration_file: string | null;
   commercial_registration_authority: string;
-  services?: {
-    id: number;
-    name: string;
-  }[];
   video_consultation_price?: string | number | null;
   chat_consultation_price?: string | number | null;
   currency?: string | null;
@@ -83,20 +79,7 @@ export interface ServiceProvider {
     end_time_evening: string;
     type_time: string;
   }>;
-  services?: Array<{
-    id: number;
-    name: string;
-    description: string;
-    price: number;
-    // duration: string;
-  }>;
-  specialties?: Array<{
-    id: number;
-    name: string;
-  }>;
   medicalSpecialties?: MedicalSpecialty[];
-  chat_price?: number;
-  video_price?: number;
   type_account?: string;
 }
 

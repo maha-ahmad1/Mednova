@@ -1,6 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { createProgramReviewNotification, type ProgramReviewEvent } from "@/utils/notificationFactory";
+import {
+  createProgramReviewNotification,
+  getProgramReviewOutcome,
+  type ProgramReviewEvent,
+} from "@/utils/notificationFactory";
 import type { Notification } from "@/store/notificationStore";
 
 interface Channel {
@@ -17,35 +21,29 @@ interface SubscribeProgramReviewEventsParams {
 // for consultation/measurement events) — this only attaches one more listener to it, no
 // new Echo connection or channel subscription.
 //
-// Open questions for backend (built defensively against the current best guess until
-// confirmed — see ProgramReviewEvent in notificationFactory.ts):
-// 1. Exact `program.review` payload shape — assumed { program_id, title, status, rejection_reason? }
-//    based on the review-queue REST contract's field names.
-// 2. Whether this event is also persisted to the notifications table that feeds the bell
-//    (useNotificationsDropdownQuery) or is broadcast-only. If broadcast-only, a specialist who
-//    has the tab closed when the event fires has no way to see it later — this toast/store
-//    entry is the only record.
+// Payload: { decision, program_id, video_id, rejection_reason, message }. `message` is the
+// backend's own text and is what we show. Echo needs the leading dot for `broadcastAs` names,
+// otherwise it prefixes the app namespace and the listener never fires.
 export function subscribeProgramReviewEvents({
   channel,
   queryClient,
   addNotification,
 }: SubscribeProgramReviewEventsParams): void {
-  channel.listen("program.review", (payload: unknown) => {
+  channel.listen(".program.review", (payload: unknown) => {
     const event = payload as ProgramReviewEvent;
-
-
-    const notification = createProgramReviewNotification(event);
-    addNotification(notification);
+    const programId = Number(event.program_id);
 
     queryClient.invalidateQueries({ queryKey: ["consultant-programs"] });
-    queryClient.invalidateQueries({ queryKey: ["consultant-program", event.program_id] });
+    queryClient.invalidateQueries({ queryKey: ["consultant-program", programId] });
 
-    if (event.status === "approved") {
-      toast.success(`تمت الموافقة على كورسك "${event.title}"`);
-    } else {
-      toast.error(`تم رفض كورسك "${event.title}"`, {
-        description: event.rejection_reason ?? undefined,
-      });
-    }
+    if (!event.message) return;
+
+    addNotification(createProgramReviewNotification(event));
+
+    const options = { description: event.rejection_reason ?? undefined };
+    const outcome = getProgramReviewOutcome(event.decision);
+    if (outcome === "approved") toast.success(event.message, options);
+    else if (outcome === "rejected") toast.error(event.message, options);
+    else toast.info(event.message, options);
   });
 }

@@ -16,7 +16,7 @@ import { useConsultationStore } from "@/store/consultationStore";
 import { useNotificationStore } from "@/store/notificationStore";
 import { subscribeConsultationEvents } from "@/services/echo/subscribeConsultationEvents";
 import { subscribeAccountEvents } from "@/services/echo/subscribeAccountEvents";
-import { subscribeSystemEvents } from "@/services/echo/subscribeSystemEvents";
+import { subscribeMessageReadEvents } from "@/services/echo/subscribeMessageReadEvents";
 import { subscribeMeasurementEvents } from "@/services/echo/subscribeMeasurementEvents";
 import { subscribeProgramReviewEvents } from "@/services/echo/subscribeProgramReviewEvents";
 import { useEventDeduplicator } from "@/hooks/useEventDeduplicator";
@@ -120,10 +120,10 @@ export const useEchoNotifications = (): void => {
 
     const channel = echo.private(channelName);
     const accountChannel = echo.private(`customer.${userId}`);
-    const publicChannel = echo.channel("notifications");
 
-    subscribeConsultationEvents({
+    const stopConsultationEvents = subscribeConsultationEvents({
       channel,
+      queryClient,
       requestsRef,
       addRequest,
       updateRequest,
@@ -145,10 +145,8 @@ export const useEchoNotifications = (): void => {
       instanceId,
     });
 
-    subscribeSystemEvents({
-      publicChannel,
-      addNotification,
-    });
+    // Read receipts for the current user's messages (private messages.read.{userId}).
+    const stopMessageRead = subscribeMessageReadEvents({ echo, userId, queryClient });
 
     subscribeMeasurementEvents({
       channel,
@@ -174,9 +172,10 @@ export const useEchoNotifications = (): void => {
 
     return () => {
       stopKawaderListener?.();
+      stopConsultationEvents();
+      stopMessageRead();
       if (echoRef.current && channelNameRef.current) {
         echoRef.current.leave(channelNameRef.current);
-        echoRef.current.leave("notifications");
         echoRef.current.leave(`customer.${userId}`);
         subscribedRef.current = false;
       }

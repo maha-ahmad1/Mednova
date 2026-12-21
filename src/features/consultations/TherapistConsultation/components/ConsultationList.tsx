@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Search, MessageCircle, ChevronLeft, Clock, ExternalLink } from "lucide-react";
+import { Search, MessageCircle, ChevronLeft, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -12,11 +12,6 @@ import { Link } from "@/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { ConsultationRequest } from "@/types/consultation";
 import { formatLocalizedDate } from "@/utils/dateUtils";
-// import {
-//   getStatusBadge,
-//   getTypeIcon,
-//   getRemainingTime,
-// } from "@/lib/consultation-helpers";
 import {
   getStatusBadge,
   getTypeIcon,
@@ -45,6 +40,12 @@ export default function ConsultationList({
   const tStatus = useTranslations("consultations.status");
   const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
 
+  const isPatient = userRole === "patient";
+  const getDisplayName = (request: ConsultationRequest) =>
+    isPatient
+      ? request.data.consultant.full_name
+      : request.data.patient.full_name;
+
   const filteredRequests = requests.filter((request) => {
     if (request.status === "cancelled") {
       return false;
@@ -56,10 +57,7 @@ export default function ConsultationList({
 
   const searchedRequests = filteredRequests.filter(
     (request) =>
-      request.data.patient.full_name
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      request.data.consultant.full_name
+      getDisplayName(request)
         .toLowerCase()
         .includes(searchQuery.toLowerCase())
   );
@@ -108,12 +106,16 @@ export default function ConsultationList({
         </CardHeader>
 
         {/* Search + tabs: sticky under the app header on mobile while scrolling */}
-        <div className="sticky top-0 z-10 -mx-4 bg-white px-4 pb-1 pt-2 md:static md:mx-0 md:bg-transparent md:px-6 md:pt-4 md:pb-4">
+        <div className="sticky top-0 z-10 bg-white px-4 pb-1 pt-2 md:static md:bg-transparent md:px-6 md:pt-4 md:pb-4">
           <div className="relative">
             <Search className="absolute end-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <Input
               type="text"
-              placeholder={t("searchPlaceholder")}
+              placeholder={
+                isPatient
+                  ? t("searchPlaceholderPatient")
+                  : t("searchPlaceholderConsultant")
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pe-10 h-11 bg-gray-50 border-gray-200 rounded-lg md:rounded-xl focus:border-[#32A88D] focus:ring-[#32A88D] text-sm sm:text-base"
@@ -125,7 +127,7 @@ export default function ConsultationList({
             onValueChange={(value) =>
               setActiveTab(value as "all" | "video" | "chat")
             }
-            className="w-full mt-2"
+            className="w-full mt-3"
           >
             <TabsList className="grid w-full grid-cols-3 p-1 bg-gray-50 rounded-lg md:rounded-xl">
               <TabsTrigger
@@ -151,7 +153,7 @@ export default function ConsultationList({
         </div>
 
         <CardContent className="p-0">
-          <div className="max-h-none overflow-visible md:max-h-[500px] lg:max-h-[600px] md:overflow-y-auto md:custom-scrollbar">
+          <div className="scrollbar-thin max-h-none overflow-visible px-4 pb-4 md:max-h-[500px] md:overflow-y-auto md:px-0 md:pb-0 lg:max-h-[600px]">
             {uniqueRequests.length === 0 ? (
               <div className="text-center py-8 sm:py-12">
                 <MessageCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
@@ -160,26 +162,18 @@ export default function ConsultationList({
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100 md:divide-y-0">
+              <div className="flex flex-col gap-3 md:gap-0">
                 {uniqueRequests.map((request) => {
-                  const isPatient = userRole === "patient";
-                  const displayName = isPatient
-                    ? request.data.consultant.full_name
-                    : request.data.patient.full_name;
-                  const hasActiveChat =
-                    request.type === "chat" &&
-                    ["accepted", "active", "completed"].includes(
-                      request.status,
-                    );
+                  const displayName = getDisplayName(request);
 
                   return (
                     <div
                       key={request.id}
                       role="button"
                       tabIndex={0}
-                      className={`-mx-4 px-4 py-3 md:mx-0 md:px-4 md:py-4 md:border-b md:border-gray-100 cursor-pointer transition-colors active:bg-gray-50 md:hover:bg-white md:hover:shadow-md group ${
+                      className={`rounded-xl border border-gray-100 bg-white p-3 shadow-sm md:rounded-none md:border-x-0 md:border-t-0 md:px-4 md:py-4 md:shadow-none cursor-pointer transition-colors active:bg-gray-50 md:hover:bg-white md:hover:shadow-md group ${
                         selectedRequest?.id === request.id
-                          ? "bg-gradient-to-r from-[#32A88D]/5 to-white border-s-2 md:border-s-4 border-s-[#32A88D] md:shadow-md"
+                          ? "bg-gradient-to-r from-[#32A88D]/5 to-white border-s-2 md:border-s-4 border-s-primary md:shadow-md"
                           : ""
                       }`}
                       onClick={() => onSelectRequest(request)}
@@ -225,32 +219,14 @@ export default function ConsultationList({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between mt-1 ps-[56px]">
+                      <div className="mt-1 ps-[56px] sm:ps-[60px]">
                         <Link
                           href={`/profile/consultations/${request.type}/${request.id}`}
-                          className="min-h-11 inline-flex items-center gap-1 rounded-md border border-[#32A88D]/30 px-2 py-1 text-xs font-medium text-[#32A88D] hover:bg-[#32A88D]/10 rtl:flex-row-reverse"
+                          className="inline-flex min-h-11 items-center py-2 text-xs font-medium text-primary hover:underline"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <ExternalLink className="h-3 w-3" />
                           {t("viewFinancialDetails")}
                         </Link>
-
-                        {/* {hasActiveChat && (
-                          <Button
-                            asChild
-                            variant="ghost"
-                            size="icon"
-                            className="h-11 w-11 rounded-full border border-[#32A88D]/30 text-[#32A88D] hover:bg-[#32A88D]/10"
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <Link
-                              href="/profile/chat"
-                              aria-label={t("openChat")}
-                            >
-                              <MessageCircle className="h-5 w-5" />
-                            </Link>
-                          </Button>
-                        )} */}
                       </div>
                     </div>
                   );
@@ -260,28 +236,6 @@ export default function ConsultationList({
           </div>
         </CardContent>
       </Card>
-
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #f1f5f9;
-          border-radius: 8px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #cbd5e1;
-          border-radius: 8px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
-        }
-      `}</style>
     </div>
   );
 }
-
-
-
-
-

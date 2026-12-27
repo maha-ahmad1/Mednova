@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import axios from "axios";
 import { useFetcher } from "@/hooks/useFetcher";
 import type { ServiceProvider } from "@/features/service-provider/types/provider";
 import { useSession } from "next-auth/react";
@@ -40,7 +41,34 @@ export function useBookingLogic({
   const tProviderCard = useTranslations("booking.providerCard");
   const { currentConsultation, clearConsultation } =
     useConsultationTypeStore();
-  const effectiveDoctorId = doctorId || currentConsultation?.providerId;
+
+  // doctorId comes from the URL and alone decides which provider is booked.
+  // The persisted store is only trusted once it has rehydrated, and only when
+  // its entry belongs to that provider.
+  const [isStoreHydrated, setIsStoreHydrated] = useState(false);
+
+  useEffect(() => {
+    const { persist } = useConsultationTypeStore;
+    const unsubscribe = persist.onFinishHydration(() => setIsStoreHydrated(true));
+    if (persist.hasHydrated()) setIsStoreHydrated(true);
+    return unsubscribe;
+  }, []);
+
+  const storedConsultation =
+    isStoreHydrated && currentConsultation?.providerId === doctorId
+      ? currentConsultation
+      : null;
+
+  // Drop an entry left over from another provider.
+  useEffect(() => {
+    if (
+      isStoreHydrated &&
+      currentConsultation &&
+      currentConsultation.providerId !== doctorId
+    ) {
+      clearConsultation();
+    }
+  }, [isStoreHydrated, currentConsultation, doctorId, clearConsultation]);
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string>("");
@@ -60,13 +88,18 @@ export function useBookingLogic({
   // Id of the newest slots request; responses from older requests are ignored.
   const latestSlotsRequestRef = useRef(0);
 
-  const { data: provider, isLoading: isLoadingProvider } =
-    useFetcher<ServiceProvider | null>(
-      ["providerProfile", effectiveDoctorId],
-      effectiveDoctorId ? `/api/customer/${effectiveDoctorId}` : null,
-      // Public endpoint (same as SpecialistProfile): guests see the provider too.
-      { requiresAuth: false },
-    );
+  const {
+    data: provider,
+    isLoading: isLoadingProvider,
+    isSuccess: isProviderLoaded,
+    error: providerError,
+    refetch: refetchProvider,
+  } = useFetcher<ServiceProvider | null>(
+    ["providerProfile", doctorId],
+    doctorId ? `/api/customer/${doctorId}` : null,
+    // Public endpoint (same as SpecialistProfile): guests see the provider too.
+    { requiresAuth: false },
+  );
 
   // اكتشاف المنطقة الزمنية للمستخدم عند التحميل
   useEffect(() => {
@@ -74,13 +107,14 @@ export function useBookingLogic({
     setSelectedTimeZone(detectedTimeZone);
   }, []);
 
-  const consultantType = useMemo(() => {
-    if (currentConsultation?.consultantType)
-      return currentConsultation.consultantType;
-    return provider?.type_account === "therapist"
-      ? "therapist"
-      : "rehabilitation_center";
-  }, [currentConsultation, provider]);
+  const providerType =
+    provider?.type_account === "therapist" ||
+    provider?.type_account === "rehabilitation_center"
+      ? provider.type_account
+      : undefined;
+
+  // Never guessed: undefined until the store entry or the provider says so.
+  const consultantType = storedConsultation?.consultantType ?? providerType;
 
   const ensureDate = useCallback(
     (date: Date | string | null | undefined): Date | null => {
@@ -102,11 +136,16 @@ export function useBookingLogic({
     [],
   );
 
-  // The provider decides consultant_type, so slots wait for it unless the
-  // consultation store already carries the type.
-  const hasProvider = !!provider;
-  const consultantTypeKnown =
-    !!currentConsultation?.consultantType || (!isLoadingProvider && hasProvider);
+  // Slots and booking wait for consultant_type.
+  const consultantTypeKnown = !!consultantType;
+
+  // A 404 or a non-provider account (e.g. a patient) is "not found".
+  const isMissingProvider =
+    axios.isAxiosError(providerError) && providerError.response?.status === 404;
+  const isProviderNotFound =
+    isMissingProvider || (isProviderLoaded && !providerType);
+  const isProviderLoadFailed =
+    !!providerError && !isMissingProvider && !provider;
 
   // دالة لتحميل الأوقات المتاحة مع المنطقة الزمنية
   const loadAvailableSlots = useCallback(
@@ -117,9 +156,8 @@ export function useBookingLogic({
       const validDate = ensureDate(date);
       if (
         !validDate ||
-        !effectiveDoctorId ||
-        !consultantType ||
-        !consultantTypeKnown
+        !doctorId ||
+        !consultantType
       ) {
         setGroupedSlots({ morning: [], evening: [] });
         setIsLoadingSlots(false);
@@ -135,7 +173,7 @@ export function useBookingLogic({
 
         // معلمات الـ API
         const params: CheckAvailableSlotsParams = {
-          consultant_id: effectiveDoctorId,
+          consultant_id: doctorId,
           consultant_type: consultantType,
           day: dayName,
           date: formattedDate,
@@ -169,9 +207,8 @@ export function useBookingLogic({
       }
     },
     [
-      effectiveDoctorId,
+      doctorId,
       consultantType,
-      consultantTypeKnown,
       patientId,
       session?.user?.id,
       axiosInstance,
@@ -250,15 +287,20 @@ export function useBookingLogic({
       return;
     }
 
-    if (!effectiveDoctorId) {
+    if (!doctorId) {
       toast.error(t("noConsultantId"));
+      return;
+    }
+
+    if (!consultantTypeKnown) {
+      toast.error(t("bookingError"));
       return;
     }
 
     try {
       const consultationData = {
         patient_id: session.user.id,
-        consultant_id: effectiveDoctorId,
+        consultant_id: doctorId,
         consultant_type: consultantType,
         consultant_nature: "video",
         requested_day: getEnglishDay(selectedDate),
@@ -340,6 +382,9 @@ export function useBookingLogic({
     // data
     provider,
     providerType: consultantType,
+    isProviderNotFound,
+    isProviderLoadFailed,
+    refetchProvider,
     availableSlots,
     groupedSlots,
     availableSlotsLength,

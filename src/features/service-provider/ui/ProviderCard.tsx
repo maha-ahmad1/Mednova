@@ -101,10 +101,11 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
       <div className="relative overflow-hidden">
         <Image
           src={provider.image || "/images/home/therapist.jpg"}
-          width={400}
-          height={300}
+          width={1080}
+          height={840}
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 300px"
           alt={provider.full_name}
-          className="w-full h-55  group-hover:scale-105 transition-transform duration-500"
+          className="w-full aspect-[9/7] object-cover group-hover:scale-105 transition-transform duration-500"
         />
  
         {/* الموقع */}

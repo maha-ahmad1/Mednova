@@ -205,21 +205,14 @@ export default function ConsultationList({
                           <h3 className="font-semibold text-gray-800 text-sm truncate group-hover:text-[#32A88D] transition-colors duration-200 text-start">
                             {displayName}
                           </h3>
-                          <span className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+                          <span className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500 mt-0.5">
                             <Clock className="w-3 h-3" />
                             {formatLocalizedDate(request.created_at, locale)}
                           </span>
                         </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          {getTypeIcon(request.type)}
-                          <div className="scale-90 sm:scale-100">
-                            {getStatusBadge(request.status, getStatusLabel)}
-                          </div>
-                        </div>
                       </div>
 
-                      <div className="mt-1 ps-[56px] sm:ps-[60px]">
+                      <div className="mt-1 flex items-center justify-between gap-2 ps-[56px] sm:ps-[60px]">
                         <Link
                           href={`/profile/consultations/${request.type}/${request.id}`}
                           className="inline-flex min-h-11 items-center py-2 text-xs font-medium text-primary hover:underline"
@@ -227,6 +220,11 @@ export default function ConsultationList({
                         >
                           {t("viewFinancialDetails")}
                         </Link>
+
+                        <div className="flex shrink-0 items-center gap-1">
+                          {getTypeIcon(request.type)}
+                          {getStatusBadge(request.status, getStatusLabel)}
+                        </div>
                       </div>
                     </div>
                   );

@@ -1,7 +1,6 @@
 import { toast } from "sonner";
 import type { Notification } from "@/store/notificationStore";
 import { createAccountStatusNotification } from "@/utils/notificationFactory";
-import { logger } from "@/utils/logger";
 
 interface AccountStatusEvent {
   status: string;
@@ -13,7 +12,6 @@ interface SubscribeAccountEventsParams {
   accountChannel: {
     listen: (event: string, callback: (payload: AccountStatusEvent) => void) => void;
     subscribed: (callback: () => void) => void;
-    error: (callback: (error: unknown) => void) => void;
   };
   userId: number | string;
   addNotification: (notification: Notification) => void;
@@ -21,7 +19,8 @@ interface SubscribeAccountEventsParams {
     approval_status: string;
     user: Record<string, unknown>;
   }) => Promise<unknown>;
-  sessionUser: Record<string, unknown> | undefined;
+  /** Read when an event arrives, so the current user is merged, not a stale one. */
+  getSessionUser: () => object | undefined;
   /** Translator scoped to the "accountStatus" message namespace. */
   t: (key: string) => string;
   instanceId?: string;
@@ -38,7 +37,7 @@ export const subscribeAccountEvents = ({
   accountChannel,
   addNotification,
   updateSession,
-  sessionUser,
+  getSessionUser,
   t,
 }: SubscribeAccountEventsParams): void => {
 
@@ -68,13 +67,9 @@ export const subscribeAccountEvents = ({
     await updateSession({
       approval_status: event.status,
       user: {
-        ...(sessionUser || {}),
+        ...(getSessionUser() || {}),
         approval_status: event.status,
       },
     });
-  });
-
-  accountChannel.error(() => {
-    logger.error("Account channel subscription error");
   });
 };

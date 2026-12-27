@@ -1,6 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { EmptyState } from "@/shared/ui/components/EmptyState";
+import { ErrorState } from "@/shared/ui/components/states/ErrorState";
 import BookingHeader from "./components/BookingHeader/BookingHeader";
 import ProviderInfoCard from "./components/ProviderInfoCard/ProviderInfoCard";
 import DateTimeSelector from "./components/DateTimeSelector/DateTimeSelector";
@@ -16,6 +20,9 @@ interface BookingPageProps {
 
 export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
   const logic = useBookingLogic({ doctorId, patientId });
+  const router = useRouter();
+  const tProfile = useTranslations("specialists.publicProfile");
+  const tAccount = useTranslations("accountPending");
 
   const isGuest = logic.sessionStatus === "unauthenticated";
 
@@ -26,6 +33,21 @@ export default function BookingPage({ doctorId, patientId }: BookingPageProps) {
     (!isGuest && (logic.isPageLoading || logic.isLoadingProvider))
   )
     return <BookingPageSkeleton />;
+
+  if (logic.isProviderNotFound)
+    return (
+      <EmptyState
+        type="error"
+        title={tProfile("errorTitle")}
+        description={tProfile("notFoundDesc")}
+        actionText={tAccount("goToSpecialists")}
+        onAction={() => router.push("/specialists")}
+      />
+    );
+
+  // Guests keep the login prompt when the request merely failed.
+  if (!isGuest && logic.isProviderLoadFailed)
+    return <ErrorState onRetry={() => void logic.refetchProvider()} />;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50/50 to-white py-4 sm:py-6 md:py-8 px-3 sm:px-4 md:px-6 lg:px-12 xl:px-16">

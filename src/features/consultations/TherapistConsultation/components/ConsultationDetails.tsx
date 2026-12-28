@@ -322,8 +322,8 @@ const shouldShowZoomButton = () => {
   );
 
   return (
-    <div className={`lg:col-span-2 ${isMobile ? "block" : "block"}`}>
-      <Card className="rounded-none border-0 bg-white shadow-none h-full flex flex-col md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:border md:border-gray-200 md:rounded-2xl md:shadow-lg">
+    <div className="block lg:col-span-2 md:min-h-0">
+      <Card className="rounded-none border-0 bg-white shadow-none h-full flex flex-col md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:border md:border-gray-200 md:rounded-2xl md:shadow-lg md:min-h-0 md:overflow-hidden">
         <CardHeader className="pb-3 border-b border-gray-100 md:border-gray-200 md:bg-gradient-to-r md:from-gray-50 md:to-white md:rounded-t-2xl">
           {/* App bar — mobile only */}
           <div className="flex items-center gap-1 md:hidden">
@@ -385,7 +385,7 @@ const shouldShowZoomButton = () => {
           </div>
         </CardHeader>
 
-        <CardContent className="flex-1 p-0">
+        <CardContent className="flex-1 p-0 scrollbar-thin md:min-h-0 md:overflow-y-auto">
           {renderDetailsContent()}
         </CardContent>
       </Card>

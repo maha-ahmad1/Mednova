@@ -74,10 +74,10 @@ export default function ConsultationList({
   return (
     <div
       className={`lg:col-span-1 ${
-        isMobile && selectedRequest ? "hidden" : "block"
+        isMobile && selectedRequest ? "hidden" : "block md:flex md:min-h-0 md:flex-col"
       }`}
     >
-      <Card className="rounded-none border-0 bg-white shadow-none md:rounded-2xl md:border md:border-gray-200 md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:shadow-lg">
+      <Card className="rounded-none border-0 bg-white shadow-none md:rounded-2xl md:border md:border-gray-200 md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:shadow-lg md:min-h-0 md:flex-1 md:overflow-hidden">
         <CardHeader className="px-4 pt-3 pb-0 border-b-0 md:px-6 md:pt-6 md:pb-4 md:border-b md:border-gray-100">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
@@ -152,8 +152,8 @@ export default function ConsultationList({
           </Tabs>
         </div>
 
-        <CardContent className="p-0">
-          <div className="scrollbar-thin max-h-none overflow-visible px-4 pb-4 md:max-h-[500px] md:overflow-y-auto md:px-0 md:pb-0 lg:max-h-[600px]">
+        <CardContent className="p-0 md:min-h-0 md:flex-1">
+          <div className="scrollbar-thin max-h-none overflow-visible px-4 pb-4 md:h-full md:overflow-y-auto md:px-0 md:pb-0">
             {uniqueRequests.length === 0 ? (
               <div className="text-center py-8 sm:py-12">
                 <MessageCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />

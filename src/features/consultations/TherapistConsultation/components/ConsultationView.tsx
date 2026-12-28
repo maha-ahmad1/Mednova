@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { useSession } from "next-auth/react";
 import { useConsultationStore } from "@/store/consultationStore";
 import { useEchoNotifications } from '@/hooks/useEchoNotifications';
 import { TimeZoneService } from "@/utils/timezoneService";
+import { useViewportOffset } from "../../hooks/useViewportOffset";
 
 interface ConsultationViewProps {
   userType?: UserType;
@@ -42,6 +43,7 @@ export default function ConsultationView({}: ConsultationViewProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   const { data: session } = useSession();
+  const { ref: gridRef, offset: viewportOffset } = useViewportOffset();
 
   useEffect(() => {
     const userTimezone = TimeZoneService.detectUserTimeZone();
@@ -114,7 +116,12 @@ export default function ConsultationView({}: ConsultationViewProps) {
   return (
    <div className="w-full bg-white md:bg-gray-50 md:py-6 md:px-4 lg:pb-6 lg:pt-8">
   <div className="max-w-7xl mx-auto">
-    <div className="grid grid-cols-1 mx-auto max-w-5xl w-full gap-0 md:gap-4 lg:grid-cols-3 sm:gap-6 lg:gap-8">
+    {/* From md up the row is as tall as the viewport allows and its cards scroll inside. */}
+    <div
+      ref={gridRef}
+      style={{ "--viewport-offset": `${viewportOffset ?? 0}px` } as CSSProperties}
+      className="grid grid-cols-1 mx-auto max-w-5xl w-full gap-0 md:h-[calc(100dvh-var(--viewport-offset))] md:min-h-[400px] md:grid-rows-[minmax(0,1fr)] md:gap-4 lg:grid-cols-3 sm:gap-6 lg:gap-8"
+    >
       {isMobile ? (
         selectedRequest ? (
           <ConsultationDetails
@@ -153,8 +160,8 @@ export default function ConsultationView({}: ConsultationViewProps) {
               onRequestUpdate={handleRequestUpdate}
             />
           ) : (
-            <div className="lg:col-span-2">
-              <Card className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-lg h-full flex items-center justify-center min-h-[400px] sm:min-h-[500px]">
+            <div className="lg:col-span-2 md:min-h-0">
+              <Card className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-lg h-full flex items-center justify-center min-h-[400px] sm:min-h-[500px] md:min-h-0 md:overflow-y-auto scrollbar-thin">
                 <CardContent className="text-center py-8 sm:py-12 px-4 sm:px-6">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-[#32A88D]/10 to-[#32A88D]/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
                     <MessageCircle className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-[#32A88D]" />

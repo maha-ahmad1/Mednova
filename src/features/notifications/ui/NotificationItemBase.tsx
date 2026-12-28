@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import {
   buildKawaderText,
@@ -14,6 +15,22 @@ import { Button } from "@/components/ui/button";
 import type { Notification } from "../types";
 import { getTypeConfig } from "../config/notificationTypeConfig";
 import { resolveNotificationAction } from "../utils/resolveNotificationAction";
+import {
+  getConsultationStatusText,
+  getConsultationViewerRole,
+  getOtherPartyName,
+} from "../utils/consultationStatusText";
+
+// Types whose body is a status change. Reminders, review windows and settlements keep their own text.
+const STATUS_CHANGE_TYPES = new Set([
+  "consultation_accepted",
+  "consultation_active",
+  "consultation_completed",
+  "consultation_cancelled",
+  "consultation_cancelled_by_consultant",
+  "consultation_cancelled_by_patient",
+  "consultation_updated",
+]);
 
 export interface NotificationItemBaseProps {
   notification: Notification;
@@ -36,15 +53,28 @@ export function NotificationItemBase({
   const config = getTypeConfig(type);
   const Icon = config.icon;
   const action = resolveNotificationAction(notification);
-  const patientName =
-    typeof (data as Record<string, unknown>).patient_name === "string"
-      ? (data as Record<string, unknown>).patient_name as string
-      : undefined;
+  const { data: session } = useSession();
+  const viewerRole = getConsultationViewerRole(session?.role);
+  const payloadData = data as Record<string, unknown>;
+  // Consultation rows show the other party, never the viewer's own name.
+  const shownName =
+    type.startsWith("consultation_") && viewerRole
+      ? getOtherPartyName(payloadData, viewerRole)
+      : typeof payloadData.patient_name === "string"
+        ? payloadData.patient_name
+        : undefined;
 
   // The stored message follows the account locale at send time, not the current UI language,
   // so Kawader text is built from the type; `data.message` is only the unknown-type fallback.
   const body = (() => {
-    if (!isKawaderNotificationType(type)) return message;
+    if (!isKawaderNotificationType(type)) {
+      const statusText = STATUS_CHANGE_TYPES.has(type)
+        ? getConsultationStatusText(payloadData, viewerRole, (key, values) =>
+            t(key as Parameters<typeof t>[0], values),
+          )
+        : null;
+      return statusText ?? message;
+    }
     const payload = data as Record<string, unknown>;
     return buildKawaderText(tKawader as unknown as KawaderTranslator, {
       referenceCode: typeof payload.reference_code === "string" ? payload.reference_code : undefined,
@@ -97,10 +127,10 @@ export function NotificationItemBase({
 
         <p className="text-sm text-muted-foreground line-clamp-2">{body}</p>
 
-        {patientName && (
+        {shownName && (
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <User className="h-3 w-3" />
-            {patientName}
+            {shownName}
           </div>
         )}
 

@@ -2283,6 +2283,24 @@
       "alert": "Alert",
       "kawader": "Home care request",
       "unknown": "Notification"
+    },
+    "consultationStatus": {
+      "accepted": {
+        "patient": "Your consultation request with {name} has been accepted",
+        "consultant": "The consultation request from {name} has been accepted"
+      },
+      "active": {
+        "patient": "Your consultation with {name} has started",
+        "consultant": "The consultation with {name} has started"
+      },
+      "completed": {
+        "patient": "Your consultation with {name} is completed",
+        "consultant": "The consultation with {name} is completed"
+      },
+      "cancelled": {
+        "patient": "Your consultation with {name} has been cancelled",
+        "consultant": "The consultation with {name} has been cancelled"
+      }
     }
   },
   "smartDevices": {

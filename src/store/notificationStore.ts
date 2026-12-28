@@ -79,7 +79,11 @@ const normalize = (value: unknown): string =>
 const getNotificationDedupKey = (notification: Notification): string => {
   const payload = notification.data as Record<string, unknown>;
   const consultationId = payload?.consultation_id;
-  const type = normalize(notification.type);
+  // The live event cannot tell who cancelled, the API copy can: same fingerprint.
+  const type = normalize(notification.type).replace(
+    /^consultation_cancelled_by_(consultant|patient)$/,
+    "consultation_cancelled",
+  );
   const message = normalize(notification.message).slice(0, 80);
 
   if (typeof consultationId === "number") {

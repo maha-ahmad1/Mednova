@@ -2283,6 +2283,24 @@
       "alert": "تنبيه",
       "kawader": "طلب رعاية منزلية",
       "unknown": "إشعار"
+    },
+    "consultationStatus": {
+      "accepted": {
+        "patient": "تم قبول طلب استشارتك مع {name}",
+        "consultant": "تم قبول طلب استشارة {name}"
+      },
+      "active": {
+        "patient": "بدأت استشارتك مع {name}",
+        "consultant": "بدأت الاستشارة مع {name}"
+      },
+      "completed": {
+        "patient": "اكتملت استشارتك مع {name}",
+        "consultant": "اكتملت الاستشارة مع {name}"
+      },
+      "cancelled": {
+        "patient": "تم إلغاء استشارتك مع {name}",
+        "consultant": "تم إلغاء الاستشارة مع {name}"
+      }
     }
   },
   "smartDevices": {

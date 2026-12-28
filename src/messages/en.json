@@ -1618,20 +1618,22 @@
         "openChat": "Open chat",
         "reviewZoom": "View session",
         "reviewChat": "Open chat to review session",
-        "waitingForAccept": {
-          "titlePatient": "Payment confirmed — waiting for specialist to accept",
-          "descPatient": "Your payment was received. You'll be able to start the session once the specialist accepts your request.",
-          "titleConsultant": "Paid request awaiting your approval",
-          "descConsultant": "The patient has completed payment and funds are held by the platform. You can accept the request from the consultation requests page."
-        },
         "comingSoon": "Coming soon"
       },
       "banners": {
-        "held": {
-          "titlePatient": "Payment confirmed — your consultation is booked",
-          "titleConsultant": "Payment confirmed — request awaiting action",
+        "heldPending": {
+          "titlePatient": "Payment completed — waiting for the specialist to accept",
+          "titleConsultant": "Request paid — waiting for your approval",
           "descPatient": "Your payment is held by the platform until the session is completed.",
-          "descConsultant": "The amount is held by the platform and will be transferred to you after the session is completed, unless a dispute is opened."
+          "descConsultant": "The amount is held by the platform until the session is completed."
+        },
+        "heldAccepted": {
+          "titlePatient": "Your request was accepted — your payment is held until the session is completed",
+          "titleConsultant": "Request accepted — the amount is held until the session is completed",
+          "descConsultant": "It will be transferred to you after the session is completed, unless a dispute is opened."
+        },
+        "heldOther": {
+          "title": "The amount is held by the platform"
         },
         "reviewWindow": {
           "title": "Review period in progress",

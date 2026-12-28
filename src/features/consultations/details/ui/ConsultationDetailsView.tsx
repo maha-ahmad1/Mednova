@@ -105,6 +105,7 @@ export default function ConsultationDetailsView({
 
         <FinancialStatusBanner
           status={financialStatus}
+          consultationStatus={details.data.status}
           financial={details.financial}
           reviewDeadline={details.data.review_deadline}
           releasedAt={details.data.released_at}
@@ -120,7 +121,6 @@ export default function ConsultationDetailsView({
           consultationType={details.type}
           financialStatus={financialStatus}
           status={details.data.status}
-          financial={details.financial}
           videoRoomLink={details.data.video_room_link}
         />
       </div>

@@ -8,7 +8,7 @@ import {
   type ConsultationEvent,
 } from "@/services/consultations/consultationFactory";
 import type { ConsultationRequest } from "@/types/consultation";
-import { createVideoLinkRefresher } from "./refreshVideoRoomLink";
+import { createVideoLinkRefresher, isDetailKeyOf } from "./refreshVideoRoomLink";
 import { getConsultationStatusText } from "@/features/notifications/utils/consultationStatusText";
 
 interface SubscribeConsultationEventsParams {
@@ -72,7 +72,7 @@ const getConsultationNotificationMeta = (
 
 type HandlerParams = Omit<
   SubscribeConsultationEventsParams,
-  "channel" | "setSubscribed" | "queryClient"
+  "channel" | "setSubscribed"
 > & {
   videoLinkRefresher: ReturnType<typeof createVideoLinkRefresher>;
 };
@@ -103,6 +103,11 @@ const handleConsultationEvent = (event: ConsultationEvent, params: HandlerParams
   }
 
   const notificationMeta = getConsultationNotificationMeta(event.status);
+  // An open details page of this consultation shows the old status until it refetches.
+  params.queryClient.invalidateQueries({
+    predicate: (query) => isDetailKeyOf(query.queryKey, event.id),
+  });
+
   const statusText = getConsultationStatusText(
     { ...event },
     params.channelName.startsWith("patient.") ? "patient" : "consultant",
@@ -141,6 +146,7 @@ export const subscribeConsultationEvents = (
   });
 
   const baseParams: HandlerParams = {
+    queryClient: params.queryClient,
     requestsRef: params.requestsRef,
     addRequest: params.addRequest,
     updateRequest: params.updateRequest,

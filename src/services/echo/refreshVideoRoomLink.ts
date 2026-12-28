@@ -8,7 +8,7 @@ const RETRY_DELAYS_MS = [5_000, 15_000, 40_000];
 const LIST_KEY = ["consultations"] as const;
 
 // Detail key is ["consultation", "details", id, type] and `id` is the route string.
-const isDetailKeyOf = (key: readonly unknown[], id: number) =>
+export const isDetailKeyOf = (key: readonly unknown[], id: number) =>
   key[0] === "consultation" && key[1] === "details" && String(key[2]) === String(id);
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>

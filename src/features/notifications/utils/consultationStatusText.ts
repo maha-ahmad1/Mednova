@@ -22,13 +22,20 @@ export const getOtherPartyName = (
   return typeof name === "string" && name.trim() ? name : undefined;
 };
 
+// Stored notifications from the API carry no status, so their type stands in for it.
+const getStatusFromType = (type: string | undefined): string | undefined => {
+  if (type?.startsWith("consultation_cancelled")) return "cancelled";
+  return type?.replace(/^consultation_/, "");
+};
+
 /** `t` is bound to the `notifications` namespace. */
 export const getConsultationStatusText = (
   data: Record<string, unknown>,
   role: ConsultationViewerRole | undefined,
   t: (key: string, values: { name: string }) => string,
+  type?: string,
 ): string | null => {
-  const { status } = data;
+  const status = data.status || getStatusFromType(type);
   if (!role || typeof status !== "string" || !STATUSES_WITH_TEXT.includes(status)) return null;
   const name = getOtherPartyName(data, role);
   return name ? t(`consultationStatus.${status}.${role}`, { name }) : null;

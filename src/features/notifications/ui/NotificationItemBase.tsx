@@ -21,7 +21,8 @@ import {
   getOtherPartyName,
 } from "../utils/consultationStatusText";
 
-// Types whose body is a status change. Reminders, review windows and settlements keep their own text.
+// Types whose body is a status change. Reminders, review windows and settlements keep their own text,
+// and so does consultation_cancelled_by_system: its backend message gives the reason.
 const STATUS_CHANGE_TYPES = new Set([
   "consultation_accepted",
   "consultation_active",
@@ -69,8 +70,11 @@ export function NotificationItemBase({
   const body = (() => {
     if (!isKawaderNotificationType(type)) {
       const statusText = STATUS_CHANGE_TYPES.has(type)
-        ? getConsultationStatusText(payloadData, viewerRole, (key, values) =>
-            t(key as Parameters<typeof t>[0], values),
+        ? getConsultationStatusText(
+            payloadData,
+            viewerRole,
+            (key, values) => t(key as Parameters<typeof t>[0], values),
+            type,
           )
         : null;
       return statusText ?? message;

@@ -17,8 +17,8 @@ import {
 } from "@/features/consultations/utils/consultation-helpers";
 import { cn } from "@/lib/utils";
 
-// Search is hidden for now; set to true to bring it back.
-const SHOW_CONSULTATION_SEARCH: boolean = false;
+// Set to false to hide the search box and ignore its term.
+const SHOW_CONSULTATION_SEARCH: boolean = true;
 
 interface ConsultationListProps {
   requests: ConsultationRequest[];

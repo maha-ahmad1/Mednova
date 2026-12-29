@@ -53,7 +53,7 @@ export default function ConsultationHeader({
           {party.full_name}
         </h1>
       </div>
-      <div className="flex items-center gap-2 ps-1 md:hidden">
+      <div className="flex flex-wrap items-center gap-2 ps-1 md:hidden">
         {getStatusBadge(details.data.status, getStatusLabel)}
         <Badge variant="secondary" className="bg-primary/10 text-primary">
           {t(typeBadgeKey)}

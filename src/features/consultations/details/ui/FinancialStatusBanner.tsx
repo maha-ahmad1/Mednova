@@ -182,7 +182,7 @@ export default function FinancialStatusBanner({
   );
 
   return (
-    <Card className={cn("overflow-hidden border shadow-md", config.border)}>
+    <Card className={cn("overflow-hidden border shadow-md max-md:py-0 max-md:shadow-none", config.border)}>
       <CardContent
         className={cn("bg-gradient-to-r p-0", config.bg)}
       >

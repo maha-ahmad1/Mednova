@@ -313,21 +313,21 @@ const shouldShowZoomButton = () => {
               {t("title")}
             </h1>
           </div>
-          <div className="flex items-center gap-2 ps-1 md:hidden">
+          <div className="flex flex-wrap items-center gap-2 ps-1 md:hidden">
             {getStatusBadge(displayRequest.status, getStatusLabel)}
             <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
               {getTypeIcon(displayRequest.type)}
               {displayRequest.type === "chat" ? t("typeChat") : t("typeVideo")}
             </span>
             {appointmentInfo && (
-              <span className="text-xs text-gray-500 truncate">
+              <span className="text-xs text-gray-500">
                 {appointmentInfo.dayName} {appointmentInfo.date} • {appointmentInfo.time}
               </span>
             )}
           </div>
 
           {/* Header row — md and up (unchanged design) */}
-          <div className="hidden items-center justify-between md:flex">
+          <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"

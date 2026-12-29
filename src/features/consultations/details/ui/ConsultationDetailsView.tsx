@@ -95,9 +95,9 @@ export default function ConsultationDetailsView({
     <>
       <BreadcrumbNav currentPage={t("header.breadcrumb")} />
 
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <Card className="border-0 shadow-xl">
-          <CardContent className="space-y-6 p-6">
+      <div className="mx-auto max-w-3xl space-y-5 md:space-y-6 md:px-4 md:py-8">
+        <Card className="border-0 shadow-xl max-md:rounded-none max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+          <CardContent className="space-y-5 p-0 md:space-y-6 md:p-6">
             <ConsultationHeader details={details} financial={details.financial} />
             <AppointmentInfoCard details={details} />
           </CardContent>

@@ -19,12 +19,12 @@ export default function CostSummaryCard({ financial }: CostSummaryCardProps) {
 
   if (isPatientFinancial(financial)) {
     return (
-      <Card className="border-0 shadow-xl">
-        <CardContent className="space-y-4 p-6">
+      <Card className="border-0 shadow-xl max-md:rounded-none max-md:border-t max-md:border-gray-200 max-md:bg-transparent max-md:py-0 max-md:pt-5 max-md:shadow-none">
+        <CardContent className="space-y-3 p-0 md:space-y-4 md:p-6">
           <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
             {t("title")}
           </p>
-          <div className="rounded-xl border border-border/40 bg-card/30 p-4">
+          <div className="md:rounded-xl md:border md:border-border/40 md:bg-card/30 md:p-4">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
@@ -61,12 +61,12 @@ export default function CostSummaryCard({ financial }: CostSummaryCardProps) {
 
   if (isConsultantFinancial(financial)) {
     return (
-      <Card className="border-0 shadow-xl">
-        <CardContent className="space-y-4 p-6">
+      <Card className="border-0 shadow-xl max-md:rounded-none max-md:border-t max-md:border-gray-200 max-md:bg-transparent max-md:py-0 max-md:pt-5 max-md:shadow-none">
+        <CardContent className="space-y-3 p-0 md:space-y-4 md:p-6">
           <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
             {t("title")}
           </p>
-          <div className="rounded-xl border border-border/40 bg-card/30 p-4">
+          <div className="md:rounded-xl md:border md:border-border/40 md:bg-card/30 md:p-4">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">

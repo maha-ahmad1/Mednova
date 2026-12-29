@@ -1,9 +1,26 @@
 import { useFetcher } from "@/hooks/useFetcher";
+import { useUserTimeZone } from "@/hooks/useUserTimeZone";
 import type { ConsultationDetails } from "@/features/payment/types";
 
-export function useConsultationDetails(id: string, type: "video" | "chat") {
-  return useFetcher<ConsultationDetails>(
-    ["consultation", "details", id, type],
-    `/api/consultation-request/consultant/${id}/${type}`,
+/**
+ * The only reader of the consultation details endpoint. The 'consultant' URL segment is a
+ * backend naming quirk: the response shape depends on the token (patient or consultant).
+ * `scope` keeps each page's cache entry separate.
+ */
+export function useConsultationDetails(
+  id: string | null,
+  type: "video" | "chat" | null,
+  scope: "details" | "payment" | "payment-success" = "details",
+) {
+  const timeZone = useUserTimeZone();
+  const endpoint = id && type ? `/api/consultation-request/consultant/${id}/${type}` : null;
+
+  const { data, isLoading, error } = useFetcher<ConsultationDetails, { current_time_zone: string }>(
+    ["consultation", scope, id, type],
+    endpoint,
+    { enabled: !!timeZone, params: { current_time_zone: timeZone } },
   );
+
+  // A disabled query does not report loading, which would flash the "not found" state.
+  return { data, error, isLoading: isLoading || (!!endpoint && !timeZone) };
 }

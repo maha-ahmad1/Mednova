@@ -1,7 +1,8 @@
 "use client";
 
 import type React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
 import type { ConsultationRequest } from "@/types/consultation";
 import {
   User,
@@ -24,32 +25,6 @@ import { Link } from "@/i18n/navigation";
 import { getStatusBadge, getTypeIcon } from "@/features/consultations/utils/consultation-helpers";
 import MeasurementSection from "@/features/measurements/ui/MeasurementSection";
 
-// Formats the appointment day/time using the caller's translated day names
-const formatAppointmentDateTime = (
-  request: ConsultationRequest,
-  getDayLabel: (day: string) => string,
-) => {
-  if (request.data?.appointment) {
-    const appointment = request.data.appointment;
-    const localizedDay = getDayLabel(appointment.requested_day);
-
-    let timeDisplay = appointment.requested_time;
-    if (appointment.requested_time) {
-      const timeParts = appointment.requested_time.split(':');
-      if (timeParts.length >= 2) {
-        timeDisplay = `${timeParts[0]}:${timeParts[1]}`;
-      }
-    }
-
-    return {
-      fullDate: `${localizedDay} ${timeDisplay}`,
-      day: localizedDay,
-      time: timeDisplay,
-    };
-  }
-  return null;
-};
-
 interface ConsultationDetailsProps {
   request: ConsultationRequest;
   onBackToList: () => void;
@@ -64,13 +39,9 @@ export default function ConsultationDetails({
   userRole,
 }: ConsultationDetailsProps) {
   const t = useTranslations("consultations.panel");
-  const tDays = useTranslations("consultations.panel.days");
+  const locale = useLocale();
   const tStatus = useTranslations("consultations.status");
   const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
-  const getDayLabel = (day: string) => {
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    return days.includes(day) ? tDays(day as (typeof days)[number]) : day;
-  };
   // ✅ احصل على أحدث نسخة من الـ store
   const { requests } = useConsultationStore();
   const storeRequest = requests.find((r) => r.id === initialRequest.id);
@@ -82,7 +53,10 @@ export default function ConsultationDetails({
   const consultant = displayRequest.data.consultant;
 
   // ✅ معلومات تاريخ الحجز
-  const appointmentInfo = formatAppointmentDateTime(displayRequest, getDayLabel);
+  const appointmentInfo = formatAppointmentTime(
+    displayRequest.data.appointment?.requested_time,
+    locale,
+  );
 
 
   // ✅ ✅ ✅ **الجزء الأهم:** اكتشاف إذا كان الرابط من البوشر
@@ -271,7 +245,9 @@ const shouldShowZoomButton = () => {
             label={t("bookingDateLabel")}
             value={
               <div className="flex flex-wrap items-center gap-2">
-                <span>{appointmentInfo.day}</span>
+                <span>
+                  {appointmentInfo.dayName} {appointmentInfo.date}
+                </span>
                 {/* Time shown as a distinct badge, not baked into the day string, to avoid duplicating it */}
                 <Badge
                   variant="outline"
@@ -345,7 +321,7 @@ const shouldShowZoomButton = () => {
             </span>
             {appointmentInfo && (
               <span className="text-xs text-gray-500 truncate">
-                {appointmentInfo.day} • {appointmentInfo.time}
+                {appointmentInfo.dayName} {appointmentInfo.date} • {appointmentInfo.time}
               </span>
             )}
           </div>
@@ -370,7 +346,7 @@ const shouldShowZoomButton = () => {
             <div className="flex items-center gap-1 sm:gap-2">
               {appointmentInfo && (
                 <span className="text-xs sm:text-sm text-gray-500 me-1">
-                  {appointmentInfo.day} • {appointmentInfo.time}
+                  {appointmentInfo.dayName} {appointmentInfo.date} • {appointmentInfo.time}
                 </span>
               )}
               {getTypeIcon(displayRequest.type)}

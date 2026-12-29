@@ -5,8 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import Image from "next/image";
 import { useNavigationLoader } from "@/hooks/useNavigationLoader";
 import { LoadingButton } from "@/shared/ui/LoadingButton";
-import { format } from "date-fns";
-import { ar, enUS } from "date-fns/locale";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
 import { Calendar, CheckCircle2, Home, Stethoscope } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -28,7 +27,6 @@ export function PaymentSuccessScreen({
   const t = useTranslations("payment");
   const { push, isNavigating } = useNavigationLoader();
   const locale = useLocale();
-  const dateLocale = locale === "ar" ? ar : enUS;
   const [count, setCount] = useState(5);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -66,17 +64,13 @@ export function PaymentSuccessScreen({
     ? details.financial
     : null;
 
-  let appointmentDisplay: string | null = null;
-  if (consultationType === "video") {
-    const isoStr = details.data.appointment.requested_time.replace(" ", "T");
-    const dt = new Date(isoStr);
-    if (!isNaN(dt.getTime())) {
-      const dayName = format(dt, "EEEE", { locale: dateLocale });
-      const fullDate = format(dt, "d MMMM yyyy", { locale: dateLocale });
-      const time = format(dt, "HH:mm");
-      appointmentDisplay = `${dayName} ${fullDate} — ${time}`;
-    }
-  }
+  const appointment =
+    consultationType === "video"
+      ? formatAppointmentTime(details.data.appointment.requested_time, locale)
+      : null;
+  const appointmentDisplay = appointment
+    ? `${appointment.dayName} ${appointment.date} — ${appointment.time}`
+    : null;
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-primary/5 px-4 py-8">

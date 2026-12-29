@@ -11,9 +11,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/shared/ui/components/Navbar/Navbar";
 import BreadcrumbNav from "@/shared/ui/components/BreadcrumbNav";
 import { useCreatePaymentLink } from "@/features/payment/hooks/useCreatePaymentLink";
-import { useFetcher } from "@/hooks/useFetcher";
+import { useConsultationDetails } from "@/features/consultations/details/hooks/useConsultationDetails";
 import {
-  type ConsultationDetails,
   isPaid as isPaidStatus,
   isPatientFinancial,
 } from "@/features/payment/types";
@@ -26,19 +25,11 @@ export default function PaymentPageView() {
   const consultationId = searchParams.get("consultation_id");
   const type = searchParams.get("type") as "video" | "chat" | null;
 
-  const endpoint =
-    consultationId && type
-      ? `/api/consultation-request/consultant/${consultationId}/${type}`
-      : null;
-
   const {
     data: details,
     isLoading,
     error,
-  } = useFetcher<ConsultationDetails>(
-    ["consultation", "payment", consultationId, type],
-    endpoint,
-  );
+  } = useConsultationDetails(consultationId, type, "payment");
 
   const createPaymentLinkMutation = useCreatePaymentLink();
 

@@ -1,11 +1,10 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { format } from "date-fns";
-import { ar, enUS } from "date-fns/locale";
 import { Calendar, Clock, Video, MapPin, MessageCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ConsultationDetails } from "@/features/payment/types";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
 
 interface AppointmentInfoCardProps {
   details: ConsultationDetails;
@@ -16,7 +15,6 @@ export default function AppointmentInfoCard({
 }: AppointmentInfoCardProps) {
   const t = useTranslations("consultations.details.appointment");
   const locale = useLocale();
-  const dateLocale = locale === "ar" ? ar : enUS;
 
   if (details.type === "chat") {
     return (
@@ -41,17 +39,10 @@ export default function AppointmentInfoCard({
     );
   }
 
-  const isoStr = details.data.appointment.requested_time.replace(" ", "T");
-  const dt = new Date(isoStr);
-  const isValidDate = !isNaN(dt.getTime());
-
-  const dayName = isValidDate
-    ? format(dt, "EEEE", { locale: dateLocale })
-    : "—";
-  const fullDate = isValidDate
-    ? format(dt, "d MMMM yyyy", { locale: dateLocale })
-    : "—";
-  const time = isValidDate ? format(dt, "HH:mm") : "—";
+  const appointment = formatAppointmentTime(
+    details.data.appointment.requested_time,
+    locale,
+  );
 
   return (
     <Card className="border-0 shadow-xl">
@@ -69,7 +60,7 @@ export default function AppointmentInfoCard({
                 {t("date")}
               </p>
               <p className="text-sm font-semibold">
-                {dayName} {fullDate}
+                {appointment ? `${appointment.dayName} ${appointment.date}` : "—"}
               </p>
             </div>
           </div>
@@ -82,7 +73,7 @@ export default function AppointmentInfoCard({
               <p className="text-[11px] font-medium uppercase text-muted-foreground">
                 {t("time")}
               </p>
-              <p className="text-sm font-semibold">{time}</p>
+              <p className="text-sm font-semibold">{appointment?.time ?? "—"}</p>
             </div>
           </div>
 

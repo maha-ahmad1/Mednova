@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { ConsultationRequest } from "@/types/consultation";
 import RejectDialog from "./RejectDialog";
+import { parseAppointmentTime } from "../../utils/appointmentTime";
 import { useConsultationRequestActions } from "../../hooks/useConsultationRequestActions";
 import { useConsultationStore } from "@/store/consultationStore";
 
@@ -41,14 +42,11 @@ export default function ConsultationActions({
     );
   };
 
-  // Reuses the same "requested_time" appointment field parsed the same way as
-  // AppointmentInfoCard/ConsultationDetails (space-separated datetime -> ISO).
   const requestedTime = latestRequest.data.appointment?.requested_time;
-  const appointmentTimestamp = useMemo(() => {
-    if (!requestedTime) return null;
-    const parsed = new Date(requestedTime.replace(" ", "T")).getTime();
-    return Number.isNaN(parsed) ? null : parsed;
-  }, [requestedTime]);
+  const appointmentTimestamp = useMemo(
+    () => parseAppointmentTime(requestedTime)?.getTime() ?? null,
+    [requestedTime],
+  );
 
   // Fails open (joinable) when there's no appointment time to check against,
   // matching the previous behavior of not time-gating the button at all.

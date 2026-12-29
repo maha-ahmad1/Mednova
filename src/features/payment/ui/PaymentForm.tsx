@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
 import {
   Calendar,
   CheckCircle2,
@@ -39,6 +40,11 @@ export function PaymentForm({
   onStartPayment,
 }: PaymentFormProps) {
   const t = useTranslations("payment");
+  const locale = useLocale();
+  const appointment =
+    details.type === "video"
+      ? formatAppointmentTime(details.data.appointment.requested_time, locale)
+      : null;
 
   const amount = financial.consultation_price;
   const platformFee = financial.gateway_commission_amount;
@@ -103,8 +109,6 @@ export function PaymentForm({
             {details.type === "video" ? (
               <div className="space-y-3">
                 <StepIndicator step={2} label={t("step2VideoLabel")} />
-                {/* TODO: replace with i18n key (t(`days.${day}`)) once day keys are
-                    added in a later phase. Current Arabic users will see "Friday" not "الجمعة". */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/30 p-3">
                     <div className="rounded-full bg-primary/10 p-2">
@@ -115,10 +119,7 @@ export function PaymentForm({
                         {t("date")}
                       </p>
                       <p className="text-sm font-semibold">
-                        {details.data.appointment.requested_day
-                          .charAt(0)
-                          .toUpperCase() +
-                          details.data.appointment.requested_day.slice(1)}
+                        {appointment ? `${appointment.dayName} ${appointment.date}` : "—"}
                       </p>
                     </div>
                   </div>
@@ -131,7 +132,7 @@ export function PaymentForm({
                         {t("time")}
                       </p>
                       <p className="text-sm font-semibold">
-                        {details.data.appointment.requested_time}
+                        {appointment?.time ?? "—"}
                       </p>
                     </div>
                   </div>

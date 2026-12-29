@@ -10,10 +10,9 @@ import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/shared/ui/components/Navbar/Navbar";
-import { useFetcher } from "@/hooks/useFetcher";
+import { useConsultationDetails } from "@/features/consultations/details/hooks/useConsultationDetails";
 import { usePaymentStatus } from "@/features/payment/hooks/usePaymentStatus";
 import {
-  type ConsultationDetails,
   type PaymentStatusType,
   isPaid as isPaidStatus,
 } from "@/features/payment/types";
@@ -30,16 +29,11 @@ export default function PaymentSuccessPageView() {
 
   const queryKey = ["consultation", "payment-success", consultationId, type];
 
-  const endpoint =
-    consultationId && type
-      ? `/api/consultation-request/consultant/${consultationId}/${type}`
-      : null;
-
   const {
     data: details,
     isLoading,
     error,
-  } = useFetcher<ConsultationDetails>(queryKey, endpoint);
+  } = useConsultationDetails(consultationId, type, "payment-success");
 
   const { data: paymentStatusData, isLoading: isCheckingStatus } =
     usePaymentStatus({

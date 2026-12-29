@@ -176,17 +176,3 @@ export interface ConsultationDetails {
   created_at: string;
   updated_at: string;
 }
-
-// ── Response envelope ─────────────────────────────────────────
-
-/** Matches the ApiEnvelope shape used across the project (no cross-feature import). */
-type ApiEnvelope<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-  pagination?: unknown;
-  status?: string;
-};
-
-/** Full API response for GET /api/consultation-request/{role}/{id}/{type}. */
-export type ConsultationDetailsResponse = ApiEnvelope<ConsultationDetails>;

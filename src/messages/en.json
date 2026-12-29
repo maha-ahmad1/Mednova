@@ -1528,6 +1528,11 @@
     }
   },
   "payment": {
+    "expired": {
+      "title": "This booking's time has passed",
+      "desc": "Payment is no longer available for this appointment. You can book a new one.",
+      "bookAgain": "Book again"
+    },
     "navigating": "Navigating...",
     "pageTitle": "Confirm Booking & Payment",
     "breadcrumb": "Booking & Payment Summary",

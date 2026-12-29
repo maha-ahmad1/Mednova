@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
-import { Clock, Loader2, MessageCircle, X } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { CalendarX, Clock, Loader2, MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +17,8 @@ import {
   isPatientFinancial,
 } from "@/features/payment/types";
 import { PaymentForm } from "@/features/payment/ui/PaymentForm";
+import { parseAppointmentTime } from "@/features/consultations/utils/appointmentTime";
+import { useTimeReached } from "@/hooks/useTimeReached";
 
 export default function PaymentPageView() {
   const router = useRouter();
@@ -32,6 +34,12 @@ export default function PaymentPageView() {
   } = useConsultationDetails(consultationId, type, "payment");
 
   const createPaymentLinkMutation = useCreatePaymentLink();
+
+  const appointmentTime =
+    details?.type === "video"
+      ? (parseAppointmentTime(details.data.appointment?.requested_time)?.getTime() ?? null)
+      : null;
+  const isAppointmentPast = useTimeReached(appointmentTime);
 
   useEffect(() => {
     if (!consultationId || !type) {
@@ -146,6 +154,30 @@ export default function PaymentPageView() {
             <CardContent className="space-y-4 p-6 text-center">
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
               <p className="text-sm font-medium">{t("redirectingPaid")}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
+
+  // ── Unpaid video booking whose time has passed ───────────────
+  if (financialStatus === "unpaid" && isAppointmentPast) {
+    return (
+      <>
+        <Navbar />
+        <BreadcrumbNav currentPage={t("breadcrumb")} />
+        <div className="px-4 py-8">
+          <Card className="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <CardContent className="space-y-4 p-6 text-center">
+              <CalendarX className="mx-auto h-12 w-12 text-amber-500" />
+              <h1 className="text-lg font-bold">{t("expired.title")}</h1>
+              <p className="text-sm text-muted-foreground">{t("expired.desc")}</p>
+              <Button asChild className="w-full">
+                <Link href={`/appointment/${details.data.consultant.id}`}>
+                  {t("expired.bookAgain")}
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

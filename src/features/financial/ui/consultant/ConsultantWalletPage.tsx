@@ -29,6 +29,7 @@ import {
   FinancialEmptyInsight,
 } from "../shared";
 import { Sparkline } from "../shared/Sparkline";
+import { SHOW_WALLET_ANALYTICS } from "../shared/walletAnalytics";
 import { ConsultantTransactionsTable } from "./components/ConsultantTransactionsTable";
 import { WithdrawalsTable } from "@/features/financial/withdraw/ui/WithdrawalsTable";
 
@@ -154,7 +155,7 @@ export function ConsultantWalletPage() {
       </div>
 
       {/* ── stats + chart (only when history exists) ── */}
-      {showInsights && (
+      {SHOW_WALLET_ANALYTICS && showInsights && (
         <>
           <div className="flex flex-wrap gap-3">
             <WalletStatCard

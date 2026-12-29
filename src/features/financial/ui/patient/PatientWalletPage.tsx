@@ -28,6 +28,7 @@ import {
   FinancialEmptyInsight,
 } from "../shared";
 import { Sparkline } from "../shared/Sparkline";
+import { SHOW_WALLET_ANALYTICS } from "../shared/walletAnalytics";
 // import { PatientPaymentsTable } from "./PatientPaymentsTable";
 // import { PatientTransactionsTable } from "./PatientTransactionsTable";
 import { PatientPaymentsTable } from "./components/PatientPaymentsTable";
@@ -155,7 +156,7 @@ export function PatientWalletPage() {
       </div>
 
       {/* ── stats + chart (only when history exists) ── */}
-      {showInsights && (
+      {SHOW_WALLET_ANALYTICS && showInsights && (
         <>
           <div className="flex flex-wrap gap-3">
             <WalletStatCard

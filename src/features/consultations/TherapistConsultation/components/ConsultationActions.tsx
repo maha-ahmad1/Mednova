@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Video, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { ConsultationRequest } from "@/types/consultation";
 import RejectDialog from "./RejectDialog";
-import { parseAppointmentTime } from "../../utils/appointmentTime";
+import { useZoomJoinable } from "../../hooks/useZoomJoinable";
 import { useConsultationRequestActions } from "../../hooks/useConsultationRequestActions";
 import { useConsultationStore } from "@/store/consultationStore";
-
-// Zoom becomes joinable this many minutes before the scheduled appointment time.
-const ZOOM_JOINABLE_LEAD_MS = 5 * 60 * 1000;
 
 interface ConsultationActionsProps {
   request: ConsultationRequest;
@@ -42,56 +39,14 @@ export default function ConsultationActions({
     );
   };
 
-  const requestedTime = latestRequest.data.appointment?.requested_time;
-  const appointmentTimestamp = useMemo(
-    () => parseAppointmentTime(requestedTime)?.getTime() ?? null,
-    [requestedTime],
+  const isZoomJoinable = useZoomJoinable(
+    latestRequest.status,
+    latestRequest.data.appointment?.requested_time,
   );
-
-  // Fails open (joinable) when there's no appointment time to check against,
-  // matching the previous behavior of not time-gating the button at all.
-  const computeIsZoomTimeReached = (timestamp: number | null) =>
-    timestamp === null ? true : Date.now() >= timestamp - ZOOM_JOINABLE_LEAD_MS;
-
-  const [isZoomTimeReached, setIsZoomTimeReached] = useState(() =>
-    computeIsZoomTimeReached(appointmentTimestamp)
-  );
-
-  // `ConsultationActions` isn't remounted when the user switches between
-  // consultations in the list — only `request` (and so `appointmentTimestamp`)
-  // changes. Without this, `isZoomTimeReached` from the previously-viewed
-  // consultation would carry over. Comparing against the last-seen timestamp
-  // during render (React's documented pattern for resetting state on a prop
-  // change without a full remount) resets it synchronously, before paint, so
-  // there's no stale-state flash when switching back to an earlier consultation.
-  const [lastSeenTimestamp, setLastSeenTimestamp] = useState(appointmentTimestamp);
-  if (lastSeenTimestamp !== appointmentTimestamp) {
-    setLastSeenTimestamp(appointmentTimestamp);
-    setIsZoomTimeReached(computeIsZoomTimeReached(appointmentTimestamp));
-  }
-
-  useEffect(() => {
-    if (appointmentTimestamp === null || isZoomTimeReached) return;
-
-    const msUntilJoinable =
-      appointmentTimestamp - ZOOM_JOINABLE_LEAD_MS - Date.now();
-    if (msUntilJoinable <= 0) {
-      setIsZoomTimeReached(true);
-      return;
-    }
-
-    // Single scheduled timeout for the exact moment the window opens —
-    // no per-second ticking/re-rendering. Re-running this effect (because
-    // appointmentTimestamp changed) clears this timer via the cleanup below
-    // before scheduling a new one for the newly-selected consultation.
-    const timerId = setTimeout(() => setIsZoomTimeReached(true), msUntilJoinable);
-    return () => clearTimeout(timerId);
-  }, [appointmentTimestamp, isZoomTimeReached]);
 
   const isZoomVisible =
     request.type === "video" &&
     (latestRequest.status === "active" || latestRequest.status === "accepted");
-  const isZoomJoinable = latestRequest.status === "active" || isZoomTimeReached;
 
   const { acceptRequest, startConsultation, rejectRequest, isProcessing } =
     useConsultationRequestActions(userRole);

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { CreditCard, Video, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { FinancialStatus, ConsultationStatus } from "@/features/payment/types";
+import { useZoomJoinable } from "@/features/consultations/hooks/useZoomJoinable";
 
 interface ConsultationActionsBarProps {
   consultationId: number;
@@ -12,6 +13,7 @@ interface ConsultationActionsBarProps {
   financialStatus: FinancialStatus;
   status: ConsultationStatus;
   videoRoomLink: string | null;
+  requestedTime: string | null | undefined;
 }
 
 export default function ConsultationActionsBar({
@@ -20,8 +22,11 @@ export default function ConsultationActionsBar({
   financialStatus,
   status,
   videoRoomLink,
+  requestedTime,
 }: ConsultationActionsBarProps) {
   const t = useTranslations("consultations.details.actions");
+  const tActions = useTranslations("consultations.actions");
+  const isZoomJoinable = useZoomJoinable(status, requestedTime);
 
   if (financialStatus === "unpaid") {
     return (
@@ -47,16 +52,28 @@ export default function ConsultationActionsBar({
       <div className="flex flex-wrap gap-3">
         {consultationType === "video" ? (
           videoRoomLink ? (
-            <Button asChild className="gap-2">
-              <a
-                href={videoRoomLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Video className="h-4 w-4" />
-                {t("startZoom")}
-              </a>
-            </Button>
+            isZoomJoinable ? (
+              <Button asChild className="gap-2">
+                <a
+                  href={videoRoomLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Video className="h-4 w-4" />
+                  {t("startZoom")}
+                </a>
+              </Button>
+            ) : (
+              <div className="flex flex-col items-start gap-1">
+                <Button disabled className="gap-2">
+                  <Video className="h-4 w-4" />
+                  {t("startZoom")}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {tActions("zoomAvailableSoonNote")}
+                </span>
+              </div>
+            )
           ) : (
             <div className="flex flex-col items-start gap-0.5">
               <Button disabled className="gap-2">

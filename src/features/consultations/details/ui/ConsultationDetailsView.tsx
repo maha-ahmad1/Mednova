@@ -122,6 +122,7 @@ export default function ConsultationDetailsView({
           financialStatus={financialStatus}
           status={details.data.status}
           videoRoomLink={details.data.video_room_link}
+          requestedTime={details.data.appointment?.requested_time}
         />
       </div>
 

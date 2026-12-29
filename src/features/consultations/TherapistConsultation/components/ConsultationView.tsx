@@ -40,7 +40,6 @@ export default function ConsultationView({}: ConsultationViewProps) {
 
   const { requests, setRequests, updateRequest } = useConsultationStore();
   const [selectedRequest, setSelectedRequest] = useState<ConsultationRequest | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
 
   const { data: session } = useSession();
   const { ref: gridRef, offset: viewportOffset } = useViewportOffset();
@@ -73,16 +72,6 @@ export default function ConsultationView({}: ConsultationViewProps) {
       toast.error(t("loadError"));
     }
   }, [error]);
-
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-
-    checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
 
   const handleSelectRequest = (request: ConsultationRequest) => {
     setSelectedRequest(request);
@@ -120,66 +109,41 @@ export default function ConsultationView({}: ConsultationViewProps) {
     <div
       ref={gridRef}
       style={{ "--viewport-offset": `${viewportOffset ?? 0}px` } as CSSProperties}
-      className="grid grid-cols-1 mx-auto max-w-5xl w-full gap-0 md:h-[calc(100dvh-var(--viewport-offset))] md:min-h-[400px] md:grid-rows-[minmax(0,1fr)] md:gap-4 lg:grid-cols-3 sm:gap-6 lg:gap-8"
+      className="grid grid-cols-1 mx-auto max-w-5xl w-full gap-0 md:h-[calc(100dvh-var(--viewport-offset))] md:min-h-[400px] md:grid-rows-[minmax(0,1fr)] md:gap-4 sm:gap-6 lg:gap-8 xl:grid-cols-[340px_minmax(0,1fr)]"
     >
-      {isMobile ? (
-        selectedRequest ? (
-          <ConsultationDetails
-            request={selectedRequest}
-            isMobile={isMobile}
-            onBackToList={handleBackToList}
-            userRole={role}
-            onRequestUpdate={handleRequestUpdate}
-          />
-        ) : (
-          <ConsultationList
-            requests={requests}
-            selectedRequest={selectedRequest}
-            onSelectRequest={handleSelectRequest}
-            isMobile={isMobile}
-            onBackToList={handleBackToList}
-            userRole={role}
-          />
-        )
+      {/* Below xl one pane shows at a time: the list, or the selected request. */}
+      <ConsultationList
+        requests={requests}
+        selectedRequest={selectedRequest}
+        onSelectRequest={handleSelectRequest}
+        userRole={role}
+      />
+      {selectedRequest ? (
+        <ConsultationDetails
+          request={selectedRequest}
+          onBackToList={handleBackToList}
+          userRole={role}
+          onRequestUpdate={handleRequestUpdate}
+        />
       ) : (
-        <>
-          <ConsultationList
-            requests={requests} 
-            selectedRequest={selectedRequest}
-            onSelectRequest={handleSelectRequest}
-            isMobile={isMobile}
-            onBackToList={handleBackToList}
-            userRole={role}
-          />
-          {selectedRequest ? (
-            <ConsultationDetails
-              request={selectedRequest}
-              isMobile={isMobile}
-              onBackToList={handleBackToList}
-              userRole={role}
-              onRequestUpdate={handleRequestUpdate}
-            />
-          ) : (
-            <div className="lg:col-span-2 md:min-h-0">
-              <Card className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-lg h-full flex items-center justify-center min-h-[400px] sm:min-h-[500px] md:min-h-0 md:overflow-y-auto scrollbar-thin">
-                <CardContent className="text-center py-8 sm:py-12 px-4 sm:px-6">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-[#32A88D]/10 to-[#32A88D]/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                    <MessageCircle className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-[#32A88D]" />
-                  </div>
-                  <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-700 mb-2 sm:mb-3">
-                    {t("selectPrompt")}
-                  </h3>
-                  <p className="text-gray-500 text-sm sm:text-base lg:text-lg max-w-md mx-auto">
-                    {requests.length === 0
-                      ? t("selectPromptDescEmpty")
-                      : t("selectPromptDescWithRequests")
-                    }
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-        </>
+        <div className="hidden md:min-h-0 xl:block">
+          <Card className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl sm:rounded-2xl shadow-lg h-full flex items-center justify-center min-h-[400px] sm:min-h-[500px] md:min-h-0 md:overflow-y-auto scrollbar-thin">
+            <CardContent className="text-center py-8 sm:py-12 px-4 sm:px-6">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-[#32A88D]/10 to-[#32A88D]/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                <MessageCircle className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-[#32A88D]" />
+              </div>
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-700 mb-2 sm:mb-3">
+                {t("selectPrompt")}
+              </h3>
+              <p className="text-gray-500 text-sm sm:text-base lg:text-lg max-w-md mx-auto">
+                {requests.length === 0
+                  ? t("selectPromptDescEmpty")
+                  : t("selectPromptDescWithRequests")
+                }
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   </div>

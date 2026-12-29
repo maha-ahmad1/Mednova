@@ -52,7 +52,6 @@ const formatAppointmentDateTime = (
 
 interface ConsultationDetailsProps {
   request: ConsultationRequest;
-  isMobile: boolean;
   onBackToList: () => void;
   onRequestUpdate: (request: ConsultationRequest) => void;
   userRole: "patient" | "consultable" | undefined;
@@ -60,7 +59,6 @@ interface ConsultationDetailsProps {
 
 export default function ConsultationDetails({
   request: initialRequest,
-  isMobile,
   onBackToList,
   onRequestUpdate,
   userRole,
@@ -322,7 +320,7 @@ const shouldShowZoomButton = () => {
   );
 
   return (
-    <div className="block lg:col-span-2 md:min-h-0">
+    <div className="block md:min-h-0">
       <Card className="rounded-none border-0 bg-white shadow-none h-full flex flex-col md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:border md:border-gray-200 md:rounded-2xl md:shadow-lg md:min-h-0 md:overflow-hidden">
         <CardHeader className="pb-3 border-b border-gray-100 md:border-gray-200 md:bg-gradient-to-r md:from-gray-50 md:to-white md:rounded-t-2xl">
           {/* App bar — mobile only */}
@@ -355,17 +353,15 @@ const shouldShowZoomButton = () => {
           {/* Header row — md and up (unchanged design) */}
           <div className="hidden items-center justify-between md:flex">
             <div className="flex items-center gap-2">
-              {isMobile && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onBackToList}
-                  className="lg:hidden"
-                >
-                  <ChevronLeft className="w-4 h-4 ml-1" />
-                  {t("back")}
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onBackToList}
+                className="xl:hidden"
+              >
+                <ChevronLeft className="w-4 h-4 me-1 rtl:rotate-180" />
+                {t("back")}
+              </Button>
               <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
                 <User className="w-5 h-5 sm:w-6 sm:h-6 text-[#32A88D]" />
                 {t("title")}

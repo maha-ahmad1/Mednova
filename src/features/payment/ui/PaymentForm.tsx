@@ -40,6 +40,8 @@ export function PaymentForm({
   onStartPayment,
 }: PaymentFormProps) {
   const t = useTranslations("payment");
+  // Same wording as the cost summary on the consultation details page.
+  const tCost = useTranslations("consultations.details.cost");
   const locale = useLocale();
   const appointment =
     details.type === "video"
@@ -49,7 +51,7 @@ export function PaymentForm({
   const amount = financial.consultation_price;
   const platformFee = financial.gateway_commission_amount;
   const total = financial.gross_amount;
-  const currency = "OMR";
+  const currency = tCost("currency");
   const consultationTypeLabel =
     details.type === "chat" ? t("typeChat") : t("typeVideo");
 
@@ -157,12 +159,12 @@ export function PaymentForm({
 
             {/* Step 3: Cost Summary */}
             <div className="space-y-3">
-              <StepIndicator step={3} label={t("step3Label")} />
+              <StepIndicator step={3} label={tCost("title")} />
               <div className="rounded-xl border border-border/40 bg-card/30 p-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t("consultationPrice")}
+                      {tCost("consultationPrice")}
                     </span>
                     <span className="font-medium tabular-nums">
                       {amount} {currency}
@@ -170,7 +172,7 @@ export function PaymentForm({
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t("platformFee")}
+                      {tCost("gatewayFee")}
                     </span>
                     <span className="font-medium tabular-nums">
                       {platformFee} {currency}
@@ -178,7 +180,7 @@ export function PaymentForm({
                   </div>
                   <Separator className="my-2" />
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold">{t("totalAmount")}</span>
+                    <span className="font-semibold">{tCost("totalAmount")}</span>
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-bold text-primary tabular-nums">
                         {total}

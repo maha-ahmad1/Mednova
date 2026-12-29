@@ -25,6 +25,7 @@ export function PaymentSuccessScreen({
   details,
 }: PaymentSuccessScreenProps) {
   const t = useTranslations("payment");
+  const tCost = useTranslations("consultations.details.cost");
   const { push, isNavigating } = useNavigationLoader();
   const locale = useLocale();
   const [count, setCount] = useState(5);
@@ -140,7 +141,9 @@ export function PaymentSuccessScreen({
                   <span className="text-xl font-bold text-primary tabular-nums">
                     {financial.gross_amount}
                   </span>
-                  <span className="text-xs text-muted-foreground">OMR</span>
+                  <span className="text-xs text-muted-foreground">
+                    {tCost("currency")}
+                  </span>
                 </div>
               </div>
             )}

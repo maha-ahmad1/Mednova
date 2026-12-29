@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { sidebarMenus } from "@/constants/sidebar-menu";
+import { mobileBarHrefs, sidebarMenus } from "@/constants/sidebar-menu";
+import { MobileNav } from "./MobileNav";
 import { useSession } from "next-auth/react";
 import { SidebarImageEditor } from "./SidebarImageEditor";
 import { useFetcher } from "@/hooks/useFetcher";
@@ -46,14 +46,11 @@ export function Sidebar() {
   const menuItems =
     sidebarMenus[userType as keyof typeof sidebarMenus] || sidebarMenus.patient;
 
-  // usePathname() includes the locale ("/ar/profile/programs/241/edit") while the menu
-  // hrefs don't, so the old exact match never hit. Strip the locale, then pick the
-  // longest href that the path starts with, so nested pages (edit, new) keep their item
+  // Pick the longest href the path starts with, so nested pages (edit, new) keep their item
   // active and "/profile" doesn't win over "/profile/programs".
-  const path = pathname.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
   const activeHref = menuItems
     .map((item) => item.href)
-    .filter((href) => path === href || (href !== "/" && path.startsWith(`${href}/`)))
+    .filter((href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)))
     .sort((a, b) => b.length - a.length)[0];
 // console.log("session:", session?.user?.full_name);
 // console.log("role:", session?.user?.type_account );
@@ -88,7 +85,7 @@ if (status === "loading" || isLoadingProfile) {
 
       {/* تصميم loading للموبايل */}
       <div className="lg:hidden flex items-center justify-around p-2 animate-pulse">
-        {[...Array(8)].map((_, i) => (
+        {[...Array(5)].map((_, i) => (
           <div key={i} className="w-10 h-10 bg-gray-200 rounded-full" />
         ))}
       </div>
@@ -130,7 +127,13 @@ return (
       <p className="text-sm text-gray-500">{user.email}</p>
     </div>
 
-    <nav className="flex lg:flex-col flex-row gap-1 p-2 lg:p-4 bg-white flex-1 lg:flex-none">
+    <MobileNav
+      items={menuItems}
+      barHrefs={mobileBarHrefs[userType as keyof typeof sidebarMenus]}
+      activeHref={activeHref}
+    />
+
+    <nav className="hidden bg-white p-4 lg:flex lg:flex-col lg:gap-1">
       {menuItems.map((item) => {
         const isActive = item.href === activeHref;
         const label = t(item.labelKey);
@@ -139,22 +142,15 @@ return (
             key={`${item.href}-${item.labelKey}`}
             href={item.href}
             className={cn(
-              "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[10px] font-medium transition-all duration-200 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-sm",
+              "flex min-h-11 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200",
               isActive
-                ? "text-[#32A88D] lg:bg-[#32A88D]/10 lg:font-semibold lg:text-[#32A88D]"
-                : "text-gray-500 lg:text-gray-600 lg:hover:bg-[#32A88D]/10 lg:hover:text-[#32A88D]"
+                ? "bg-[#32A88D]/10 font-semibold text-[#32A88D]"
+                : "text-gray-600 hover:bg-[#32A88D]/10 hover:text-[#32A88D]"
             )}
             title={label}
           >
-            <item.icon
-              className={cn(
-                "h-5 w-5 flex-shrink-0",
-                isActive ? "text-[#32A88D]" : "text-gray-400 lg:text-[#32A88D]"
-              )}
-            />
-            <span className="leading-none whitespace-nowrap lg:leading-normal">
-              {label}
-            </span>
+            <item.icon className="h-5 w-5 flex-shrink-0 text-[#32A88D]" />
+            <span className="whitespace-nowrap">{label}</span>
           </Link>
         );
       })}

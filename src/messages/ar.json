@@ -35,6 +35,14 @@
     "qualityCheck": "مراجعة الجودة"
   },
   "sidebar": {
+    "short": {
+      "home": "الرئيسية",
+      "profile": "حسابي",
+      "consultations": "الاستشارات",
+      "wallet": "المحفظة",
+      "programs": "برامجي"
+    },
+    "more": "المزيد",
     "home": "الصفحة الرئيسية",
     "myProfile": "حسابي",
     "consultationRequests": "طلبات الاستشارة",

@@ -14,19 +14,19 @@ import {
 
 export const sidebarMenus = {
   patient: [
-    { icon: LayoutDashboard, labelKey: "home", href: "/" },
-    { icon: UserPlus, labelKey: "myProfile", href: "/profile" },
+    { icon: LayoutDashboard, labelKey: "home", shortLabelKey: "short.home", href: "/" },
+    { icon: UserPlus, labelKey: "myProfile", shortLabelKey: "short.profile", href: "/profile" },
     // { icon: Users, labelKey: "users", href: "/coming-soon" },
     {
       icon: Calendar,
-      labelKey: "consultationRequests",
+      labelKey: "consultationRequests", shortLabelKey: "short.consultations",
       href: "/profile/consultations",
     },
     // { icon: Activity, labelKey: "sessions", href: "/coming-soon" },
-    { icon: Wallet, labelKey: "financialWallet", href: "/profile/financial" },
+    { icon: Wallet, labelKey: "financialWallet", shortLabelKey: "short.wallet", href: "/profile/financial" },
     {
       icon: BookOpen,
-      labelKey: "myEnrolledPrograms",
+      labelKey: "myEnrolledPrograms", shortLabelKey: "short.programs",
       href: "/profile/my-programs",
     },
     // Home-care (Kawader) requests: patients only, so only this role's menu has it.
@@ -38,34 +38,40 @@ export const sidebarMenus = {
   ],
 
   therapist: [
-    { icon: LayoutDashboard, labelKey: "home", href: "/" },
-    { icon: UserPlus, labelKey: "myProfile", href: "/profile" },
+    { icon: LayoutDashboard, labelKey: "home", shortLabelKey: "short.home", href: "/" },
+    { icon: UserPlus, labelKey: "myProfile", shortLabelKey: "short.profile", href: "/profile" },
  {
       icon: Calendar,
-      labelKey: "consultationRequests",
+      labelKey: "consultationRequests", shortLabelKey: "short.consultations",
       href: "/profile/consultations",
     },
     // { icon: Activity, labelKey: "sessions", href: "/coming-soon" },
-    { icon: Wallet, labelKey: "financialWallet", href: "/profile/financial" },
-    { icon: BookOpen, labelKey: "myPrograms", href: "/profile/programs" },
+    { icon: Wallet, labelKey: "financialWallet", shortLabelKey: "short.wallet", href: "/profile/financial" },
+    { icon: BookOpen, labelKey: "myPrograms", shortLabelKey: "short.programs", href: "/profile/programs" },
     // { icon: FileText, labelKey: "reports", href: "/coming-soon" },
     // { icon: HelpCircle, labelKey: "help", href: "/coming-soon" },
   ],
 
   rehabilitation_center: [
-    { icon: LayoutDashboard, labelKey: "home", href: "/" },
-    { icon: UserPlus, labelKey: "myProfile", href: "/profile" },
+    { icon: LayoutDashboard, labelKey: "home", shortLabelKey: "short.home", href: "/" },
+    { icon: UserPlus, labelKey: "myProfile", shortLabelKey: "short.profile", href: "/profile" },
     {
       icon: Calendar,
-      labelKey: "consultationRequests",
+      labelKey: "consultationRequests", shortLabelKey: "short.consultations",
       href: "/profile/consultations",
     },
-    { icon: Wallet, labelKey: "financialWallet", href: "/profile/financial" },
-    { icon: BookOpen, labelKey: "myPrograms", href: "/profile/programs" },
+    { icon: Wallet, labelKey: "financialWallet", shortLabelKey: "short.wallet", href: "/profile/financial" },
+    { icon: BookOpen, labelKey: "myPrograms", shortLabelKey: "short.programs", href: "/profile/programs" },
     // { icon: LayoutDashboard, labelKey: "home", href: "/" },
     // { icon: Calendar, labelKey: "appointments", href: "/appointments" },
     // { icon: Users, labelKey: "patients", href: "/patients" },
     // { icon: BookOpen, labelKey: "myPrograms", href: "/profile/programs" },
     // { icon: HelpCircle, labelKey: "help", href: "/coming-soon" },
   ],
+};
+
+// Bottom bar (below lg), for menus that don't fit five columns: these show in this order and
+// the rest open from "More".
+export const mobileBarHrefs: Partial<Record<keyof typeof sidebarMenus, string[]>> = {
+  patient: ["/", "/profile/consultations", "/profile/my-programs", "/profile"],
 };

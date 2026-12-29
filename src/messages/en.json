@@ -35,6 +35,14 @@
     "qualityCheck": "Quality Review"
   },
   "sidebar": {
+    "short": {
+      "home": "Home",
+      "profile": "Profile",
+      "consultations": "Requests",
+      "wallet": "Wallet",
+      "programs": "Programs"
+    },
+    "more": "More",
     "home": "Home",
     "myProfile": "My Profile",
     "consultationRequests": "Consultation Requests",

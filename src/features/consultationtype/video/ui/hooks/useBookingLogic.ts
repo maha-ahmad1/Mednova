@@ -216,8 +216,12 @@ export function useBookingLogic({
     ],
   );
 
-  // Reload when the date or timezone changes, or when loadAvailableSlots changes
-  // (provider loaded, consultant type, patient id or axios instance changed).
+  // Bumped to reload the current date's slots, e.g. after a slot turned out to be taken.
+  const [slotsReloadKey, setSlotsReloadKey] = useState(0);
+
+  // Reload when the date or timezone changes, when loadAvailableSlots changes
+  // (provider loaded, consultant type, patient id or axios instance changed),
+  // or when a reload is asked for.
   useEffect(() => {
     if (selectedDate && selectedTimeZone) {
       void loadAvailableSlots(selectedDate, selectedTimeZone);
@@ -227,7 +231,7 @@ export function useBookingLogic({
       setIsLoadingSlots(false);
       setGroupedSlots({ morning: [], evening: [] });
     }
-  }, [selectedDate, selectedTimeZone, loadAvailableSlots]);
+  }, [selectedDate, selectedTimeZone, loadAvailableSlots, slotsReloadKey]);
 
   // تأثير لتحديث المنطقة الزمنية للمستخدم عند التحميل
   useEffect(() => {
@@ -318,8 +322,16 @@ export function useBookingLogic({
 
       setSelectedTime("");
       setSelectedDate(undefined);
-    } catch {
-      toast.error(t("bookingError"));
+    } catch (error) {
+      // useConsultationRequestStore already shows the error toast. When the slot
+      // is the problem, reload the slots; the effect above also clears the time.
+      if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 422 &&
+        typeof error.response.data?.data?.requested_time === "string"
+      ) {
+        setSlotsReloadKey((key) => key + 1);
+      }
     }
   };
 

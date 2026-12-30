@@ -124,39 +124,19 @@ export default function ConsultationActionsBar({
   }
 
   if (financialStatus === "review_window") {
+    // There is no session recording, so only chat has something left to review.
+    if (consultationType === "video") {
+      return null;
+    }
+
     return (
       <div className="flex flex-wrap gap-3">
-        {consultationType === "video" ? (
-          videoRoomLink ? (
-            <Button asChild variant="outline" className="gap-2">
-              <a
-                href={videoRoomLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Video className="h-4 w-4" />
-                {t("reviewZoom")}
-              </a>
-            </Button>
-          ) : (
-            <div className="flex flex-col items-start gap-0.5">
-              <Button disabled variant="outline" className="gap-2">
-                <Video className="h-4 w-4" />
-                {t("reviewZoom")}
-              </Button>
-              <span className="text-xs text-muted-foreground opacity-70">
-                {t("zoomNotAvailable")}
-              </span>
-            </div>
-          )
-        ) : (
-          <Button asChild variant="outline" className="gap-2">
-            <Link href="/profile/chat">
-              <MessageCircle className="h-4 w-4" />
-              {t("reviewChat")}
-            </Link>
-          </Button>
-        )}
+        <Button asChild variant="outline" className="gap-2">
+          <Link href="/profile/chat">
+            <MessageCircle className="h-4 w-4" />
+            {t("reviewChat")}
+          </Link>
+        </Button>
       </div>
     );
   }

@@ -1623,9 +1623,7 @@
         "completePayment": "Complete payment",
         "startZoom": "Start session via Zoom",
         "zoomPending": "Waiting for session link",
-        "zoomNotAvailable": "Session recording not available",
         "openChat": "Open chat",
-        "reviewZoom": "View session",
         "reviewChat": "Open chat to review session",
         "comingSoon": "Coming soon"
       },

@@ -1791,7 +1791,9 @@
       "accepted": "مقبول",
       "cancelled": "ملغى",
       "active": "نشطة",
-      "completed": "مكتمل"
+      "completed": "مكتمل",
+      "awaiting_payment": "في انتظار الدفع",
+      "expired": "انتهى الموعد"
     }
   },
   "measurements": {

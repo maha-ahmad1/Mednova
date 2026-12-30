@@ -1791,7 +1791,9 @@
       "accepted": "Accepted",
       "cancelled": "Cancelled",
       "active": "Active",
-      "completed": "Completed"
+      "completed": "Completed",
+      "awaiting_payment": "Awaiting Payment",
+      "expired": "Appointment Passed"
     }
   },
   "measurements": {

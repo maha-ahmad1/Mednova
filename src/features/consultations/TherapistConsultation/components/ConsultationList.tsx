@@ -12,6 +12,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { ConsultationRequest } from "@/types/consultation";
 import { formatLocalizedDate } from "@/utils/dateUtils";
 import {
+  type DisplayStatus,
+  getDisplayStatus,
   getStatusBadge,
   getTypeIcon,
 } from "@/features/consultations/utils/consultation-helpers";
@@ -38,7 +40,7 @@ export default function ConsultationList({
   const t = useTranslations("consultations.list");
   const locale = useLocale();
   const tStatus = useTranslations("consultations.status");
-  const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
+  const getStatusLabel = (status: DisplayStatus) => tStatus(status);
 
   const isPatient = userRole === "patient";
   const getDisplayName = (request: ConsultationRequest) =>
@@ -214,7 +216,15 @@ export default function ConsultationList({
 
                         <div className="flex shrink-0 items-center gap-1">
                           {getTypeIcon(request.type)}
-                          {getStatusBadge(request.status, getStatusLabel)}
+                          {getStatusBadge(
+                            getDisplayStatus({
+                              status: request.status,
+                              financialStatus: request.data.financial_status,
+                              type: request.type,
+                              requestedTime: request.data.appointment?.requested_time,
+                            }),
+                            getStatusLabel,
+                          )}
                         </div>
                       </div>
                     </div>

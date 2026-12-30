@@ -22,7 +22,12 @@ import { useCallback } from "react";
 import { useConsultationStore } from "@/store/consultationStore";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import { getStatusBadge, getTypeIcon } from "@/features/consultations/utils/consultation-helpers";
+import {
+  type DisplayStatus,
+  getDisplayStatus,
+  getStatusBadge,
+  getTypeIcon,
+} from "@/features/consultations/utils/consultation-helpers";
 import MeasurementSection from "@/features/measurements/ui/MeasurementSection";
 
 interface ConsultationDetailsProps {
@@ -41,7 +46,7 @@ export default function ConsultationDetails({
   const t = useTranslations("consultations.panel");
   const locale = useLocale();
   const tStatus = useTranslations("consultations.status");
-  const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
+  const getStatusLabel = (status: DisplayStatus) => tStatus(status);
   // ✅ احصل على أحدث نسخة من الـ store
   const { requests } = useConsultationStore();
   const storeRequest = requests.find((r) => r.id === initialRequest.id);
@@ -58,6 +63,12 @@ export default function ConsultationDetails({
     locale,
   );
 
+  const displayStatus = getDisplayStatus({
+    status: displayRequest.status,
+    financialStatus: displayRequest.data.financial_status,
+    type: displayRequest.type,
+    requestedTime: displayRequest.data.appointment?.requested_time,
+  });
 
   // ✅ ✅ ✅ **الجزء الأهم:** اكتشاف إذا كان الرابط من البوشر
   const isZoomLinkFromPusher = useCallback(() => {
@@ -263,7 +274,7 @@ const shouldShowZoomButton = () => {
 
         <FieldRow
           label={t("statusLabel")}
-          value={getStatusBadge(displayRequest.status, getStatusLabel)}
+          value={getStatusBadge(displayStatus, getStatusLabel)}
         />
       </DetailSection>
 
@@ -314,7 +325,7 @@ const shouldShowZoomButton = () => {
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 ps-1 md:hidden">
-            {getStatusBadge(displayRequest.status, getStatusLabel)}
+            {getStatusBadge(displayStatus, getStatusLabel)}
             <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
               {getTypeIcon(displayRequest.type)}
               {displayRequest.type === "chat" ? t("typeChat") : t("typeVideo")}
@@ -351,7 +362,7 @@ const shouldShowZoomButton = () => {
               )}
               {getTypeIcon(displayRequest.type)}
               <div className="scale-75 sm:scale-100 origin-right">
-                {getStatusBadge(displayRequest.status, getStatusLabel)}
+                {getStatusBadge(displayStatus, getStatusLabel)}
               </div>
             </div>
           </div>

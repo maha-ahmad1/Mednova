@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,7 +55,7 @@ export default function ConsultationHeader({
           onClick={() => router.back()}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 active:bg-gray-100"
         >
-          <ArrowRight className="h-5 w-5 rtl:rotate-180" />
+          <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
         </button>
         <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
           {party.full_name}

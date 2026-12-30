@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,6 +43,8 @@ export default function DisputeDialog({
   consultationType,
   queryId,
 }: DisputeDialogProps) {
+  const locale = useLocale();
+  const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
   const t = useTranslations("consultations.details.dispute");
   const { data: session } = useSession();
   const { mutateAsync, isPending } = useOpenDispute();
@@ -94,7 +96,7 @@ export default function DisputeDialog({
         if (!isOpen) handleClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" dir={dir}>
         <DialogHeader>
           <DialogTitle>{t("dialog.title")}</DialogTitle>
           <DialogDescription>{t("dialog.description")}</DialogDescription>
@@ -129,7 +131,7 @@ export default function DisputeDialog({
             <Button type="submit" variant="destructive" disabled={isPending}>
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   {t("dialog.submitting")}
                 </>
               ) : (

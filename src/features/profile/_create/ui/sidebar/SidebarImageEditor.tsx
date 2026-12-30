@@ -10,7 +10,7 @@ import { useUpdateProfileImage , type UserType } from "@/features/profile/_views
 import Image from "next/image"
 import { useSession } from "next-auth/react"
 import { useProfileImageStore } from "@/store/useProfileImageStore"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { logger } from "@/utils/logger";
 import { describeError } from "@/utils/logUtils";
 
@@ -31,6 +31,8 @@ export const SidebarImageEditor: React.FC<SidebarImageEditorProps> = ({
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const locale = useLocale();
+  const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
   const t = useTranslations("profileImageEditor")
   
   const { setImage: setStoreImage } = useProfileImageStore()
@@ -153,7 +155,7 @@ export const SidebarImageEditor: React.FC<SidebarImageEditorProps> = ({
       </div>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" dir={dir}>
           <DialogHeader>
             <DialogTitle className="text-center">{t("title")}</DialogTitle>
           </DialogHeader>

@@ -8,7 +8,8 @@ import {
   type ConsultationEvent,
 } from "@/services/consultations/consultationFactory";
 import type { ConsultationRequest } from "@/types/consultation";
-import { createVideoLinkRefresher } from "./refreshVideoRoomLink";
+import { createVideoLinkRefresher, isDetailKeyOf } from "./refreshVideoRoomLink";
+import { getConsultationStatusText } from "@/features/notifications/utils/consultationStatusText";
 
 interface SubscribeConsultationEventsParams {
   channel: {
@@ -23,6 +24,8 @@ interface SubscribeConsultationEventsParams {
   addNotification: (notification: Notification) => void;
   setSubscribed: (value: boolean) => void;
   channelName: string;
+  /** Root translator: the keys passed to it are full paths. */
+  t: (key: string, values: { name: string }) => string;
   deduplicator: {
     markIfNew: (key: string) => boolean;
     removeAfter: (key: string, delayMs: number) => void;
@@ -50,21 +53,26 @@ const getConsultationNotificationMeta = (
       };
     case "cancelled":
       return {
-        type: "consultation_cancelled_by_consultant",
+        // The payload does not say who cancelled.
+        type: "consultation_cancelled",
         title: "تم إلغاء طلب الاستشارة",
       };
     case "pending":
-    default:
       return {
         type: "consultation_requested",
         title: "طلب استشارة جديد",
+      };
+    default:
+      return {
+        type: "consultation_updated",
+        title: "تحديث حالة الاستشارة",
       };
   }
 };
 
 type HandlerParams = Omit<
   SubscribeConsultationEventsParams,
-  "channel" | "setSubscribed" | "queryClient"
+  "channel" | "setSubscribed"
 > & {
   videoLinkRefresher: ReturnType<typeof createVideoLinkRefresher>;
 };
@@ -95,12 +103,22 @@ const handleConsultationEvent = (event: ConsultationEvent, params: HandlerParams
   }
 
   const notificationMeta = getConsultationNotificationMeta(event.status);
-  // The backend message is the text for every status except a brand-new request.
-  const title =
-    event.status !== "pending" && event.message ? event.message : notificationMeta.title;
+  // An open details page of this consultation shows the old status until it refetches.
+  params.queryClient.invalidateQueries({
+    predicate: (query) => isDetailKeyOf(query.queryKey, event.id),
+  });
+
+  const statusText = getConsultationStatusText(
+    { ...event },
+    params.channelName.startsWith("patient.") ? "patient" : "consultant",
+    (key, values) => params.t(`notifications.${key}`, values),
+  );
+  // The stored message stays the backend one: it is the dedup fingerprint shared with the API
+  // copy, and the fallback when we have no text. The panel translates at display time.
+  const title = statusText ?? notificationMeta.title;
   params.addNotification(createConsultationNotification(event, notificationMeta.type, title));
 
-  toast.info(event.message || title, {
+  toast.info(statusText ?? (event.message || title), {
     duration: 5000,
     position: "top-center",
   });
@@ -128,12 +146,14 @@ export const subscribeConsultationEvents = (
   });
 
   const baseParams: HandlerParams = {
+    queryClient: params.queryClient,
     requestsRef: params.requestsRef,
     addRequest: params.addRequest,
     updateRequest: params.updateRequest,
     addNotification: params.addNotification,
     deduplicator: params.deduplicator,
     channelName: params.channelName,
+    t: params.t,
     videoLinkRefresher,
   };
 

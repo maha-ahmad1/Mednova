@@ -3,21 +3,22 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
-import { Clock, Loader2, MessageCircle, X } from "lucide-react";
+import axios from "axios";
+import { Link, useRouter } from "@/i18n/navigation";
+import { CalendarX, Clock, Loader2, MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/shared/ui/components/Navbar/Navbar";
 import BreadcrumbNav from "@/shared/ui/components/BreadcrumbNav";
 import { useCreatePaymentLink } from "@/features/payment/hooks/useCreatePaymentLink";
-import { useFetcher } from "@/hooks/useFetcher";
+import { useConsultationDetails } from "@/features/consultations/details/hooks/useConsultationDetails";
 import {
-  type ConsultationDetails,
   isPaid as isPaidStatus,
   isPatientFinancial,
 } from "@/features/payment/types";
 import { PaymentForm } from "@/features/payment/ui/PaymentForm";
+import { useAppointmentPassed } from "@/features/consultations/hooks/useAppointmentPassed";
 
 export default function PaymentPageView() {
   const router = useRouter();
@@ -26,21 +27,18 @@ export default function PaymentPageView() {
   const consultationId = searchParams.get("consultation_id");
   const type = searchParams.get("type") as "video" | "chat" | null;
 
-  const endpoint =
-    consultationId && type
-      ? `/api/consultation-request/consultant/${consultationId}/${type}`
-      : null;
-
   const {
     data: details,
     isLoading,
     error,
-  } = useFetcher<ConsultationDetails>(
-    ["consultation", "payment", consultationId, type],
-    endpoint,
-  );
+  } = useConsultationDetails(consultationId, type, "payment");
 
   const createPaymentLinkMutation = useCreatePaymentLink();
+
+  const isAppointmentPast = useAppointmentPassed(
+    details?.type,
+    details?.data.appointment?.requested_time,
+  );
 
   useEffect(() => {
     if (!consultationId || !type) {
@@ -162,6 +160,30 @@ export default function PaymentPageView() {
     );
   }
 
+  // ── Unpaid video booking whose time has passed ───────────────
+  if (financialStatus === "unpaid" && isAppointmentPast) {
+    return (
+      <>
+        <Navbar />
+        <BreadcrumbNav currentPage={t("breadcrumb")} />
+        <div className="px-4 py-8">
+          <Card className="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <CardContent className="space-y-4 p-6 text-center">
+              <CalendarX className="mx-auto h-12 w-12 text-amber-500" />
+              <h1 className="text-lg font-bold">{t("expired.title")}</h1>
+              <p className="text-sm text-muted-foreground">{t("expired.desc")}</p>
+              <Button asChild className="w-full">
+                <Link href={`/appointment/${details.data.consultant.id}`}>
+                  {t("expired.bookAgain")}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
+
   // ── Normal payment UI (unpaid) ───────────────────────────────
   if (!isPatientFinancial(details.financial)) return null;
 
@@ -180,8 +202,14 @@ export default function PaymentPageView() {
       }
 
       window.location.href = checkoutUrl;
-    } catch {
-      toast.error(t("paymentLinkError"));
+    } catch (error) {
+      // A 422 says why the link was refused, in data.error.
+      const reason =
+        axios.isAxiosError(error) && error.response?.status === 422
+          ? error.response.data?.data?.error
+          : undefined;
+
+      toast.error(typeof reason === "string" && reason.trim() ? reason : t("paymentLinkError"));
     }
   };
 

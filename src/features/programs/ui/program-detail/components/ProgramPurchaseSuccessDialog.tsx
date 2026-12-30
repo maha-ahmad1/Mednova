@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,11 +25,13 @@ export function ProgramPurchaseSuccessDialog({
   onStart,
   onClose,
 }: ProgramPurchaseSuccessDialogProps) {
+  const locale = useLocale();
+  const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
   const t = useTranslations("programs.purchase");
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="text-center sm:max-w-md">
+      <DialogContent className="text-center sm:max-w-md" dir={dir}>
         <DialogHeader className="items-center sm:text-center">
           <CheckCircle2 className="h-14 w-14 text-emerald-600" aria-hidden />
           <DialogTitle className="text-xl">{t("successTitle")}</DialogTitle>

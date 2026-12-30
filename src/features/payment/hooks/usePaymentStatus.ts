@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useAxiosInstance } from "@/lib/axios/axiosInstance";
+import { useUserTimeZone } from "@/hooks/useUserTimeZone";
 import {
   extractPaymentStatus,
   type PaymentStatus,
@@ -22,10 +23,11 @@ export const usePaymentStatus = ({
   enabled = true,
 }: UsePaymentStatusOptions) => {
   const axios = useAxiosInstance();
+  const timeZone = useUserTimeZone();
 
   return useQuery({
-    queryKey: ["consultation", "payment-status", consultationId],
-    enabled: Boolean(consultationId) && enabled,
+    queryKey: ["consultation", "payment-status", consultationId, timeZone],
+    enabled: Boolean(consultationId) && enabled && !!timeZone,
     queryFn: async () => {
       const response = await axios.get<ConsultationApiResponse>(
         "/api/consultation-request/get-status-request",
@@ -33,6 +35,7 @@ export const usePaymentStatus = ({
           params: {
             limit: 30,
             consultation_id: consultationId,
+            current_time_zone: timeZone,
           },
         },
       );

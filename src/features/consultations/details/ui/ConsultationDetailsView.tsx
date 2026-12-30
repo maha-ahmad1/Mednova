@@ -95,9 +95,9 @@ export default function ConsultationDetailsView({
     <>
       <BreadcrumbNav currentPage={t("header.breadcrumb")} />
 
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <Card className="border-0 shadow-xl">
-          <CardContent className="space-y-6 p-6">
+      <div className="mx-auto max-w-3xl space-y-5 md:space-y-6 md:px-4 md:py-8">
+        <Card className="border-0 shadow-xl max-md:rounded-none max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+          <CardContent className="space-y-5 p-0 md:space-y-6 md:p-6">
             <ConsultationHeader details={details} financial={details.financial} />
             <AppointmentInfoCard details={details} />
           </CardContent>
@@ -105,9 +105,10 @@ export default function ConsultationDetailsView({
 
         <FinancialStatusBanner
           status={financialStatus}
+          consultationStatus={details.data.status}
           financial={details.financial}
-          reviewDeadline={details.data.review_deadline}
-          releasedAt={details.data.released_at}
+          reviewDeadline={details.review_deadline}
+          releasedAt={details.released_at}
           onOpenDispute={() => setDisputeOpen(true)}
           onWithdraw={handleWithdraw}
           viewerIsPatient={isPatientRole}
@@ -120,8 +121,11 @@ export default function ConsultationDetailsView({
           consultationType={details.type}
           financialStatus={financialStatus}
           status={details.data.status}
-          financial={details.financial}
           videoRoomLink={details.data.video_room_link}
+          requestedTime={details.data.appointment?.requested_time}
+          endTime={details.data.appointment?.confirmed_end_time}
+          consultantId={details.data.consultant.id}
+          viewerIsPatient={isPatientRole}
         />
       </div>
 

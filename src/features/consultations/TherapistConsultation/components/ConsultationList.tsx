@@ -2,26 +2,30 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Search, MessageCircle, ChevronLeft, Clock } from "lucide-react";
+import { Search, MessageCircle, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { ConsultationRequest } from "@/types/consultation";
 import { formatLocalizedDate } from "@/utils/dateUtils";
 import {
+  type DisplayStatus,
+  getDisplayStatus,
   getStatusBadge,
   getTypeIcon,
 } from "@/features/consultations/utils/consultation-helpers";
+import { cn } from "@/lib/utils";
+
+// Set to false to hide the search box and ignore its term.
+const SHOW_CONSULTATION_SEARCH: boolean = true;
+
 interface ConsultationListProps {
   requests: ConsultationRequest[];
   selectedRequest: ConsultationRequest | null;
   onSelectRequest: (request: ConsultationRequest) => void;
-  isMobile: boolean;
-  onBackToList: () => void;
   userRole: "patient" | "consultable" | undefined;
 }
 
@@ -29,8 +33,6 @@ export default function ConsultationList({
   requests,
   selectedRequest,
   onSelectRequest,
-  isMobile,
-  onBackToList,
   userRole,
 }: ConsultationListProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,7 +40,7 @@ export default function ConsultationList({
   const t = useTranslations("consultations.list");
   const locale = useLocale();
   const tStatus = useTranslations("consultations.status");
-  const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
+  const getStatusLabel = (status: DisplayStatus) => tStatus(status);
 
   const isPatient = userRole === "patient";
   const getDisplayName = (request: ConsultationRequest) =>
@@ -57,6 +59,7 @@ export default function ConsultationList({
 
   const searchedRequests = filteredRequests.filter(
     (request) =>
+      !SHOW_CONSULTATION_SEARCH ||
       getDisplayName(request)
         .toLowerCase()
         .includes(searchQuery.toLowerCase())
@@ -73,61 +76,51 @@ export default function ConsultationList({
 
   return (
     <div
-      className={`lg:col-span-1 ${
-        isMobile && selectedRequest ? "hidden" : "block"
-      }`}
+      className={
+        selectedRequest
+          ? "hidden xl:flex xl:min-h-0 xl:flex-col"
+          : "block md:flex md:min-h-0 md:flex-col"
+      }
     >
-      <Card className="rounded-none border-0 bg-white shadow-none md:rounded-2xl md:border md:border-gray-200 md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:shadow-lg">
+      <Card className="rounded-none border-0 bg-white shadow-none md:rounded-2xl md:border md:border-gray-200 md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:shadow-lg md:min-h-0 md:flex-1 md:overflow-hidden">
         <CardHeader className="px-4 pt-3 pb-0 border-b-0 md:px-6 md:pt-6 md:pb-4 md:border-b md:border-gray-100">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#32A88D]" />
-              {t("title")}
-              <Badge
-                variant="outline"
-                className="bg-[#32A88D]/10 text-[#32A88D] border-[#32A88D]/20 text-xs"
-              >
-                {uniqueRequests.length}
-              </Badge>
-            </CardTitle>
-
-            {isMobile && selectedRequest && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onBackToList}
-                className="lg:hidden"
-              >
-                <ChevronLeft className="w-4 h-4 me-1" />
-                {t("back")}
-              </Button>
-            )}
-          </div>
+          <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
+            <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#32A88D]" />
+            {t("title")}
+            <Badge
+              variant="outline"
+              className="bg-[#32A88D]/10 text-[#32A88D] border-[#32A88D]/20 text-xs"
+            >
+              {uniqueRequests.length}
+            </Badge>
+          </CardTitle>
         </CardHeader>
 
-        {/* Search + tabs: sticky under the app header on mobile while scrolling */}
+        {/* Search (when enabled) + tabs: sticky under the app header on mobile while scrolling */}
         <div className="sticky top-0 z-10 bg-white px-4 pb-1 pt-2 md:static md:bg-transparent md:px-6 md:pt-4 md:pb-4">
-          <div className="relative">
-            <Search className="absolute end-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <Input
-              type="text"
-              placeholder={
-                isPatient
-                  ? t("searchPlaceholderPatient")
-                  : t("searchPlaceholderConsultant")
-              }
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pe-10 h-11 bg-gray-50 border-gray-200 rounded-lg md:rounded-xl focus:border-[#32A88D] focus:ring-[#32A88D] text-sm sm:text-base"
-            />
-          </div>
+          {SHOW_CONSULTATION_SEARCH && (
+            <div className="relative">
+              <Search className="absolute end-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                type="text"
+                placeholder={
+                  isPatient
+                    ? t("searchPlaceholderPatient")
+                    : t("searchPlaceholderConsultant")
+                }
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pe-10 h-11 bg-gray-50 border-gray-200 rounded-lg md:rounded-xl focus:border-[#32A88D] focus:ring-[#32A88D] text-sm sm:text-base"
+              />
+            </div>
+          )}
 
           <Tabs
             value={activeTab}
             onValueChange={(value) =>
               setActiveTab(value as "all" | "video" | "chat")
             }
-            className="w-full mt-3"
+            className={cn("w-full", SHOW_CONSULTATION_SEARCH && "mt-3")}
           >
             <TabsList className="grid w-full grid-cols-3 p-1 bg-gray-50 rounded-lg md:rounded-xl">
               <TabsTrigger
@@ -152,8 +145,8 @@ export default function ConsultationList({
           </Tabs>
         </div>
 
-        <CardContent className="p-0">
-          <div className="scrollbar-thin max-h-none overflow-visible px-4 pb-4 md:max-h-[500px] md:overflow-y-auto md:px-0 md:pb-0 lg:max-h-[600px]">
+        <CardContent className="p-0 md:min-h-0 md:flex-1">
+          <div className="scrollbar-thin max-h-none overflow-visible px-4 pb-4 md:h-full md:overflow-y-auto md:px-0 md:pb-0">
             {uniqueRequests.length === 0 ? (
               <div className="text-center py-8 sm:py-12">
                 <MessageCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
@@ -223,7 +216,15 @@ export default function ConsultationList({
 
                         <div className="flex shrink-0 items-center gap-1">
                           {getTypeIcon(request.type)}
-                          {getStatusBadge(request.status, getStatusLabel)}
+                          {getStatusBadge(
+                            getDisplayStatus({
+                              status: request.status,
+                              financialStatus: request.data.financial_status,
+                              type: request.type,
+                              requestedTime: request.data.appointment?.requested_time,
+                            }),
+                            getStatusLabel,
+                          )}
                         </div>
                       </div>
                     </div>

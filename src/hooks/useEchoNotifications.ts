@@ -239,6 +239,7 @@ export const useEchoNotifications = (): void => {
       },
       channelName,
       deduplicator,
+      t: (key, values) => latestRef.current.tRoot(key, values),
     });
 
     subscribeAccountEvents({

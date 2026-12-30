@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
+import { useTranslations } from "next-intl";
 import { useAxiosInstance } from "@/lib/axios/axiosInstance";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ interface UseConsultationRequestStoreOptions {
 
 export const useConsultationRequestStore = (options?: UseConsultationRequestStoreOptions) => {
   const axios = useAxiosInstance();
+  const t = useTranslations("booking.toasts");
 
   const mutation = useMutation({
     mutationFn: async (data: ConsultationRequest) => {
@@ -51,29 +53,20 @@ export const useConsultationRequestStore = (options?: UseConsultationRequestStor
     onError: (error: AxiosError) => {
 
       type ErrorResponse = {
-        message?: string;
-        data?: Record<string, string>;
+        data?: Record<string, unknown>;
       };
 
       const errorData = error.response?.data as ErrorResponse | undefined;
 
-      let errorMessage = "حدث خطأ غير متوقع، حاول مرة أخرى";
+      // Only a 422 carries messages meant for the user, as the string values of `data`.
+      const messages =
+        error.response?.status === 422
+          ? Object.values(errorData?.data ?? {}).filter(
+              (val): val is string => typeof val === "string" && val.trim() !== "",
+            )
+          : [];
 
-      if (errorData) {
-        if (errorData.data) {
-          const messages = Object.values(errorData.data).filter(
-            (val) => typeof val === "string"
-          ) as string[];
-
-          if (messages.length > 0) {
-            errorMessage = messages.join("\n");
-          }
-        } else if (errorData.message) {
-          errorMessage = errorData.message;
-        }
-      }
-
-      toast.error(errorMessage);
+      toast.error(messages.length > 0 ? messages.join("\n") : t("bookingError"));
       
       // استدعاء onError إذا كان موجوداً
       if (options?.onError) {

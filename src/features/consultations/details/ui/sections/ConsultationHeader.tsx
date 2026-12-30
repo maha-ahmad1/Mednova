@@ -2,10 +2,14 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
-import { getStatusBadge } from "@/features/consultations/utils/consultation-helpers";
+import {
+  type DisplayStatus,
+  getDisplayStatus,
+  getStatusBadge,
+} from "@/features/consultations/utils/consultation-helpers";
 import {
   type ConsultationDetails,
   type AnyConsultationFinancial,
@@ -32,10 +36,14 @@ export default function ConsultationHeader({
   const typeBadgeKey =
     details.type === "video" ? "header.typeVideo" : "header.typeChat";
 
-  const getStatusLabel = (status: string) =>
-    tStatus(
-      status as "pending" | "accepted" | "cancelled" | "active" | "completed",
-    );
+  const getStatusLabel = (status: DisplayStatus) => tStatus(status);
+
+  const displayStatus = getDisplayStatus({
+    status: details.data.status,
+    financialStatus: details.data.financial_status,
+    type: details.type,
+    requestedTime: details.data.appointment?.requested_time,
+  });
 
   return (
     <div className="space-y-3">
@@ -47,14 +55,14 @@ export default function ConsultationHeader({
           onClick={() => router.back()}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 active:bg-gray-100"
         >
-          <ArrowRight className="h-5 w-5 rtl:rotate-180" />
+          <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
         </button>
         <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
           {party.full_name}
         </h1>
       </div>
-      <div className="flex items-center gap-2 ps-1 md:hidden">
-        {getStatusBadge(details.data.status, getStatusLabel)}
+      <div className="flex flex-wrap items-center gap-2 ps-1 md:hidden">
+        {getStatusBadge(displayStatus, getStatusLabel)}
         <Badge variant="secondary" className="bg-primary/10 text-primary">
           {t(typeBadgeKey)}
         </Badge>

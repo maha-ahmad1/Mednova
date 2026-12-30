@@ -1,5 +1,32 @@
 import { Badge } from "@/components/ui/badge"
 import { MessageCircle, Video } from "lucide-react"
+import type { ConsultationStatus } from "@/types/consultation"
+import type { FinancialStatus } from "@/features/payment/types"
+import { parseAppointmentTime } from "./appointmentTime"
+
+export type DisplayStatus = ConsultationStatus | "awaiting_payment" | "expired"
+
+/**
+ * The status to show in a badge: a pending, unpaid consultation is waiting for the patient to pay,
+ * not for approval. For display only; logic keeps reading the real status.
+ */
+export const getDisplayStatus = ({
+  status,
+  financialStatus,
+  type,
+  requestedTime,
+}: {
+  status: ConsultationStatus
+  financialStatus: FinancialStatus | null | undefined
+  type: string
+  requestedTime: string | null | undefined
+}): DisplayStatus => {
+  if (status !== "pending" || financialStatus !== "unpaid") return status
+
+  // Chat never expires.
+  const startsAt = type === "video" ? parseAppointmentTime(requestedTime) : null
+  return startsAt && Date.now() >= startsAt.getTime() ? "expired" : "awaiting_payment"
+}
 
 const statusVariants = {
   pending: {
@@ -22,10 +49,21 @@ const statusVariants = {
     variant: "default" as const,
     className: "bg-gray-100 text-gray-800 border-gray-200",
   },
+  awaiting_payment: {
+    variant: "secondary" as const,
+    className: "bg-orange-100 text-orange-800 border-orange-200",
+  },
+  expired: {
+    variant: "default" as const,
+    className: "bg-gray-100 text-gray-800 border-gray-200",
+  },
 }
 
-export const getStatusBadge = (status: string, getLabel: (status: string) => string) => {
-  const config = statusVariants[status as keyof typeof statusVariants] || statusVariants.pending
+export const getStatusBadge = (
+  status: DisplayStatus,
+  getLabel: (status: DisplayStatus) => string,
+) => {
+  const config = statusVariants[status] || statusVariants.pending
 
   return (
     <Badge variant={config.variant} className={`text-xs border ${config.className}`}>

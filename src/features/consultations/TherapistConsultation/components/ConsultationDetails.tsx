@@ -1,7 +1,9 @@
 "use client";
 
 import type React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
+import { useZoomSessionState } from "@/features/consultations/hooks/useZoomSessionState";
 import type { ConsultationRequest } from "@/types/consultation";
 import {
   User,
@@ -21,38 +23,16 @@ import { useCallback } from "react";
 import { useConsultationStore } from "@/store/consultationStore";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import { getStatusBadge, getTypeIcon } from "@/features/consultations/utils/consultation-helpers";
+import {
+  type DisplayStatus,
+  getDisplayStatus,
+  getStatusBadge,
+  getTypeIcon,
+} from "@/features/consultations/utils/consultation-helpers";
 import MeasurementSection from "@/features/measurements/ui/MeasurementSection";
-
-// Formats the appointment day/time using the caller's translated day names
-const formatAppointmentDateTime = (
-  request: ConsultationRequest,
-  getDayLabel: (day: string) => string,
-) => {
-  if (request.data?.appointment) {
-    const appointment = request.data.appointment;
-    const localizedDay = getDayLabel(appointment.requested_day);
-
-    let timeDisplay = appointment.requested_time;
-    if (appointment.requested_time) {
-      const timeParts = appointment.requested_time.split(':');
-      if (timeParts.length >= 2) {
-        timeDisplay = `${timeParts[0]}:${timeParts[1]}`;
-      }
-    }
-
-    return {
-      fullDate: `${localizedDay} ${timeDisplay}`,
-      day: localizedDay,
-      time: timeDisplay,
-    };
-  }
-  return null;
-};
 
 interface ConsultationDetailsProps {
   request: ConsultationRequest;
-  isMobile: boolean;
   onBackToList: () => void;
   onRequestUpdate: (request: ConsultationRequest) => void;
   userRole: "patient" | "consultable" | undefined;
@@ -60,19 +40,14 @@ interface ConsultationDetailsProps {
 
 export default function ConsultationDetails({
   request: initialRequest,
-  isMobile,
   onBackToList,
   onRequestUpdate,
   userRole,
 }: ConsultationDetailsProps) {
   const t = useTranslations("consultations.panel");
-  const tDays = useTranslations("consultations.panel.days");
+  const locale = useLocale();
   const tStatus = useTranslations("consultations.status");
-  const getStatusLabel = (status: string) => tStatus(status as "pending" | "accepted" | "cancelled" | "active" | "completed");
-  const getDayLabel = (day: string) => {
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    return days.includes(day) ? tDays(day as (typeof days)[number]) : day;
-  };
+  const getStatusLabel = (status: DisplayStatus) => tStatus(status);
   // ✅ احصل على أحدث نسخة من الـ store
   const { requests } = useConsultationStore();
   const storeRequest = requests.find((r) => r.id === initialRequest.id);
@@ -84,8 +59,24 @@ export default function ConsultationDetails({
   const consultant = displayRequest.data.consultant;
 
   // ✅ معلومات تاريخ الحجز
-  const appointmentInfo = formatAppointmentDateTime(displayRequest, getDayLabel);
+  const appointmentInfo = formatAppointmentTime(
+    displayRequest.data.appointment?.requested_time,
+    locale,
+  );
 
+  const displayStatus = getDisplayStatus({
+    status: displayRequest.status,
+    financialStatus: displayRequest.data.financial_status,
+    type: displayRequest.type,
+    requestedTime: displayRequest.data.appointment?.requested_time,
+  });
+
+  const isSessionEnded =
+    useZoomSessionState(
+      displayRequest.status,
+      displayRequest.data.appointment?.requested_time,
+      displayRequest.data.appointment?.confirmed_end_time,
+    ) === "ended";
 
   // ✅ ✅ ✅ **الجزء الأهم:** اكتشاف إذا كان الرابط من البوشر
   const isZoomLinkFromPusher = useCallback(() => {
@@ -111,7 +102,7 @@ const shouldShowZoomButton = () => {
 
 
   // ✅ يظهر الزر فقط عندما تكون الحالة active
-  if (conditions.isVideo && conditions.isActiveStatus && conditions.hasZoomLink) {
+  if (conditions.isVideo && conditions.isActiveStatus && conditions.hasZoomLink && !isSessionEnded) {
     return true;
   }
 
@@ -121,7 +112,8 @@ const shouldShowZoomButton = () => {
   // Live-update banner and the Zoom call-out can both be true at once; when
   // they are, the call-out's own "live" badge already communicates the
   // real-time state, so the separate green banner would just duplicate it.
-  const showLiveBanner = isZoomLinkFromPusher() && !shouldShowZoomButton();
+  const showLiveBanner =
+    isZoomLinkFromPusher() && !shouldShowZoomButton() && !isSessionEnded;
 
   const renderDetailsContent = () => (
     <div className="p-4 sm:p-6">
@@ -273,7 +265,9 @@ const shouldShowZoomButton = () => {
             label={t("bookingDateLabel")}
             value={
               <div className="flex flex-wrap items-center gap-2">
-                <span>{appointmentInfo.day}</span>
+                <span>
+                  {appointmentInfo.dayName} {appointmentInfo.date}
+                </span>
                 {/* Time shown as a distinct badge, not baked into the day string, to avoid duplicating it */}
                 <Badge
                   variant="outline"
@@ -289,7 +283,7 @@ const shouldShowZoomButton = () => {
 
         <FieldRow
           label={t("statusLabel")}
-          value={getStatusBadge(displayRequest.status, getStatusLabel)}
+          value={getStatusBadge(displayStatus, getStatusLabel)}
         />
       </DetailSection>
 
@@ -322,8 +316,8 @@ const shouldShowZoomButton = () => {
   );
 
   return (
-    <div className={`lg:col-span-2 ${isMobile ? "block" : "block"}`}>
-      <Card className="rounded-none border-0 bg-white shadow-none h-full flex flex-col md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:border md:border-gray-200 md:rounded-2xl md:shadow-lg">
+    <div className="block md:min-h-0">
+      <Card className="rounded-none border-0 bg-white shadow-none h-full flex flex-col md:bg-gradient-to-b md:from-white md:to-gray-50/50 md:border md:border-gray-200 md:rounded-2xl md:shadow-lg md:min-h-0 md:overflow-hidden">
         <CardHeader className="pb-3 border-b border-gray-100 md:border-gray-200 md:bg-gradient-to-r md:from-gray-50 md:to-white md:rounded-t-2xl">
           {/* App bar — mobile only */}
           <div className="flex items-center gap-1 md:hidden">
@@ -339,33 +333,31 @@ const shouldShowZoomButton = () => {
               {t("title")}
             </h1>
           </div>
-          <div className="flex items-center gap-2 ps-1 md:hidden">
-            {getStatusBadge(displayRequest.status, getStatusLabel)}
+          <div className="flex flex-wrap items-center gap-2 ps-1 md:hidden">
+            {getStatusBadge(displayStatus, getStatusLabel)}
             <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
               {getTypeIcon(displayRequest.type)}
               {displayRequest.type === "chat" ? t("typeChat") : t("typeVideo")}
             </span>
             {appointmentInfo && (
-              <span className="text-xs text-gray-500 truncate">
-                {appointmentInfo.day} • {appointmentInfo.time}
+              <span className="text-xs text-gray-500">
+                {appointmentInfo.dayName} {appointmentInfo.date} • {appointmentInfo.time}
               </span>
             )}
           </div>
 
           {/* Header row — md and up (unchanged design) */}
-          <div className="hidden items-center justify-between md:flex">
+          <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
             <div className="flex items-center gap-2">
-              {isMobile && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onBackToList}
-                  className="lg:hidden"
-                >
-                  <ChevronLeft className="w-4 h-4 ml-1" />
-                  {t("back")}
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onBackToList}
+                className="xl:hidden"
+              >
+                <ChevronLeft className="w-4 h-4 me-1 rtl:rotate-180" />
+                {t("back")}
+              </Button>
               <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
                 <User className="w-5 h-5 sm:w-6 sm:h-6 text-[#32A88D]" />
                 {t("title")}
@@ -374,18 +366,18 @@ const shouldShowZoomButton = () => {
             <div className="flex items-center gap-1 sm:gap-2">
               {appointmentInfo && (
                 <span className="text-xs sm:text-sm text-gray-500 me-1">
-                  {appointmentInfo.day} • {appointmentInfo.time}
+                  {appointmentInfo.dayName} {appointmentInfo.date} • {appointmentInfo.time}
                 </span>
               )}
               {getTypeIcon(displayRequest.type)}
               <div className="scale-75 sm:scale-100 origin-right">
-                {getStatusBadge(displayRequest.status, getStatusLabel)}
+                {getStatusBadge(displayStatus, getStatusLabel)}
               </div>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="flex-1 p-0">
+        <CardContent className="flex-1 p-0 scrollbar-thin md:min-h-0 md:overflow-y-auto">
           {renderDetailsContent()}
         </CardContent>
       </Card>

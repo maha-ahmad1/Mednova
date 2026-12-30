@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
 import {
   Calendar,
   CheckCircle2,
@@ -39,11 +40,18 @@ export function PaymentForm({
   onStartPayment,
 }: PaymentFormProps) {
   const t = useTranslations("payment");
+  // Same wording as the cost summary on the consultation details page.
+  const tCost = useTranslations("consultations.details.cost");
+  const locale = useLocale();
+  const appointment =
+    details.type === "video"
+      ? formatAppointmentTime(details.data.appointment.requested_time, locale)
+      : null;
 
   const amount = financial.consultation_price;
   const platformFee = financial.gateway_commission_amount;
   const total = financial.gross_amount;
-  const currency = "OMR";
+  const currency = tCost("currency");
   const consultationTypeLabel =
     details.type === "chat" ? t("typeChat") : t("typeVideo");
 
@@ -103,8 +111,6 @@ export function PaymentForm({
             {details.type === "video" ? (
               <div className="space-y-3">
                 <StepIndicator step={2} label={t("step2VideoLabel")} />
-                {/* TODO: replace with i18n key (t(`days.${day}`)) once day keys are
-                    added in a later phase. Current Arabic users will see "Friday" not "الجمعة". */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/30 p-3">
                     <div className="rounded-full bg-primary/10 p-2">
@@ -115,10 +121,7 @@ export function PaymentForm({
                         {t("date")}
                       </p>
                       <p className="text-sm font-semibold">
-                        {details.data.appointment.requested_day
-                          .charAt(0)
-                          .toUpperCase() +
-                          details.data.appointment.requested_day.slice(1)}
+                        {appointment ? `${appointment.dayName} ${appointment.date}` : "—"}
                       </p>
                     </div>
                   </div>
@@ -131,7 +134,7 @@ export function PaymentForm({
                         {t("time")}
                       </p>
                       <p className="text-sm font-semibold">
-                        {details.data.appointment.requested_time}
+                        {appointment?.time ?? "—"}
                       </p>
                     </div>
                   </div>
@@ -156,12 +159,12 @@ export function PaymentForm({
 
             {/* Step 3: Cost Summary */}
             <div className="space-y-3">
-              <StepIndicator step={3} label={t("step3Label")} />
+              <StepIndicator step={3} label={tCost("title")} />
               <div className="rounded-xl border border-border/40 bg-card/30 p-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t("consultationPrice")}
+                      {tCost("consultationPrice")}
                     </span>
                     <span className="font-medium tabular-nums">
                       {amount} {currency}
@@ -169,7 +172,7 @@ export function PaymentForm({
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t("platformFee")}
+                      {tCost("gatewayFee")}
                     </span>
                     <span className="font-medium tabular-nums">
                       {platformFee} {currency}
@@ -177,7 +180,7 @@ export function PaymentForm({
                   </div>
                   <Separator className="my-2" />
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold">{t("totalAmount")}</span>
+                    <span className="font-semibold">{tCost("totalAmount")}</span>
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-bold text-primary tabular-nums">
                         {total}

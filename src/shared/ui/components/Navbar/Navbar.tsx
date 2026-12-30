@@ -11,6 +11,9 @@ import MobileMenu from "./MobileMenu";
 import { DesktopNavLinks } from "./DesktopNavLinks";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
+// Dashboard search is hidden until it does something; set to true to bring it back.
+const SHOW_NAVBAR_SEARCH: boolean = false;
+
 export interface NavbarProps {
   variant?: "landing" | "dashboard";
   className?: string;
@@ -36,7 +39,7 @@ export default function Navbar({
           ${className}
         `}
       >
-        {variant === "dashboard" && isMobileSearchOpen && (
+        {SHOW_NAVBAR_SEARCH && variant === "dashboard" && isMobileSearchOpen && (
           // Mobile search overlays the normal bar (which stays rendered underneath), so the
           // header keeps its height and nothing jumps. Soft rounded field, icon at the start,
           // light focus ring instead of the thick one.
@@ -87,7 +90,7 @@ export default function Navbar({
                 </div>
               )}
 
-              {variant === "dashboard" && (
+              {SHOW_NAVBAR_SEARCH && variant === "dashboard" && (
                 <div className="hidden lg:block relative w-full max-w-md">
                   <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2" />
                   <Input
@@ -99,7 +102,7 @@ export default function Navbar({
               )}
             </div>
             <div className="flex items-center gap-2">
-              {variant === "dashboard" && (
+              {SHOW_NAVBAR_SEARCH && variant === "dashboard" && (
                 <Button
                   variant="ghost"
                   size="icon"

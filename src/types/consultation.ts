@@ -36,7 +36,7 @@ export type ConsultationData = {
   appointment?: {
     requested_day: string
     requested_time: string
-    confirmed_end_time: string
+    confirmed_end_time: string | null
     status: string
   }
 }
@@ -54,7 +54,7 @@ export type ConsultationRequest = {
   appointment?: {
     requested_day: string
     requested_time: string
-    confirmed_end_time: string
+    confirmed_end_time: string | null
     status: string
   }
 }

@@ -35,6 +35,14 @@
     "qualityCheck": "مراجعة الجودة"
   },
   "sidebar": {
+    "short": {
+      "home": "الرئيسية",
+      "profile": "حسابي",
+      "consultations": "الاستشارات",
+      "wallet": "المحفظة",
+      "programs": "برامجي"
+    },
+    "more": "المزيد",
     "home": "الصفحة الرئيسية",
     "myProfile": "حسابي",
     "consultationRequests": "طلبات الاستشارة",
@@ -1520,6 +1528,11 @@
     }
   },
   "payment": {
+    "expired": {
+      "title": "انتهى موعد هذا الحجز",
+      "desc": "لم يعد الدفع متاحًا لهذا الموعد. يمكنك حجز موعد جديد.",
+      "bookAgain": "احجز من جديد"
+    },
     "navigating": "جاري الانتقال...",
     "pageTitle": "تأكيد الحجز والدفع",
     "breadcrumb": "ملخص الحجز والدفع",
@@ -1528,15 +1541,11 @@
     "step1Label": "الأخصائي المحجوز",
     "step2VideoLabel": "تفاصيل الموعد",
     "step2ChatLabel": "نوع الاستشارة",
-    "step3Label": "ملخص التكاليف",
     "date": "التاريخ",
     "time": "الوقت",
     "instantChat": "محادثة فورية",
     "instantChatDesc": "تبدأ بمجرد قبول الأخصائي",
     "verifiedSpecialist": "أخصائي معتمد",
-    "consultationPrice": "قيمة الاستشارة",
-    "platformFee": "رسوم البوابة",
-    "totalAmount": "المبلغ الإجمالي",
     "escrowTitle": "حماية دفعتك حتى اكتمال الجلسة",
     "escrowDesc": "في مدنوڤا، نحتفظ بالمبلغ حتى إتمام الجلسة بنجاح. يُحوَّل للأخصائي بعد 48 ساعة من انتهاء الجلسة دون نزاعات.",
     "buttonCreatingLink": "جاري إنشاء رابط الدفع...",
@@ -1614,28 +1623,29 @@
         "completePayment": "إكمال الدفع",
         "startZoom": "ابدأ الجلسة عبر Zoom",
         "zoomPending": "في انتظار إنشاء الجلسة",
-        "zoomNotAvailable": "تسجيل الجلسة غير متاح",
         "openChat": "فتح المحادثة",
-        "reviewZoom": "مشاهدة الجلسة",
         "reviewChat": "فتح المحادثة لمراجعة الجلسة",
-        "waitingForAccept": {
-          "titlePatient": "تم الدفع بنجاح — في انتظار قبول الأخصائي",
-          "descPatient": "تم استلام دفعتك بنجاح. ستتمكن من بدء الجلسة بمجرد قبول الأخصائي لطلبك.",
-          "titleConsultant": "الطلب مدفوع بانتظار موافقتك",
-          "descConsultant": "المريض أكمل الدفع، والدفعة محتجزة لدى المنصة. يمكنك قبول الطلب من صفحة طلبات الاستشارة."
-        },
         "comingSoon": "قريباً"
       },
       "banners": {
-        "held": {
-          "titlePatient": "تم تأكيد الدفع — استشارتك محجوزة",
-          "titleConsultant": "تم تأكيد الدفع — الطلب بانتظار الإجراء",
-          "descPatient": "دفعتك محتجزة لدى المنصة حتى اكتمال الجلسة.",
-          "descConsultant": "المبلغ محتجز لدى المنصة وسيُحوَّل إليك بعد اكتمال الجلسة، ما لم يُفتح نزاع."
+        "heldPending": {
+          "titlePatient": "تم الدفع — بانتظار قبول الأخصائي",
+          "titleConsultant": "الطلب مدفوع — بانتظار موافقتك",
+          "descPatient": "دفعتك محجوزة لدى المنصة حتى اكتمال الجلسة.",
+          "descConsultant": "المبلغ محجوز لدى المنصة حتى اكتمال الجلسة."
+        },
+        "heldAccepted": {
+          "titlePatient": "تم قبول طلبك — دفعتك محجوزة حتى اكتمال الجلسة",
+          "titleConsultant": "تم قبول الطلب — المبلغ محجوز حتى اكتمال الجلسة",
+          "descConsultant": "سيُحوَّل إليك بعد اكتمالها، ما لم يُفتح نزاع."
+        },
+        "heldOther": {
+          "title": "المبلغ محجوز لدى المنصة"
         },
         "reviewWindow": {
           "title": "فترة المراجعة جارية",
           "descPatient": "انتهت جلستك. لديك حتى {deadline} لرفع نزاع.",
+          "descPatientNoDeadline": "انتهت جلستك. يمكنك رفع نزاع خلال فترة المراجعة.",
           "descConsultantWithDeadline": "انتهت الجلسة. ستُحرَّر الأموال بعد انتهاء فترة المراجعة ({deadline}).",
           "descConsultant": "انتهت الجلسة. ستُحرَّر الأموال بعد انتهاء فترة المراجعة."
         },
@@ -1756,7 +1766,8 @@
       "acceptFailedToast": "فشل قبول الطلب، حاول مرة أخرى",
       "completeFailedToast": "فشل إكمال الطلب، حاول مرة أخرى",
       "rejectFailedToast": "فشل إلغاء الطلب، حاول مرة أخرى",
-      "zoomAvailableSoonNote": "سيصبح Zoom متاحًا قبل موعد الاستشارة بـ 5 دقائق"
+      "zoomAvailableSoonNote": "سيصبح Zoom متاحًا قبل موعد الاستشارة بـ 5 دقائق",
+      "sessionEndedNote": "انتهى وقت الجلسة"
     },
     "cancelDialog": {
       "title": "إلغاء الاستشارة",
@@ -1780,7 +1791,9 @@
       "accepted": "مقبول",
       "cancelled": "ملغى",
       "active": "نشطة",
-      "completed": "مكتمل"
+      "completed": "مكتمل",
+      "awaiting_payment": "في انتظار الدفع",
+      "expired": "انتهى الموعد"
     }
   },
   "measurements": {
@@ -2283,6 +2296,24 @@
       "alert": "تنبيه",
       "kawader": "طلب رعاية منزلية",
       "unknown": "إشعار"
+    },
+    "consultationStatus": {
+      "accepted": {
+        "patient": "تم قبول طلب استشارتك مع {name}",
+        "consultant": "تم قبول طلب استشارة {name}"
+      },
+      "active": {
+        "patient": "بدأت استشارتك مع {name}",
+        "consultant": "بدأت الاستشارة مع {name}"
+      },
+      "completed": {
+        "patient": "اكتملت استشارتك مع {name}",
+        "consultant": "اكتملت الاستشارة مع {name}"
+      },
+      "cancelled": {
+        "patient": "تم إلغاء استشارتك مع {name}",
+        "consultant": "تم إلغاء الاستشارة مع {name}"
+      }
     }
   },
   "smartDevices": {

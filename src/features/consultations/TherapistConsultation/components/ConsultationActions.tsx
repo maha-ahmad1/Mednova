@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Video, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { ConsultationRequest } from "@/types/consultation";
 import RejectDialog from "./RejectDialog";
+import { useZoomSessionState } from "../../hooks/useZoomSessionState";
 import { useConsultationRequestActions } from "../../hooks/useConsultationRequestActions";
 import { useConsultationStore } from "@/store/consultationStore";
-
-// Zoom becomes joinable this many minutes before the scheduled appointment time.
-const ZOOM_JOINABLE_LEAD_MS = 5 * 60 * 1000;
 
 interface ConsultationActionsProps {
   request: ConsultationRequest;
@@ -41,59 +39,16 @@ export default function ConsultationActions({
     );
   };
 
-  // Reuses the same "requested_time" appointment field parsed the same way as
-  // AppointmentInfoCard/ConsultationDetails (space-separated datetime -> ISO).
-  const requestedTime = latestRequest.data.appointment?.requested_time;
-  const appointmentTimestamp = useMemo(() => {
-    if (!requestedTime) return null;
-    const parsed = new Date(requestedTime.replace(" ", "T")).getTime();
-    return Number.isNaN(parsed) ? null : parsed;
-  }, [requestedTime]);
-
-  // Fails open (joinable) when there's no appointment time to check against,
-  // matching the previous behavior of not time-gating the button at all.
-  const computeIsZoomTimeReached = (timestamp: number | null) =>
-    timestamp === null ? true : Date.now() >= timestamp - ZOOM_JOINABLE_LEAD_MS;
-
-  const [isZoomTimeReached, setIsZoomTimeReached] = useState(() =>
-    computeIsZoomTimeReached(appointmentTimestamp)
+  const zoomState = useZoomSessionState(
+    latestRequest.status,
+    latestRequest.data.appointment?.requested_time,
+    latestRequest.data.appointment?.confirmed_end_time,
   );
-
-  // `ConsultationActions` isn't remounted when the user switches between
-  // consultations in the list — only `request` (and so `appointmentTimestamp`)
-  // changes. Without this, `isZoomTimeReached` from the previously-viewed
-  // consultation would carry over. Comparing against the last-seen timestamp
-  // during render (React's documented pattern for resetting state on a prop
-  // change without a full remount) resets it synchronously, before paint, so
-  // there's no stale-state flash when switching back to an earlier consultation.
-  const [lastSeenTimestamp, setLastSeenTimestamp] = useState(appointmentTimestamp);
-  if (lastSeenTimestamp !== appointmentTimestamp) {
-    setLastSeenTimestamp(appointmentTimestamp);
-    setIsZoomTimeReached(computeIsZoomTimeReached(appointmentTimestamp));
-  }
-
-  useEffect(() => {
-    if (appointmentTimestamp === null || isZoomTimeReached) return;
-
-    const msUntilJoinable =
-      appointmentTimestamp - ZOOM_JOINABLE_LEAD_MS - Date.now();
-    if (msUntilJoinable <= 0) {
-      setIsZoomTimeReached(true);
-      return;
-    }
-
-    // Single scheduled timeout for the exact moment the window opens —
-    // no per-second ticking/re-rendering. Re-running this effect (because
-    // appointmentTimestamp changed) clears this timer via the cleanup below
-    // before scheduling a new one for the newly-selected consultation.
-    const timerId = setTimeout(() => setIsZoomTimeReached(true), msUntilJoinable);
-    return () => clearTimeout(timerId);
-  }, [appointmentTimestamp, isZoomTimeReached]);
+  const isZoomJoinable = zoomState === "open";
 
   const isZoomVisible =
     request.type === "video" &&
     (latestRequest.status === "active" || latestRequest.status === "accepted");
-  const isZoomJoinable = latestRequest.status === "active" || isZoomTimeReached;
 
   const { acceptRequest, startConsultation, rejectRequest, isProcessing } =
     useConsultationRequestActions(userRole);
@@ -211,20 +166,28 @@ export default function ConsultationActions({
               )}
             </Button> */}
 
-             <Button
-              onClick={() =>
-                window.open(String(getVideoRoomLink(latestRequest)), "_blank")
-              }
-              disabled={!isZoomJoinable}
-              className=" cursor-pointer  w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
-            >
-              <Video className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="font-semibold">{t("joinZoomSession")}</span>
-            </Button>
-            {!isZoomJoinable && (
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                {t("zoomAvailableSoonNote")}
+            {zoomState === "ended" ? (
+              <p className="text-sm text-muted-foreground text-center">
+                {t("sessionEndedNote")}
               </p>
+            ) : (
+              <>
+                <Button
+                  onClick={() =>
+                    window.open(String(getVideoRoomLink(latestRequest)), "_blank")
+                  }
+                  disabled={!isZoomJoinable}
+                  className=" cursor-pointer  w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
+                >
+                  <Video className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-semibold">{t("joinZoomSession")}</span>
+                </Button>
+                {!isZoomJoinable && (
+                  <p className="text-xs text-muted-foreground text-center mt-2">
+                    {t("zoomAvailableSoonNote")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}
@@ -288,20 +251,28 @@ export default function ConsultationActions({
 
         {isZoomVisible && (
           <div className="w-full mb-3">
-             <Button
-              onClick={() =>
-                window.open(String(getVideoRoomLink(latestRequest)), "_blank")
-              }
-              disabled={!isZoomJoinable}
-              className="cursor-pointer w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
-            >
-              <Video className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="font-semibold">{t("joinZoomSession")}</span>
-            </Button>
-            {!isZoomJoinable && (
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                {t("zoomAvailableSoonNote")}
+            {zoomState === "ended" ? (
+              <p className="text-sm text-muted-foreground text-center">
+                {t("sessionEndedNote")}
               </p>
+            ) : (
+              <>
+                <Button
+                  onClick={() =>
+                    window.open(String(getVideoRoomLink(latestRequest)), "_blank")
+                  }
+                  disabled={!isZoomJoinable}
+                  className="cursor-pointer w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
+                >
+                  <Video className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-semibold">{t("joinZoomSession")}</span>
+                </Button>
+                {!isZoomJoinable && (
+                  <p className="text-xs text-muted-foreground text-center mt-2">
+                    {t("zoomAvailableSoonNote")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}

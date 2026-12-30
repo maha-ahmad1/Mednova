@@ -35,6 +35,14 @@
     "qualityCheck": "Quality Review"
   },
   "sidebar": {
+    "short": {
+      "home": "Home",
+      "profile": "Profile",
+      "consultations": "Requests",
+      "wallet": "Wallet",
+      "programs": "Programs"
+    },
+    "more": "More",
     "home": "Home",
     "myProfile": "My Profile",
     "consultationRequests": "Consultation Requests",
@@ -1520,6 +1528,11 @@
     }
   },
   "payment": {
+    "expired": {
+      "title": "This booking's time has passed",
+      "desc": "Payment is no longer available for this appointment. You can book a new one.",
+      "bookAgain": "Book again"
+    },
     "navigating": "Navigating...",
     "pageTitle": "Confirm Booking & Payment",
     "breadcrumb": "Booking & Payment Summary",
@@ -1528,15 +1541,11 @@
     "step1Label": "Specialist",
     "step2VideoLabel": "Appointment Details",
     "step2ChatLabel": "Consultation Type",
-    "step3Label": "Cost Summary",
     "date": "Date",
     "time": "Time",
     "instantChat": "Instant Chat",
     "instantChatDesc": "Starts as soon as the specialist accepts",
     "verifiedSpecialist": "Verified Specialist",
-    "consultationPrice": "Consultation Fee",
-    "platformFee": "Platform Fee",
-    "totalAmount": "Total Amount",
     "escrowTitle": "Your payment is protected until the session is completed",
     "escrowDesc": "At Mednova, we hold the payment until the session is successfully completed. Funds are released to the specialist 48 hours after the session ends, provided there are no disputes.",
     "buttonCreatingLink": "Creating payment link...",
@@ -1614,28 +1623,29 @@
         "completePayment": "Complete payment",
         "startZoom": "Start session via Zoom",
         "zoomPending": "Waiting for session link",
-        "zoomNotAvailable": "Session recording not available",
         "openChat": "Open chat",
-        "reviewZoom": "View session",
         "reviewChat": "Open chat to review session",
-        "waitingForAccept": {
-          "titlePatient": "Payment confirmed — waiting for specialist to accept",
-          "descPatient": "Your payment was received. You'll be able to start the session once the specialist accepts your request.",
-          "titleConsultant": "Paid request awaiting your approval",
-          "descConsultant": "The patient has completed payment and funds are held by the platform. You can accept the request from the consultation requests page."
-        },
         "comingSoon": "Coming soon"
       },
       "banners": {
-        "held": {
-          "titlePatient": "Payment confirmed — your consultation is booked",
-          "titleConsultant": "Payment confirmed — request awaiting action",
+        "heldPending": {
+          "titlePatient": "Payment completed — waiting for the specialist to accept",
+          "titleConsultant": "Request paid — waiting for your approval",
           "descPatient": "Your payment is held by the platform until the session is completed.",
-          "descConsultant": "The amount is held by the platform and will be transferred to you after the session is completed, unless a dispute is opened."
+          "descConsultant": "The amount is held by the platform until the session is completed."
+        },
+        "heldAccepted": {
+          "titlePatient": "Your request was accepted — your payment is held until the session is completed",
+          "titleConsultant": "Request accepted — the amount is held until the session is completed",
+          "descConsultant": "It will be transferred to you after the session is completed, unless a dispute is opened."
+        },
+        "heldOther": {
+          "title": "The amount is held by the platform"
         },
         "reviewWindow": {
           "title": "Review period in progress",
           "descPatient": "Your session has ended. You have until {deadline} to raise a dispute.",
+          "descPatientNoDeadline": "Your session has ended. You can raise a dispute during the review period.",
           "descConsultantWithDeadline": "Your session has ended. Funds will be released after the review window closes ({deadline}).",
           "descConsultant": "Your session has ended. Funds will be released after the review window closes."
         },
@@ -1756,7 +1766,8 @@
       "acceptFailedToast": "Failed to accept the request, please try again",
       "completeFailedToast": "Failed to complete the request, please try again",
       "rejectFailedToast": "Failed to cancel the request, please try again",
-      "zoomAvailableSoonNote": "Zoom will be available 5 minutes before the consultation."
+      "zoomAvailableSoonNote": "Zoom will be available 5 minutes before the consultation.",
+      "sessionEndedNote": "The session time has ended"
     },
     "cancelDialog": {
       "title": "Cancel consultation",
@@ -1780,7 +1791,9 @@
       "accepted": "Accepted",
       "cancelled": "Cancelled",
       "active": "Active",
-      "completed": "Completed"
+      "completed": "Completed",
+      "awaiting_payment": "Awaiting Payment",
+      "expired": "Appointment Passed"
     }
   },
   "measurements": {
@@ -2283,6 +2296,24 @@
       "alert": "Alert",
       "kawader": "Home care request",
       "unknown": "Notification"
+    },
+    "consultationStatus": {
+      "accepted": {
+        "patient": "Your consultation request with {name} has been accepted",
+        "consultant": "The consultation request from {name} has been accepted"
+      },
+      "active": {
+        "patient": "Your consultation with {name} has started",
+        "consultant": "The consultation with {name} has started"
+      },
+      "completed": {
+        "patient": "Your consultation with {name} is completed",
+        "consultant": "The consultation with {name} is completed"
+      },
+      "cancelled": {
+        "patient": "Your consultation with {name} has been cancelled",
+        "consultant": "The consultation with {name} has been cancelled"
+      }
     }
   },
   "smartDevices": {

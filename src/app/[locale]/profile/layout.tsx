@@ -21,10 +21,11 @@ export default function DashboardLayout({
   const hideChrome = isCreatePage || isPendingPage || isRejectedPage;
 
   return (
-    <div className="min-h-screen bg-gray-50" dir={dir}>
+    <div className="flex min-h-screen flex-col bg-gray-50" dir={dir}>
       {!hideChrome && <Navbar variant="dashboard" />}
 
-      <div className="flex">
+      {/* flex-1, not a second min-h-screen: that would add the header height to every page. */}
+      <div className="flex flex-1">
         {!hideChrome && (
           <div
             className="   fixed bottom-0 start-0 end-0
@@ -42,7 +43,7 @@ export default function DashboardLayout({
         {/* المحتوى الرئيسي */}
         <div
           className={cn(
-            "flex-1 min-h-screen transition-all duration-300 w-full",
+            "flex-1 transition-all duration-300 w-full",
             !hideChrome &&
               "pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:ms-80"
           )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { formatDistanceToNow, format, type Locale } from "date-fns";
+import { format, type Locale } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
 import {
   ShieldCheck,
@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import {
   type FinancialStatus,
   type AnyConsultationFinancial,
+  type ConsultationStatus,
   isPatientFinancial,
   isConsultantFinancial,
 } from "@/features/payment/types";
@@ -33,8 +34,25 @@ interface BannerConfig {
   actions: ActionKey[];
 }
 
-const BANNER_CONFIG: Partial<Record<FinancialStatus, BannerConfig>> = {
-  held: {
+// A held payment reads differently depending on where the consultation itself stands.
+type HeldVariant = "heldPending" | "heldAccepted" | "heldOther";
+
+const getHeldVariant = (status: ConsultationStatus): HeldVariant => {
+  if (status === "pending") return "heldPending";
+  if (status === "accepted" || status === "active") return "heldAccepted";
+  return "heldOther";
+};
+
+const HELD_CONFIG: Record<HeldVariant, BannerConfig> = {
+  heldPending: {
+    icon: Clock,
+    bg: "from-amber-50/80 to-yellow-50/50",
+    border: "border-amber-200/60",
+    iconBg: "bg-amber-100/80",
+    text: "text-amber-800",
+    actions: [],
+  },
+  heldAccepted: {
     icon: ShieldCheck,
     bg: "from-emerald-50/80 to-teal-50/50",
     border: "border-emerald-200/60",
@@ -42,6 +60,17 @@ const BANNER_CONFIG: Partial<Record<FinancialStatus, BannerConfig>> = {
     text: "text-emerald-800",
     actions: [],
   },
+  heldOther: {
+    icon: ShieldCheck,
+    bg: "from-slate-50/80 to-gray-50/50",
+    border: "border-slate-200/60",
+    iconBg: "bg-slate-100/80",
+    text: "text-slate-800",
+    actions: [],
+  },
+};
+
+const BANNER_CONFIG: Partial<Record<FinancialStatus, BannerConfig>> = {
   review_window: {
     icon: Clock,
     bg: "from-amber-50/80 to-yellow-50/50",
@@ -94,6 +123,7 @@ const BANNER_CONFIG: Partial<Record<FinancialStatus, BannerConfig>> = {
 
 interface FinancialStatusBannerProps {
   status: FinancialStatus;
+  consultationStatus: ConsultationStatus;
   financial: AnyConsultationFinancial;
   reviewDeadline?: string | null;
   releasedAt?: string | null;
@@ -106,6 +136,7 @@ interface FinancialStatusBannerProps {
 
 export default function FinancialStatusBanner({
   status,
+  consultationStatus,
   financial,
   reviewDeadline,
   releasedAt,
@@ -118,7 +149,8 @@ export default function FinancialStatusBanner({
   const locale = useLocale();
   const dateLocale = locale === "ar" ? ar : enUS;
 
-  const config = BANNER_CONFIG[status];
+  const heldVariant = getHeldVariant(consultationStatus);
+  const config = status === "held" ? HELD_CONFIG[heldVariant] : BANNER_CONFIG[status];
   if (!config) return null;
 
   const Icon = config.icon;
@@ -127,6 +159,7 @@ export default function FinancialStatusBanner({
 
   const desc = resolveDesc({
     status,
+    heldVariant,
     isPatient,
     isConsultant,
     reviewDeadline,
@@ -135,7 +168,7 @@ export default function FinancialStatusBanner({
     t,
   });
 
-  const title = resolveTitle(status, isPatient, t);
+  const title = resolveTitle(status, heldVariant, isPatient, t);
 
   const actionHandlers: Record<ActionKey, (() => void) | undefined> = {
     openDispute: onOpenDispute,
@@ -149,7 +182,7 @@ export default function FinancialStatusBanner({
   );
 
   return (
-    <Card className={cn("overflow-hidden border shadow-md", config.border)}>
+    <Card className={cn("overflow-hidden border shadow-md max-md:py-0 max-md:shadow-none", config.border)}>
       <CardContent
         className={cn("bg-gradient-to-r p-0", config.bg)}
       >
@@ -205,10 +238,16 @@ export default function FinancialStatusBanner({
 
 type TFn = ReturnType<typeof useTranslations<"consultations.details.banners">>;
 
-function resolveTitle(status: FinancialStatus, isPatient: boolean, t: TFn): string {
+function resolveTitle(
+  status: FinancialStatus,
+  heldVariant: HeldVariant,
+  isPatient: boolean,
+  t: TFn,
+): string {
   switch (status) {
     case "held":
-      return isPatient ? t("held.titlePatient") : t("held.titleConsultant");
+      if (heldVariant === "heldOther") return t("heldOther.title");
+      return t(`${heldVariant}.${isPatient ? "titlePatient" : "titleConsultant"}`);
     case "review_window":
       return t("reviewWindow.title");
     case "withdrawable":
@@ -228,6 +267,7 @@ function resolveTitle(status: FinancialStatus, isPatient: boolean, t: TFn): stri
 
 function resolveDesc({
   status,
+  heldVariant,
   isPatient,
   isConsultant,
   reviewDeadline,
@@ -236,6 +276,7 @@ function resolveDesc({
   t,
 }: {
   status: FinancialStatus;
+  heldVariant: HeldVariant;
   isPatient: boolean;
   isConsultant: boolean;
   reviewDeadline?: string | null;
@@ -245,32 +286,30 @@ function resolveDesc({
 }): string {
   switch (status) {
     case "held":
-      if (isPatient) return t("held.descPatient");
-      if (isConsultant) return t("held.descConsultant");
-      return t("held.descConsultant");
+      if (heldVariant === "heldPending") {
+        return t(isPatient ? "heldPending.descPatient" : "heldPending.descConsultant");
+      }
+      // The accepted title already tells the patient everything.
+      if (heldVariant === "heldAccepted" && !isPatient) return t("heldAccepted.descConsultant");
+      return "";
 
     case "review_window": {
+      // Shown in the viewer's local time zone.
+      const deadline = reviewDeadline
+        ? format(
+            new Date(reviewDeadline),
+            dateLocale === ar ? "EEEE d MMMM yyyy، HH:mm" : "EEEE d MMMM yyyy, HH:mm",
+            { locale: dateLocale },
+          )
+        : null;
       if (isPatient) {
-        if (reviewDeadline) {
-          const deadline = formatDistanceToNow(new Date(reviewDeadline), {
-            addSuffix: true,
-            locale: dateLocale,
-          });
-          return t("reviewWindow.descPatient", { deadline });
-        }
-        return t("reviewWindow.descPatient", { deadline: "" }).replace(
-          / \{\}| \{ \}/g,
-          "",
-        );
+        return deadline
+          ? t("reviewWindow.descPatient", { deadline })
+          : t("reviewWindow.descPatientNoDeadline");
       }
-      if (reviewDeadline) {
-        const deadline = formatDistanceToNow(new Date(reviewDeadline), {
-          addSuffix: true,
-          locale: dateLocale,
-        });
-        return t("reviewWindow.descConsultantWithDeadline", { deadline });
-      }
-      return t("reviewWindow.descConsultant");
+      return deadline
+        ? t("reviewWindow.descConsultantWithDeadline", { deadline })
+        : t("reviewWindow.descConsultant");
     }
 
     case "withdrawable":

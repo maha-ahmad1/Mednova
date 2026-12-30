@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { CreditCard, Video, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { FinancialStatus, ConsultationStatus } from "@/features/payment/types";
-import { useZoomJoinable } from "@/features/consultations/hooks/useZoomJoinable";
+import { useZoomSessionState } from "@/features/consultations/hooks/useZoomSessionState";
 import { useAppointmentPassed } from "@/features/consultations/hooks/useAppointmentPassed";
 
 interface ConsultationActionsBarProps {
@@ -15,6 +15,7 @@ interface ConsultationActionsBarProps {
   status: ConsultationStatus;
   videoRoomLink: string | null;
   requestedTime: string | null | undefined;
+  endTime: string | null | undefined;
   consultantId: number;
   viewerIsPatient: boolean;
 }
@@ -26,13 +27,14 @@ export default function ConsultationActionsBar({
   status,
   videoRoomLink,
   requestedTime,
+  endTime,
   consultantId,
   viewerIsPatient,
 }: ConsultationActionsBarProps) {
   const t = useTranslations("consultations.details.actions");
   const tActions = useTranslations("consultations.actions");
   const tExpired = useTranslations("payment.expired");
-  const isZoomJoinable = useZoomJoinable(status, requestedTime);
+  const zoomState = useZoomSessionState(status, requestedTime, endTime);
   const isAppointmentPast = useAppointmentPassed(consultationType, requestedTime);
 
   if (financialStatus === "unpaid") {
@@ -73,8 +75,10 @@ export default function ConsultationActionsBar({
     return (
       <div className="flex flex-wrap gap-3">
         {consultationType === "video" ? (
-          videoRoomLink ? (
-            isZoomJoinable ? (
+          zoomState === "ended" ? (
+            <p className="text-sm text-muted-foreground">{tActions("sessionEndedNote")}</p>
+          ) : videoRoomLink ? (
+            zoomState === "open" ? (
               <Button asChild className="gap-2">
                 <a
                   href={videoRoomLink}

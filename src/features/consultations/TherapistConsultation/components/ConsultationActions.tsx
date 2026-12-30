@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { ConsultationRequest } from "@/types/consultation";
 import RejectDialog from "./RejectDialog";
-import { useZoomJoinable } from "../../hooks/useZoomJoinable";
+import { useZoomSessionState } from "../../hooks/useZoomSessionState";
 import { useConsultationRequestActions } from "../../hooks/useConsultationRequestActions";
 import { useConsultationStore } from "@/store/consultationStore";
 
@@ -39,10 +39,12 @@ export default function ConsultationActions({
     );
   };
 
-  const isZoomJoinable = useZoomJoinable(
+  const zoomState = useZoomSessionState(
     latestRequest.status,
     latestRequest.data.appointment?.requested_time,
+    latestRequest.data.appointment?.confirmed_end_time,
   );
+  const isZoomJoinable = zoomState === "open";
 
   const isZoomVisible =
     request.type === "video" &&
@@ -164,20 +166,28 @@ export default function ConsultationActions({
               )}
             </Button> */}
 
-             <Button
-              onClick={() =>
-                window.open(String(getVideoRoomLink(latestRequest)), "_blank")
-              }
-              disabled={!isZoomJoinable}
-              className=" cursor-pointer  w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
-            >
-              <Video className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="font-semibold">{t("joinZoomSession")}</span>
-            </Button>
-            {!isZoomJoinable && (
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                {t("zoomAvailableSoonNote")}
+            {zoomState === "ended" ? (
+              <p className="text-sm text-muted-foreground text-center">
+                {t("sessionEndedNote")}
               </p>
+            ) : (
+              <>
+                <Button
+                  onClick={() =>
+                    window.open(String(getVideoRoomLink(latestRequest)), "_blank")
+                  }
+                  disabled={!isZoomJoinable}
+                  className=" cursor-pointer  w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
+                >
+                  <Video className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-semibold">{t("joinZoomSession")}</span>
+                </Button>
+                {!isZoomJoinable && (
+                  <p className="text-xs text-muted-foreground text-center mt-2">
+                    {t("zoomAvailableSoonNote")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}
@@ -241,20 +251,28 @@ export default function ConsultationActions({
 
         {isZoomVisible && (
           <div className="w-full mb-3">
-             <Button
-              onClick={() =>
-                window.open(String(getVideoRoomLink(latestRequest)), "_blank")
-              }
-              disabled={!isZoomJoinable}
-              className="cursor-pointer w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
-            >
-              <Video className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="font-semibold">{t("joinZoomSession")}</span>
-            </Button>
-            {!isZoomJoinable && (
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                {t("zoomAvailableSoonNote")}
+            {zoomState === "ended" ? (
+              <p className="text-sm text-muted-foreground text-center">
+                {t("sessionEndedNote")}
               </p>
+            ) : (
+              <>
+                <Button
+                  onClick={() =>
+                    window.open(String(getVideoRoomLink(latestRequest)), "_blank")
+                  }
+                  disabled={!isZoomJoinable}
+                  className="cursor-pointer w-full bg-gradient-to-r from-[#32A88D] to-[#2a8a7a] hover:from-[#2a8a7a] hover:to-[#32A88D] text-white rounded-lg sm:rounded-xl px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-center gap-2"
+                >
+                  <Video className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-semibold">{t("joinZoomSession")}</span>
+                </Button>
+                {!isZoomJoinable && (
+                  <p className="text-xs text-muted-foreground text-center mt-2">
+                    {t("zoomAvailableSoonNote")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}

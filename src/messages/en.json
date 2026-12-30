@@ -1767,7 +1767,8 @@
       "acceptFailedToast": "Failed to accept the request, please try again",
       "completeFailedToast": "Failed to complete the request, please try again",
       "rejectFailedToast": "Failed to cancel the request, please try again",
-      "zoomAvailableSoonNote": "Zoom will be available 5 minutes before the consultation."
+      "zoomAvailableSoonNote": "Zoom will be available 5 minutes before the consultation.",
+      "sessionEndedNote": "The session time has ended"
     },
     "cancelDialog": {
       "title": "Cancel consultation",

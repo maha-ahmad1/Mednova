@@ -3,6 +3,7 @@
 import type React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatAppointmentTime } from "@/features/consultations/utils/appointmentTime";
+import { useZoomSessionState } from "@/features/consultations/hooks/useZoomSessionState";
 import type { ConsultationRequest } from "@/types/consultation";
 import {
   User,
@@ -70,6 +71,13 @@ export default function ConsultationDetails({
     requestedTime: displayRequest.data.appointment?.requested_time,
   });
 
+  const isSessionEnded =
+    useZoomSessionState(
+      displayRequest.status,
+      displayRequest.data.appointment?.requested_time,
+      displayRequest.data.appointment?.confirmed_end_time,
+    ) === "ended";
+
   // ✅ ✅ ✅ **الجزء الأهم:** اكتشاف إذا كان الرابط من البوشر
   const isZoomLinkFromPusher = useCallback(() => {
     if (!storeRequest) return false;
@@ -94,7 +102,7 @@ const shouldShowZoomButton = () => {
 
 
   // ✅ يظهر الزر فقط عندما تكون الحالة active
-  if (conditions.isVideo && conditions.isActiveStatus && conditions.hasZoomLink) {
+  if (conditions.isVideo && conditions.isActiveStatus && conditions.hasZoomLink && !isSessionEnded) {
     return true;
   }
 
@@ -104,7 +112,8 @@ const shouldShowZoomButton = () => {
   // Live-update banner and the Zoom call-out can both be true at once; when
   // they are, the call-out's own "live" badge already communicates the
   // real-time state, so the separate green banner would just duplicate it.
-  const showLiveBanner = isZoomLinkFromPusher() && !shouldShowZoomButton();
+  const showLiveBanner =
+    isZoomLinkFromPusher() && !shouldShowZoomButton() && !isSessionEnded;
 
   const renderDetailsContent = () => (
     <div className="p-4 sm:p-6">

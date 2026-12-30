@@ -1767,7 +1767,8 @@
       "acceptFailedToast": "فشل قبول الطلب، حاول مرة أخرى",
       "completeFailedToast": "فشل إكمال الطلب، حاول مرة أخرى",
       "rejectFailedToast": "فشل إلغاء الطلب، حاول مرة أخرى",
-      "zoomAvailableSoonNote": "سيصبح Zoom متاحًا قبل موعد الاستشارة بـ 5 دقائق"
+      "zoomAvailableSoonNote": "سيصبح Zoom متاحًا قبل موعد الاستشارة بـ 5 دقائق",
+      "sessionEndedNote": "انتهى وقت الجلسة"
     },
     "cancelDialog": {
       "title": "إلغاء الاستشارة",

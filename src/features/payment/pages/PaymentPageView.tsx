@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import axios from "axios";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CalendarX, Clock, Loader2, MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
@@ -201,8 +202,14 @@ export default function PaymentPageView() {
       }
 
       window.location.href = checkoutUrl;
-    } catch {
-      toast.error(t("paymentLinkError"));
+    } catch (error) {
+      // A 422 says why the link was refused, in data.error.
+      const reason =
+        axios.isAxiosError(error) && error.response?.status === 422
+          ? error.response.data?.data?.error
+          : undefined;
+
+      toast.error(typeof reason === "string" && reason.trim() ? reason : t("paymentLinkError"));
     }
   };
 

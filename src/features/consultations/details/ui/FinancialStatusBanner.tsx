@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { formatDistanceToNow, format, type Locale } from "date-fns";
+import { format, type Locale } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
 import {
   ShieldCheck,
@@ -294,27 +294,22 @@ function resolveDesc({
       return "";
 
     case "review_window": {
+      // Shown in the viewer's local time zone.
+      const deadline = reviewDeadline
+        ? format(
+            new Date(reviewDeadline),
+            dateLocale === ar ? "EEEE d MMMM yyyy، HH:mm" : "EEEE d MMMM yyyy, HH:mm",
+            { locale: dateLocale },
+          )
+        : null;
       if (isPatient) {
-        if (reviewDeadline) {
-          const deadline = formatDistanceToNow(new Date(reviewDeadline), {
-            addSuffix: true,
-            locale: dateLocale,
-          });
-          return t("reviewWindow.descPatient", { deadline });
-        }
-        return t("reviewWindow.descPatient", { deadline: "" }).replace(
-          / \{\}| \{ \}/g,
-          "",
-        );
+        return deadline
+          ? t("reviewWindow.descPatient", { deadline })
+          : t("reviewWindow.descPatientNoDeadline");
       }
-      if (reviewDeadline) {
-        const deadline = formatDistanceToNow(new Date(reviewDeadline), {
-          addSuffix: true,
-          locale: dateLocale,
-        });
-        return t("reviewWindow.descConsultantWithDeadline", { deadline });
-      }
-      return t("reviewWindow.descConsultant");
+      return deadline
+        ? t("reviewWindow.descConsultantWithDeadline", { deadline })
+        : t("reviewWindow.descConsultant");
     }
 
     case "withdrawable":

@@ -107,8 +107,8 @@ export default function ConsultationDetailsView({
           status={financialStatus}
           consultationStatus={details.data.status}
           financial={details.financial}
-          reviewDeadline={details.data.review_deadline}
-          releasedAt={details.data.released_at}
+          reviewDeadline={details.review_deadline}
+          releasedAt={details.released_at}
           onOpenDispute={() => setDisputeOpen(true)}
           onWithdraw={handleWithdraw}
           viewerIsPatient={isPatientRole}

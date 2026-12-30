@@ -1645,6 +1645,7 @@
         "reviewWindow": {
           "title": "Review period in progress",
           "descPatient": "Your session has ended. You have until {deadline} to raise a dispute.",
+          "descPatientNoDeadline": "Your session has ended. You can raise a dispute during the review period.",
           "descConsultantWithDeadline": "Your session has ended. Funds will be released after the review window closes ({deadline}).",
           "descConsultant": "Your session has ended. Funds will be released after the review window closes."
         },

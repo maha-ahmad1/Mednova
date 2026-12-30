@@ -114,8 +114,6 @@ export interface ConsultationInnerData {
   appointment: ConsultationAppointment;
   status: ConsultationStatus;
   financial_status: FinancialStatus;
-  review_deadline: string | null;
-  released_at: string | null;
   consultant_approved: boolean | null;
   patient_approved: boolean | null;
   duration_minutes: number;
@@ -173,6 +171,8 @@ export interface ConsultationDetails {
   suspended_until: string | null;
   suspension_count: number;
   financial: AnyConsultationFinancial;
+  review_deadline: string | null;
+  released_at: string | null;
   created_at: string;
   updated_at: string;
 }

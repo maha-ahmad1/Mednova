@@ -1645,6 +1645,7 @@
         "reviewWindow": {
           "title": "فترة المراجعة جارية",
           "descPatient": "انتهت جلستك. لديك حتى {deadline} لرفع نزاع.",
+          "descPatientNoDeadline": "انتهت جلستك. يمكنك رفع نزاع خلال فترة المراجعة.",
           "descConsultantWithDeadline": "انتهت الجلسة. ستُحرَّر الأموال بعد انتهاء فترة المراجعة ({deadline}).",
           "descConsultant": "انتهت الجلسة. ستُحرَّر الأموال بعد انتهاء فترة المراجعة."
         },

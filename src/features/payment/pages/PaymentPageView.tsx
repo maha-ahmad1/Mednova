@@ -17,8 +17,7 @@ import {
   isPatientFinancial,
 } from "@/features/payment/types";
 import { PaymentForm } from "@/features/payment/ui/PaymentForm";
-import { parseAppointmentTime } from "@/features/consultations/utils/appointmentTime";
-import { useTimeReached } from "@/hooks/useTimeReached";
+import { useAppointmentPassed } from "@/features/consultations/hooks/useAppointmentPassed";
 
 export default function PaymentPageView() {
   const router = useRouter();
@@ -35,11 +34,10 @@ export default function PaymentPageView() {
 
   const createPaymentLinkMutation = useCreatePaymentLink();
 
-  const appointmentTime =
-    details?.type === "video"
-      ? (parseAppointmentTime(details.data.appointment?.requested_time)?.getTime() ?? null)
-      : null;
-  const isAppointmentPast = useTimeReached(appointmentTime);
+  const isAppointmentPast = useAppointmentPassed(
+    details?.type,
+    details?.data.appointment?.requested_time,
+  );
 
   useEffect(() => {
     if (!consultationId || !type) {

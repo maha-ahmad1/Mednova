@@ -123,6 +123,8 @@ export default function ConsultationDetailsView({
           status={details.data.status}
           videoRoomLink={details.data.video_room_link}
           requestedTime={details.data.appointment?.requested_time}
+          consultantId={details.data.consultant.id}
+          viewerIsPatient={isPatientRole}
         />
       </div>
 

@@ -6,6 +6,7 @@ import { CreditCard, Video, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { FinancialStatus, ConsultationStatus } from "@/features/payment/types";
 import { useZoomJoinable } from "@/features/consultations/hooks/useZoomJoinable";
+import { useAppointmentPassed } from "@/features/consultations/hooks/useAppointmentPassed";
 
 interface ConsultationActionsBarProps {
   consultationId: number;
@@ -14,6 +15,8 @@ interface ConsultationActionsBarProps {
   status: ConsultationStatus;
   videoRoomLink: string | null;
   requestedTime: string | null | undefined;
+  consultantId: number;
+  viewerIsPatient: boolean;
 }
 
 export default function ConsultationActionsBar({
@@ -23,12 +26,31 @@ export default function ConsultationActionsBar({
   status,
   videoRoomLink,
   requestedTime,
+  consultantId,
+  viewerIsPatient,
 }: ConsultationActionsBarProps) {
   const t = useTranslations("consultations.details.actions");
   const tActions = useTranslations("consultations.actions");
+  const tExpired = useTranslations("payment.expired");
   const isZoomJoinable = useZoomJoinable(status, requestedTime);
+  const isAppointmentPast = useAppointmentPassed(consultationType, requestedTime);
 
   if (financialStatus === "unpaid") {
+    if (!viewerIsPatient || status === "cancelled") {
+      return null;
+    }
+
+    if (isAppointmentPast) {
+      return (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm font-semibold">{tExpired("title")}</p>
+          <Button asChild variant="outline">
+            <Link href={`/appointment/${consultantId}`}>{tExpired("bookAgain")}</Link>
+          </Button>
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-wrap gap-3">
         <Button asChild className="gap-2">

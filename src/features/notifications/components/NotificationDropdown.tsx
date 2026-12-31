@@ -22,6 +22,7 @@ import { NotificationItemCompact } from "../ui/NotificationItemCompact";
 export function NotificationDropdown() {
   const [open, setOpen] = useState(false);
   const locale = useLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
 
   const {
     notifications,
@@ -35,7 +36,7 @@ export function NotificationDropdown() {
   const hasNotifications = recentNotifications.length > 0;
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <DropdownMenu open={open} onOpenChange={setOpen} dir={dir}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
@@ -60,7 +61,7 @@ export function NotificationDropdown() {
           onMarkAllAsRead={handleMarkAllAsRead}
         />
 
-        <ScrollArea className="h-[min(400px,55dvh)]">
+        <ScrollArea dir={dir} className="h-[min(400px,55dvh)]">
           <DropdownMenuGroup>
             {!hasNotifications ? (
               <NotificationEmptyState isLoading={isLoading} />

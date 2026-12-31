@@ -50,7 +50,7 @@ Mednova: bilingual (Arabic default/RTL, English/LTR) healthcare platform. Patien
 - **`dir` and `lang`.** `dir` is set on a wrapper `<div>` in `src/app/[locale]/layout.tsx`, not on `<html>`. `<html>` in `src/app/layout.tsx` has no `lang`.
 - **RTL.** New code uses logical utilities only: `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`/`text-end`. Use `rtl:` variants only when no logical equivalent exists (e.g. flipping directional icons). Do not refactor existing physical classes (`ml-`, `mr-`, `left-`, `right-`) unless you are already editing that line.
 - **Translations.** Every new UI string goes in both `src/messages/en.json` and `src/messages/ar.json`. No hardcoded text.
-- **Checkout redirects.** Every external checkout redirect must go through `isAllowedCheckoutUrl` (`src/features/programs/utils/checkoutUrl.ts`). Known gap: `src/features/payment/pages/PaymentPageView.tsx` redirects without it.
+- **Checkout redirects.** Every external checkout redirect must go through `isAllowedCheckoutUrl` (`src/lib/checkoutUrl.ts`).
 - **`reviewee_type`.** Values are `customer` | `program` only. `platform` is NOT a valid `reviewee_type`; the backend rejects it. (`platform` is valid only for `creator.type` on courses.)
 - **`consultant` and `specialist` are not roles.** "consultant" only appears in field and route names (`consultant_type`, `consultant/programs`). Never use either as a role value.
 - **Images.** Remote image hosts are allowlisted in `next.config.ts`. A new host needs a config change (ask first, see Workflow).

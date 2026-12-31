@@ -19,6 +19,8 @@ import {
 } from "@/features/payment/types";
 import { PaymentForm } from "@/features/payment/ui/PaymentForm";
 import { useAppointmentPassed } from "@/features/consultations/hooks/useAppointmentPassed";
+import { isAllowedCheckoutUrl } from "@/lib/checkoutUrl";
+import { logger } from "@/utils/logger";
 
 export default function PaymentPageView() {
   const router = useRouter();
@@ -199,6 +201,13 @@ export default function PaymentPageView() {
       const checkoutUrl = response?.data?.checkout_url;
       if (!checkoutUrl) {
         throw new Error("Missing checkout URL");
+      }
+
+      if (!isAllowedCheckoutUrl(checkoutUrl)) {
+        // Host only: the full link can carry payment tokens.
+        logger.error("Blocked checkout host", new URL(checkoutUrl, window.location.origin).host);
+        toast.error(t("paymentLinkError"));
+        return;
       }
 
       window.location.href = checkoutUrl;

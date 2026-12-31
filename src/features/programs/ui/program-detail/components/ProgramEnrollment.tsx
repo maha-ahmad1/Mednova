@@ -18,7 +18,7 @@ import { getProgramTotalMinutes, splitMinutes } from "@/features/programs/utils/
 import { useProgramPurchase } from "@/features/programs/hooks/useProgramPurchase";
 import { useProgramPaymentLink } from "@/features/programs/hooks/useProgramPaymentLink";
 import { useProgramPurchaseStatus } from "@/features/programs/hooks/useProgramPurchaseStatus";
-import { isAllowedCheckoutUrl } from "@/features/programs/utils/checkoutUrl";
+import { isAllowedCheckoutUrl } from "@/lib/checkoutUrl";
 import { ProgramPurchaseStatusBanner, type PurchaseBannerStatus } from "./ProgramPurchaseStatusBanner";
 import { ProgramPurchaseSuccessDialog } from "./ProgramPurchaseSuccessDialog";
 import Image from "next/image";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loader2, X } from "lucide-react";
@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/shared/ui/components/Navbar/Navbar";
 import { useConsultationDetails } from "@/features/consultations/details/hooks/useConsultationDetails";
-import { usePaymentStatus } from "@/features/payment/hooks/usePaymentStatus";
-import {
-  type PaymentStatusType,
-  isPaid as isPaidStatus,
-} from "@/features/payment/types";
+import { isPaid as isPaidStatus } from "@/features/payment/types";
 import { PaymentSuccessScreen } from "@/features/payment/ui/PaymentSuccessScreen";
 import { PaymentStatusBanner } from "@/features/payment/ui/PaymentStatusBanner";
+
+const FAST_POLL_MS = 5_000;
+const SLOW_POLL_MS = 15_000;
+const FAST_POLL_WINDOW_MS = 2 * 60_000;
 
 export default function PaymentSuccessPageView() {
   const router = useRouter();
@@ -27,30 +27,51 @@ export default function PaymentSuccessPageView() {
   const consultationId = searchParams.get("consultation_id");
   const type = searchParams.get("type") as "video" | "chat" | null;
 
-  const queryKey = ["consultation", "payment-success", consultationId, type];
-
   const {
     data: details,
     isLoading,
     error,
+    refetch,
   } = useConsultationDetails(consultationId, type, "payment-success");
 
-  const { data: paymentStatusData, isLoading: isCheckingStatus } =
-    usePaymentStatus({
-      consultationId: details?.id,
-      enabled: Boolean(details?.id),
-    });
+  const isPaid = Boolean(details && isPaidStatus(details.data.financial_status));
+  const awaitingPayment = Boolean(details) && !isPaid;
 
-  // When polling confirms payment, invalidate the details query so the
-  // financial_status refreshes and the success screen can render.
+  // The gateway can redirect back before the backend records the payment.
   useEffect(() => {
-    if (paymentStatusData?.status === "paid") {
-      queryClient.invalidateQueries({ queryKey });
-    }
-    // queryKey is stable for a given consultationId+type; listing it would
-    // cause re-runs on every render without changing behaviour.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paymentStatusData?.status, queryClient]);
+    if (!awaitingPayment) return;
+
+    const startedAt = Date.now();
+    let timer: number;
+    let stopped = false;
+
+    const schedule = () => {
+      const delay =
+        Date.now() - startedAt < FAST_POLL_WINDOW_MS ? FAST_POLL_MS : SLOW_POLL_MS;
+      timer = window.setTimeout(async () => {
+        await refetch();
+        if (!stopped) schedule();
+      }, delay);
+    };
+    schedule();
+
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [awaitingPayment, refetch]);
+
+  // The details page and the lists still hold the unpaid status.
+  const hasInvalidatedRef = useRef(false);
+  useEffect(() => {
+    if (!isPaid || hasInvalidatedRef.current) return;
+    hasInvalidatedRef.current = true;
+    queryClient.invalidateQueries({
+      predicate: ({ queryKey }) =>
+        queryKey[0] === "consultations" ||
+        (queryKey[0] === "consultation" && queryKey[1] !== "payment-success"),
+    });
+  }, [isPaid, queryClient]);
 
   useEffect(() => {
     if (!consultationId || !type) {
@@ -74,7 +95,8 @@ export default function PaymentSuccessPageView() {
   }
 
   // ── Network error ────────────────────────────────────────────
-  if (error) {
+  // A failed background refetch keeps the data already on screen.
+  if (error && !details) {
     return (
       <>
         <Navbar />
@@ -114,7 +136,7 @@ export default function PaymentSuccessPageView() {
   }
 
   // ── Payment confirmed → success screen ──────────────────────
-  if (isPaidStatus(details.data.financial_status)) {
+  if (isPaid) {
     return (
       <>
         <Navbar />
@@ -128,17 +150,12 @@ export default function PaymentSuccessPageView() {
   }
 
   // ── Polling for backend confirmation ─────────────────────────
-  const rawStatus = paymentStatusData?.status ?? "pending";
-  const bannerStatus: PaymentStatusType = isCheckingStatus
-    ? "loading"
-    : (rawStatus as PaymentStatusType);
-
   return (
     <>
       <Navbar />
       <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md">
-          <PaymentStatusBanner status={bannerStatus} />
+          <PaymentStatusBanner status="pending" />
         </div>
       </div>
     </>

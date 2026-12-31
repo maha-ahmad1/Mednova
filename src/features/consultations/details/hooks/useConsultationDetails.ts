@@ -15,12 +15,12 @@ export function useConsultationDetails(
   const timeZone = useUserTimeZone();
   const endpoint = id && type ? `/api/consultation-request/consultant/${id}/${type}` : null;
 
-  const { data, isLoading, error } = useFetcher<ConsultationDetails, { current_time_zone: string }>(
+  const { data, isLoading, error, refetch } = useFetcher<ConsultationDetails, { current_time_zone: string }>(
     ["consultation", scope, id, type],
     endpoint,
     { enabled: !!timeZone, params: { current_time_zone: timeZone } },
   );
 
   // A disabled query does not report loading, which would flash the "not found" state.
-  return { data, error, isLoading: isLoading || (!!endpoint && !timeZone) };
+  return { data, error, refetch, isLoading: isLoading || (!!endpoint && !timeZone) };
 }

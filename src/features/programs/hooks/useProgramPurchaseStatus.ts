@@ -19,7 +19,7 @@ export const useProgramPurchaseStatus = ({
     queryKey: ["program-purchase-status", purchaseId],
     enabled: Boolean(purchaseId) && enabled,
     queryFn: () => getProgramPurchaseStatus(axiosInstance, purchaseId as number),
-    // Same polling pattern as usePaymentStatus.ts — keep checking every 15s while
+    // Same polling pattern as the payment success page — keep checking every 15s while
     // unpaid, stop once the purchase settles into any other status.
     refetchInterval: (query) => (query.state.data?.status === "unpaid" ? 15000 : false),
   });

@@ -1,3 +1,4 @@
+import { useSession } from "next-auth/react";
 import { useFetcher } from "@/hooks/useFetcher";
 import { useUserTimeZone } from "@/hooks/useUserTimeZone";
 import type { ConsultationDetails } from "@/features/payment/types";
@@ -13,6 +14,7 @@ export function useConsultationDetails(
   scope: "details" | "payment" | "payment-success" = "details",
 ) {
   const timeZone = useUserTimeZone();
+  const { status } = useSession();
   const endpoint = id && type ? `/api/consultation-request/consultant/${id}/${type}` : null;
 
   const { data, isLoading, error, refetch } = useFetcher<ConsultationDetails, { current_time_zone: string }>(
@@ -22,5 +24,7 @@ export function useConsultationDetails(
   );
 
   // A disabled query does not report loading, which would flash the "not found" state.
-  return { data, error, refetch, isLoading: isLoading || (!!endpoint && !timeZone) };
+  const isWaiting = !!endpoint && (!timeZone || (status === "loading" && !data));
+
+  return { data, error, refetch, isLoading: isLoading || isWaiting };
 }

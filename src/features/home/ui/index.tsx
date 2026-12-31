@@ -3,7 +3,6 @@ import { Footer } from "@/shared/ui/components/Footer";
 import WhyMednova from "./whyMednova";
 import Hero from "./hero";
 import Program from "./program";
-import SmartGlove from "./smartGlove";
 import MostRatedProfessionals from "./mostRatedProfessionals";
 import Services from "./Services";
 import TrustStrip from "./trustStrip";
@@ -18,7 +17,6 @@ export default function HomeSections() {
       <WhyMednova />
       <MostRatedProfessionals />
       <Program />
-      <SmartGlove />
       <Services />
       <KawaderHomeSection />
       <ClosingCta />

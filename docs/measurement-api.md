@@ -1,6 +1,6 @@
 # Measurement Feature — API Documentation (for React Frontend)
 
-Smart-glove ROM (range-of-motion) measurement sessions requested by a consultant (therapist / rehabilitation center) during an **active** consultation, executed on the external **Thero** platform, with results delivered back via webhook and pushed to the consultant in real time over Pusher.
+ROM (range-of-motion) measurement sessions requested by a consultant (therapist / rehabilitation center) during an **active** consultation, executed on the external **Thero** platform, with results delivered back via webhook and pushed to the consultant in real time over Pusher.
 
 All endpoints return the project-standard envelope:
 
@@ -353,7 +353,7 @@ Accept-Language: en
 | `status` (raw) | `status_label` (en) | `status_label` (ar) | Meaning |
 |---|---|---|---|
 | `pending` | Pending | بانتظار البدء | Session created, not yet started |
-| `in_progress` | In Progress | جارٍ | Session started, glove streaming data |
+| `in_progress` | In Progress | جارٍ | Session started, streaming data |
 | `completed` | Completed | مكتمل | Finished normally; `measured_rom`/`reps_completed`/`accuracy_percentage` populated |
 | `abandoned` | Abandoned | غير مكتمل | Ended early (patient stopped, pain, disconnect, timeout, technical error) |
 | `cancelled` | Cancelled | ملغي | Cancelled by the doctor before/during the session |

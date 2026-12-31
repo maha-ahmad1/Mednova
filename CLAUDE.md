@@ -68,7 +68,7 @@ Mednova: bilingual (Arabic default/RTL, English/LTR) healthcare platform. Patien
 ## Docs (read when working on the topic; not imported)
 
 - `docs/kawader/api-reference.md`: Kawader API (Arabic).
-- `docs/measurement-api.md`: smart-glove measurement sessions.
+- `docs/measurement-api.md`: measurement sessions.
 - `docs/booking-flow-audit.md`: booking flow through payment return.
 - `docs/copy-audit-ar.md`: Arabic copy tone report. Read before writing Arabic UI text.
 - `docs/design-system/`: design audit and tokens. Read alongside `DESIGN.md`.

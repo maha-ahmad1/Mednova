@@ -46,6 +46,7 @@ export type NotificationType =
   | 'consultation_review_window_expiring_patient'
   | 'consultation_settlement_completed_patient'
   | 'consultation_reminder_for_all'
+  | 'consultation_refund_issued'
   // Account status
   | 'account_approved'
   | 'account_rejected'

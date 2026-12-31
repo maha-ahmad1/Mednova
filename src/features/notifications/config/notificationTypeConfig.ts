@@ -97,6 +97,11 @@ const CONFIG_MAP: Record<string, NotificationTypeConfigEntry> = {
     colorClass: 'bg-blue-500',
     titleKey: 'types.consultation_reminder_for_all',
   },
+  consultation_refund_issued: {
+    icon: Wallet,
+    colorClass: 'bg-green-600',
+    titleKey: 'types.consultation_refund_issued',
+  },
   account_approved: {
     icon: CheckCircle2,
     colorClass: 'bg-green-500',

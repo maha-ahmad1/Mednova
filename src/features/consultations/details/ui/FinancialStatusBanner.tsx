@@ -334,7 +334,7 @@ function resolveDesc({
       return t("refunded.desc");
 
     case "refunded_internal":
-      return t("refundedInternal.desc");
+      return t(isPatient ? "refundedInternal.descPatient" : "refundedInternal.desc");
 
     default:
       return "";

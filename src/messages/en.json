@@ -1669,7 +1669,8 @@
         },
         "refundedInternal": {
           "title": "Refund processed",
-          "desc": "The patient's payment has been refunded. No payout will be made for this consultation."
+          "desc": "The patient's payment has been refunded. No payout will be made for this consultation.",
+          "descPatient": "The consultation price was returned to your MedNova wallet."
         },
         "actions": {
           "openDispute": "Open a dispute",
@@ -2278,6 +2279,7 @@
       "consultation_review_window_expiring_patient": "Dispute Review Window Closing Soon",
       "consultation_settlement_completed_patient": "Payment Settlement Completed",
       "consultation_reminder_for_all": "Upcoming Session Reminder",
+      "consultation_refund_issued": "Refund added to your wallet",
       "account_approved": "Account Approved",
       "account_rejected": "Account Rejected",
       "measurement_completed": "Measurement Session Completed",

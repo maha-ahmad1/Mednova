@@ -1669,7 +1669,8 @@
         },
         "refundedInternal": {
           "title": "تمت معالجة الاسترداد",
-          "desc": "تم رد مبلغ الدفع للمريض. لن يُصرف أي مبلغ لهذه الاستشارة."
+          "desc": "تم رد مبلغ الدفع للمريض. لن يُصرف أي مبلغ لهذه الاستشارة.",
+          "descPatient": "أُعيد سعر الاستشارة إلى محفظتك في مدنوڤا."
         },
         "actions": {
           "openDispute": "فتح نزاع",
@@ -2278,6 +2279,7 @@
       "consultation_review_window_expiring_patient": "اقتراب انتهاء فترة مراجعة النزاع",
       "consultation_settlement_completed_patient": "تمت تسوية الدفعة بنجاح",
       "consultation_reminder_for_all": "تذكير بموعد الجلسة القادمة",
+      "consultation_refund_issued": "تم رد المبلغ إلى محفظتك",
       "account_approved": "تم قبول حسابك",
       "account_rejected": "تم رفض حسابك",
       "measurement_completed": "اكتملت جلسة القياس",

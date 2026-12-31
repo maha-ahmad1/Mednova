@@ -12,6 +12,7 @@ export const getNotificationTitleByType = (type: string): string => {
     consultation_cancelled_by_patient: "تم إلغاء طلب الاستشارة",
     consultation_completed: "تم إكمال الاستشارة",
     consultation_updated: "تحديث حالة الاستشارة",
+    consultation_refund_issued: "تم رد المبلغ إلى محفظتك",
     message: "رسالة جديدة",
     comment: "تعليق جديد",
     like: "إعجاب جديد",

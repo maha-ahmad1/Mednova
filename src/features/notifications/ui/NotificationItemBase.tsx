@@ -58,9 +58,11 @@ export function NotificationItemBase({
   const viewerRole = getConsultationViewerRole(session?.role);
   const payloadData = data as Record<string, unknown>;
   // Consultation rows show the other party, never the viewer's own name.
+  // A refund notice only goes to the patient, so it never depends on the session role.
+  const nameRole = type === "consultation_refund_issued" ? "patient" : viewerRole;
   const shownName =
-    type.startsWith("consultation_") && viewerRole
-      ? getOtherPartyName(payloadData, viewerRole)
+    type.startsWith("consultation_") && nameRole
+      ? getOtherPartyName(payloadData, nameRole)
       : typeof payloadData.patient_name === "string"
         ? payloadData.patient_name
         : undefined;

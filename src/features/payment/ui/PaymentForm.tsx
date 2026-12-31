@@ -205,6 +205,12 @@ export function PaymentForm({
                 <p className="mt-1 text-xs leading-relaxed text-amber-800/80">
                   {t("escrowDesc")}
                 </p>
+                <p className="mt-3 text-sm font-semibold text-amber-900">
+                  {t("refundTitle")}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-800/80">
+                  {t("refundDesc")} {t("refundFeeNote")}
+                </p>
               </div>
             </div>
 

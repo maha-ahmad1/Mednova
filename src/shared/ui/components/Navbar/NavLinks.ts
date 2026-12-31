@@ -33,11 +33,7 @@ export const NavLinks: NavLink[] = [
   {
     id: 4,
     titleKey: "devices",
-    link: "#",
-    dropdown: [
-      { id: 1, titleKey: "smartGlove", link: "/smartgloves" },
-      { id: 2, titleKey: "smartDevicesCatalog", link: "/smart-devices" },
-    ],
+    link: "/smart-devices",
   },
 ];
 

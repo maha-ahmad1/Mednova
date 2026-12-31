@@ -81,14 +81,6 @@ export function Footer() {
                   {t("linkPrograms")}
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/smartgloves"
-                  className="text-gray-600 hover:text-[#32A88D] transition-all duration-200 hover:ps-2 block"
-                >
-                  {t("linkSmartGlove")}
-                </Link>
-              </li>
             </ul>
           </div>
 

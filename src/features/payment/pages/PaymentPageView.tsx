@@ -33,6 +33,7 @@ export default function PaymentPageView() {
     data: details,
     isLoading,
     error,
+    refetch,
   } = useConsultationDetails(consultationId, type, "payment");
 
   const createPaymentLinkMutation = useCreatePaymentLink();
@@ -212,13 +213,17 @@ export default function PaymentPageView() {
 
       window.location.href = checkoutUrl;
     } catch (error) {
-      // A 422 says why the link was refused, in data.error.
+      // A 422 or 403 says why the link was refused, in data.error.
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       const reason =
-        axios.isAxiosError(error) && error.response?.status === 422
-          ? error.response.data?.data?.error
+        axios.isAxiosError(error) && (status === 422 || status === 403)
+          ? error.response?.data?.data?.error
           : undefined;
 
       toast.error(typeof reason === "string" && reason.trim() ? reason : t("paymentLinkError"));
+
+      // 403 means it is already paid: the fresh status triggers the redirect above.
+      if (status === 403) refetch();
     }
   };
 

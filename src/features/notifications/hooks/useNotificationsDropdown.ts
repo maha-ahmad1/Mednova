@@ -26,7 +26,8 @@ export const useNotificationsDropdown = () => {
 
   // Sync API notifications with store
   useEffect(() => {
-    if (!apiNotifications?.length) return;
+    // An empty list is a load too: the sound hook treats the first one as silent.
+    if (!apiNotifications) return;
     syncWithApiNotifications(apiNotifications);
   }, [apiNotifications, syncWithApiNotifications]);
 

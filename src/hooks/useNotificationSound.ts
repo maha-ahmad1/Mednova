@@ -1,86 +1,94 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useNotificationStore } from "@/store/notificationStore";
+import {
+  getNotificationDedupKey,
+  useNotificationStore,
+  type Notification,
+} from "@/store/notificationStore";
 import { useNotificationSoundStore } from "@/store/notificationSoundStore";
 import {
   playNotificationSound,
   unlockNotificationAudio,
 } from "@/lib/notificationSound";
 
-const GESTURE_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;
+// "click" covers touch screens, where the press events do not allow audio.
+const GESTURE_EVENTS = ["pointerdown", "keydown", "touchstart", "click"] as const;
 
 /**
- * Plays /sounds/notification.mp3 whenever a genuinely new notification
- * lands in the shared notification store — whether it arrived over
- * Pusher/Echo (single push) or an API poll (bulk merge). Mount this
- * once near the app root (it already lives in ClientEchoWrapper); it
- * has no visual output and never blocks rendering.
+ * Plays /sounds/notification.mp3 when a new unread notification reaches the
+ * shared store, over Pusher/Echo or an API refetch. Mount this once near the
+ * app root (it already lives in ClientEchoWrapper); it has no visual output.
  */
 export const useNotificationSound = (): void => {
-  const notifications = useNotificationStore((state) => state.notifications);
   const muted = useNotificationSoundStore((state) => state.muted);
 
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
 
-  const baselineReadyRef = useRef(false);
-  const lastTopIdRef = useRef<string | null>(null);
-  const lastCountRef = useRef(0);
-
-  // Unlock audio on the first real user gesture anywhere in the app.
+  // Unlock audio on a user gesture anywhere in the app, retrying until it works.
   useEffect(() => {
-    const handleGesture = () => {
-      unlockNotificationAudio();
+    const removeListeners = () => {
       GESTURE_EVENTS.forEach((evt) =>
         window.removeEventListener(evt, handleGesture)
       );
+    };
+    const handleGesture = () => {
+      void unlockNotificationAudio().then((isUnlocked) => {
+        if (isUnlocked) removeListeners();
+      });
     };
     GESTURE_EVENTS.forEach((evt) =>
-      window.addEventListener(evt, handleGesture, { once: false })
+      window.addEventListener(evt, handleGesture)
     );
 
-    return () => {
-      GESTURE_EVENTS.forEach((evt) =>
-        window.removeEventListener(evt, handleGesture)
+    return removeListeners;
+  }, []);
+
+  useEffect(() => {
+    // Keyed like the store's dedup, so the API copy of a live notification is not new.
+    const seenKeys = new Set<string>();
+    let hasApiLoaded = false;
+
+    const remember = (list: Notification[]) =>
+      list.forEach((item) => seenKeys.add(getNotificationDedupKey(item)));
+
+    const { persist } = useNotificationStore;
+    // Whatever was already on disk is the baseline, never news.
+    const captureBaseline = () =>
+      remember(useNotificationStore.getState().notifications);
+    if (persist.hasHydrated()) captureBaseline();
+    const unsubscribeHydration = persist.onFinishHydration(captureBaseline);
+
+    const unsubscribe = useNotificationStore.subscribe((state, previous) => {
+      if (!persist.hasHydrated()) return;
+
+      // Cleared on logout: the next account starts from scratch.
+      if (state.lastSyncTime === null && previous.lastSyncTime !== null) {
+        seenKeys.clear();
+        hasApiLoaded = false;
+      }
+
+      if (state.notifications === previous.notifications) return;
+
+      const isFirstApiLoad =
+        !hasApiLoaded && state.lastSyncTime !== previous.lastSyncTime;
+      if (isFirstApiLoad) hasApiLoaded = true;
+
+      const hasNewUnread = state.notifications.some(
+        (item) => !item.read && !seenKeys.has(getNotificationDedupKey(item))
       );
+      remember(state.notifications);
+
+      // One sound per store update, however many notifications it brought.
+      if (hasNewUnread && !isFirstApiLoad) {
+        playNotificationSound(mutedRef.current);
+      }
+    });
+
+    return () => {
+      unsubscribeHydration();
+      unsubscribe();
     };
   }, []);
-
-  // Establish a baseline once persisted state has rehydrated, so we
-  // never "sound off" for notifications that were already on disk.
-  useEffect(() => {
-    const captureBaseline = () => {
-      const state = useNotificationStore.getState();
-      lastTopIdRef.current = state.notifications[0]?.id ?? null;
-      lastCountRef.current = state.notifications.length;
-      baselineReadyRef.current = true;
-    };
-
-    if (useNotificationStore.persist.hasHydrated()) {
-      captureBaseline();
-    }
-    const unsubscribe =
-      useNotificationStore.persist.onFinishHydration(captureBaseline);
-    return unsubscribe;
-  }, []);
-
-  useEffect(() => {
-
-    if (!baselineReadyRef.current) {
-      return;
-    }
-
-    const topId = notifications[0]?.id ?? null;
-    const grew = notifications.length > lastCountRef.current;
-    const topChanged = topId !== lastTopIdRef.current;
-
-
-    if (grew && topChanged) {
-      playNotificationSound(mutedRef.current);
-    }
-
-    lastTopIdRef.current = topId;
-    lastCountRef.current = notifications.length;
-  }, [notifications]);
 };

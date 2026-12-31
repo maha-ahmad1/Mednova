@@ -77,7 +77,7 @@ interface NotificationStore {
 const normalize = (value: unknown): string =>
   typeof value === "string" ? value.trim().toLowerCase() : "";
 
-const getNotificationDedupKey = (notification: Notification): string => {
+export const getNotificationDedupKey = (notification: Notification): string => {
   const payload = notification.data as Record<string, unknown>;
   const consultationId = payload?.consultation_id;
   // The live event cannot tell who cancelled, the API copy can: same fingerprint.

@@ -2,6 +2,7 @@ const SOUND_SRC = "/sounds/notification.mp3";
 
 let audioEl: HTMLAudioElement | null = null;
 let unlocked = false;
+let unlocking: Promise<boolean> | null = null;
 
 const getAudio = (): HTMLAudioElement | null => {
   if (typeof window === "undefined") return null;
@@ -18,29 +19,31 @@ const getAudio = (): HTMLAudioElement | null => {
  * click/keydown/touchstart handler; it plays muted-volume + pauses
  * immediately so later programmatic `play()` calls are allowed.
  */
-export const unlockNotificationAudio = (): void => {
+export const unlockNotificationAudio = (): Promise<boolean> => {
+  if (unlocked) return Promise.resolve(true);
+  // A second attempt would read the muted volume and "restore" silence.
+  if (unlocking) return unlocking;
 
-  if (unlocked) {
-    return;
-  }
   const el = getAudio();
-  if (!el) {
-    return;
-  }
+  if (!el) return Promise.resolve(false);
 
   const restoreVolume = el.volume;
   el.volume = 0;
-  el
+  unlocking = el
     .play()
     .then(() => {
       el.pause();
       el.currentTime = 0;
-      el.volume = restoreVolume;
       unlocked = true;
+      return true;
     })
-    .catch(() => {
+    .catch(() => false)
+    .finally(() => {
       el.volume = restoreVolume;
+      unlocking = null;
     });
+
+  return unlocking;
 };
 
 export const isNotificationAudioUnlocked = (): boolean => unlocked;

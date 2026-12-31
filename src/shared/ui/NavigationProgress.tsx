@@ -72,7 +72,7 @@ export function NavigationProgress() {
   // (e.g. a navigation that gets cancelled or redirected client-side).
   useEffect(() => {
     if (!isNavigating) return;
-    const timeout = setTimeout(() => setNavigating(false), 10_000);
+    const timeout = setTimeout(() => setNavigating(false), 30_000);
     return () => clearTimeout(timeout);
   }, [isNavigating, setNavigating]);
 

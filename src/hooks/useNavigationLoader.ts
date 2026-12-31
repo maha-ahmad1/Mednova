@@ -27,13 +27,6 @@ export function useNavigationLoader() {
     setNavigating(false);
   }, [pathname, setNavigating]);
 
-  // Safety valve: clear stuck state after 10s
-  useEffect(() => {
-    if (!isNavigating) return;
-    const timeout = setTimeout(() => setNavigating(false), 10_000);
-    return () => clearTimeout(timeout);
-  }, [isNavigating, setNavigating]);
-
   const push = useCallback(
     (...args: Parameters<typeof router.push>) => {
       setNavigating(true);
